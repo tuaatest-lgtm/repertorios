@@ -3,7 +3,8 @@
 ## Estado verificado
 
 - PR #34: hojas de anotación draft por fragmento, abierto y sin merge.
-- Nueva rama: `work/worksheet-manifest-bridge-20261128`, apilada sobre HEAD de PR #34 `39fc7988c272ff2108d6c56f7e1729340a9d858d`.
+- Nueva rama: `work/worksheet-manifest-bridge-20261128`, PR #35 https://github.com/tuaatest-lgtm/repertorios/pull/35, abierta draft, no mergeada, mergeable. Apilada sobre HEAD de PR #34 `39fc7988c272ff2108d6c56f7e1729340a9d858d`. HEAD final `a12e7e0d7122b55fe55ae9625acd95e3aa6ad358`.
+- CI final: run 46194698449 completed/success; 725 pruebas Python aprobadas y comprobaciones de navegador/audio aprobadas: https://github.com/tuaatest-lgtm/repertorios/actions/runs/46194698449.
 - Objetivo de esta rama: importar eventos aceptados desde una hoja a un manifiesto del corpus, validando identidad del PDF y manteniendo el estado draft.
 - No tocar `main`, `index.html` productivo ni Sonoro. No fusionar ni desplegar.
 
