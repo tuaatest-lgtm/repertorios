@@ -385,7 +385,7 @@ def main(argv: list[str] | None = None) -> int:
             destination = Path(args.output)
             destination.parent.mkdir(parents=True, exist_ok=True)
             temporary = destination.with_suffix(destination.suffix + ".tmp")
-            temporary.write_text(json.dumps(worksheet, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            temporary.write_text(json.dumps(worksheet, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             temporary.replace(destination)
             print("Hoja de anotación draft: {}".format(args.output))
             print("Candidatos visuales: {}".format(len(worksheet["candidate_noteheads"])))
