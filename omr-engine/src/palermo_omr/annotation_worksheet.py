@@ -1,0 +1,235 @@
+"""Hojas de anotación humana trazables para fragmentos de partituras.
+
+Este módulo prepara candidatos geométricos para revisión. No interpreta
+automáticamente alturas, compases, tiempos, duraciones ni voces.
+"""
+from __future__ import annotations
+
+from fractions import Fraction
+import re
+from typing import Any, Mapping, Sequence
+
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_SCHEMA = "palermo.annotation-worksheet.v1"
+
+
+def _positive_int(value: Any, field: str, *, allow_zero: bool = False) -> int:
+    minimum = 0 if allow_zero else 1
+    if not isinstance(value, int) or isinstance(value, bool) or value < minimum:
+        raise ValueError(f"{field} debe ser un entero {'no negativo' if allow_zero else 'positivo'}")
+    return value
+
+
+def _fraction_string(value: Any, field: str, *, positive: bool = False) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} debe ser una fracción exacta en texto")
+    try:
+        parsed = Fraction(value)
+    except (ValueError, ZeroDivisionError) as exc:
+        raise ValueError(f"{field} debe ser una fracción válida") from exc
+    if positive and parsed <= 0:
+        raise ValueError(f"{field} debe ser mayor que cero")
+    if not positive and parsed < 0:
+        raise ValueError(f"{field} no puede ser negativo")
+    return str(parsed)
+
+
+def build_annotation_worksheet(
+    analysis: Mapping[str, Any],
+    *,
+    score_id: str,
+    source_pdf_sha256: str,
+    page_number: int,
+    staff_indices: Sequence[int],
+    system_label: str,
+) -> dict[str, Any]:
+    """Crea una hoja draft para pentagramas elegidos explícitamente."""
+    if not isinstance(analysis, Mapping) or not isinstance(analysis.get("pages"), list):
+        raise ValueError("analysis debe contener pages")
+    if not isinstance(score_id, str) or not score_id.strip():
+        raise ValueError("score_id debe ser texto no vacío")
+    if not isinstance(source_pdf_sha256, str) or not _SHA256.fullmatch(source_pdf_sha256):
+        raise ValueError("source_pdf_sha256 debe ser SHA-256 hexadecimal")
+    _positive_int(page_number, "page_number")
+    if not isinstance(system_label, str) or not system_label.strip():
+        raise ValueError("system_label debe ser texto no vacío")
+    if not isinstance(staff_indices, Sequence) or isinstance(staff_indices, (str, bytes)) or not staff_indices:
+        raise ValueError("staff_indices debe ser una lista no vacía")
+    selected = list(staff_indices)
+    if any(not isinstance(i, int) or isinstance(i, bool) or i < 0 for i in selected):
+        raise ValueError("staff_indices debe contener índices no negativos")
+    if len(set(selected)) != len(selected):
+        raise ValueError("staff_indices no puede repetir índices")
+
+    matches = [p for p in analysis["pages"] if isinstance(p, Mapping) and p.get("page_number") == page_number]
+    if len(matches) != 1:
+        raise ValueError("page_number debe identificar una única página del análisis")
+    page = matches[0]
+    staves = page.get("staves")
+    if not isinstance(staves, list) or any(i >= len(staves) for i in selected):
+        raise ValueError("Un staff_index no existe en la página seleccionada")
+
+    candidates: list[dict[str, Any]] = []
+    for family, head_key, rhythm_key in (
+        ("filled_notehead", "notehead_candidates", "rhythm_candidates"),
+        ("hollow_notehead", "hollow_notehead_candidates", "hollow_rhythm_candidates"),
+    ):
+        heads = page.get(head_key, [])
+        rhythms = page.get(rhythm_key, [])
+        if not isinstance(heads, list) or not isinstance(rhythms, list):
+            raise ValueError(f"{head_key} y {rhythm_key} deben ser listas")
+        if rhythms and len(rhythms) != len(heads):
+            raise ValueError(f"{rhythm_key} debe alinearse con {head_key}")
+        for index, head in enumerate(heads):
+            if not isinstance(head, Mapping):
+                raise ValueError("Cada cabeza candidata debe ser un objeto")
+            staff_index = head.get("staff_index")
+            if staff_index not in selected:
+                continue
+            bbox = head.get("bbox")
+            if not isinstance(bbox, (list, tuple)) or len(bbox) != 4:
+                raise ValueError("Cada candidato debe conservar bbox de cuatro valores")
+            if any(not isinstance(v, (int, float)) or isinstance(v, bool) for v in bbox):
+                raise ValueError("bbox debe contener coordenadas numéricas")
+            candidates.append({
+                "candidate_id": f"p{page_number}-{family}-{index + 1}",
+                "family": family,
+                "candidate_index": index,
+                "staff_index": staff_index,
+                "bbox": list(bbox),
+                "center_x": head.get("center_x"),
+                "center_y": head.get("center_y"),
+                "diatonic_step_from_bottom": head.get("diatonic_step_from_bottom"),
+                "visual_confidence_heuristic": head.get("confidence"),
+                "rhythm_hypothesis": rhythms[index] if rhythms else None,
+                "review_status": "pending",
+                "decision": None,
+                "reviewer_note": "",
+            })
+    candidates.sort(key=lambda item: (
+        item["staff_index"], item["center_x"] if isinstance(item["center_x"], (int, float)) else 0,
+        item["candidate_id"],
+    ))
+    worksheet = {
+        "schema": _SCHEMA,
+        "status": "draft",
+        "review_status": "draft",
+        "score_id": score_id,
+        "source_pdf_sha256": source_pdf_sha256,
+        "page_count": len(analysis["pages"]),
+        "scope": {
+            "page_number": page_number,
+            "system_label": system_label,
+            "staff_indices": selected,
+        },
+        "candidate_noteheads": candidates,
+        "event_annotations": [],
+        "warning": (
+            "Candidatos geométricos únicamente. No son eventos musicales ni "
+            "ground truth. Altura, compás, onset, duración y voz requieren "
+            "revisión humana explícita."
+        ),
+    }
+    validate_annotation_worksheet(worksheet)
+    return worksheet
+
+
+def validate_annotation_worksheet(worksheet: Mapping[str, Any]) -> None:
+    """Valida referencias e incertidumbre sin promover el borrador."""
+    if not isinstance(worksheet, Mapping) or worksheet.get("schema") != _SCHEMA:
+        raise ValueError("schema de hoja de anotación no reconocido")
+    if worksheet.get("status") != "draft" or worksheet.get("review_status") != "draft":
+        raise ValueError("La hoja debe permanecer en estado draft")
+    if not isinstance(worksheet.get("score_id"), str) or not worksheet["score_id"].strip():
+        raise ValueError("score_id inválido")
+    if not isinstance(worksheet.get("source_pdf_sha256"), str) or not _SHA256.fullmatch(worksheet["source_pdf_sha256"]):
+        raise ValueError("source_pdf_sha256 inválido")
+    page_count = _positive_int(worksheet.get("page_count"), "page_count")
+    scope = worksheet.get("scope")
+    if not isinstance(scope, Mapping):
+        raise ValueError("scope debe ser un objeto")
+    page_number = _positive_int(scope.get("page_number"), "scope.page_number")
+    if page_number > page_count:
+        raise ValueError("scope.page_number fuera del PDF")
+    staff_indices = scope.get("staff_indices")
+    if not isinstance(staff_indices, list) or not staff_indices:
+        raise ValueError("scope.staff_indices debe ser una lista no vacía")
+    if any(not isinstance(i, int) or isinstance(i, bool) or i < 0 for i in staff_indices):
+        raise ValueError("scope.staff_indices inválido")
+    if len(set(staff_indices)) != len(staff_indices):
+        raise ValueError("scope.staff_indices duplicado")
+
+    candidates = worksheet.get("candidate_noteheads")
+    if not isinstance(candidates, list):
+        raise ValueError("candidate_noteheads debe ser una lista")
+    candidate_ids: set[str] = set()
+    for item in candidates:
+        if not isinstance(item, Mapping):
+            raise ValueError("Cada candidato debe ser un objeto")
+        candidate_id = item.get("candidate_id")
+        if not isinstance(candidate_id, str) or not candidate_id.strip() or candidate_id in candidate_ids:
+            raise ValueError("candidate_id debe ser único y no vacío")
+        candidate_ids.add(candidate_id)
+        if item.get("staff_index") not in staff_indices:
+            raise ValueError("Candidato fuera de los pentagramas seleccionados")
+        if item.get("review_status") not in {"pending", "accepted", "rejected", "needs_revision"}:
+            raise ValueError("review_status de candidato inválido")
+        if item.get("decision") not in {None, "accept", "reject", "revise"}:
+            raise ValueError("decision de candidato inválida")
+
+    events = worksheet.get("event_annotations")
+    if not isinstance(events, list):
+        raise ValueError("event_annotations debe ser una lista")
+    event_ids: set[str] = set()
+    for event in events:
+        if not isinstance(event, Mapping):
+            raise ValueError("Cada anotación de evento debe ser un objeto")
+        event_id = event.get("event_id")
+        if not isinstance(event_id, str) or not event_id.strip() or event_id in event_ids:
+            raise ValueError("event_id debe ser único y no vacío")
+        event_ids.add(event_id)
+        refs = event.get("candidate_notehead_ids", [])
+        if not isinstance(refs, list) or any(ref not in candidate_ids for ref in refs):
+            raise ValueError("Un evento referencia candidatos inexistentes")
+        if event.get("review_status", "pending") not in {"pending", "accepted", "rejected", "needs_revision"}:
+            raise ValueError("review_status de evento inválido")
+        if event.get("review_status") == "accepted":
+            if not refs:
+                raise ValueError("Un evento aceptado requiere al menos una cabeza candidata")
+            if event.get("event_type") not in {"note", "rest"}:
+                raise ValueError("Un evento aceptado requiere event_type note o rest")
+            _positive_int(event.get("measure_index"), "measure_index", allow_zero=True)
+            _fraction_string(event.get("onset_quarters"), "onset_quarters")
+            _fraction_string(event.get("duration_quarters"), "duration_quarters", positive=True)
+            voice = event.get("voice_id")
+            if not isinstance(voice, str) or not voice.strip():
+                raise ValueError("Un evento aceptado requiere voice_id")
+            pitches = event.get("pitches_midi")
+            if event["event_type"] == "note":
+                if not isinstance(pitches, list) or not pitches:
+                    raise ValueError("Una nota aceptada requiere pitches_midi")
+                if any(not isinstance(p, int) or isinstance(p, bool) or p < 0 for p in pitches):
+                    raise ValueError("pitches_midi contiene una altura inválida")
+            elif pitches != []:
+                raise ValueError("Un silencio aceptado debe tener pitches_midi vacío")
+
+
+def accepted_event_records(worksheet: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Devuelve registros ScoreEvent solo para decisiones humanas completas."""
+    validate_annotation_worksheet(worksheet)
+    records = []
+    for event in worksheet["event_annotations"]:
+        if event.get("review_status") != "accepted":
+            continue
+        records.append({
+            "event_id": event["event_id"],
+            "page_number": worksheet["scope"]["page_number"],
+            "staff_index": event["staff_index"],
+            "measure_index": event["measure_index"],
+            "onset_quarters": _fraction_string(event["onset_quarters"], "onset_quarters"),
+            "event_type": event["event_type"],
+            "pitches_midi": list(event["pitches_midi"]),
+            "duration_quarters": _fraction_string(event["duration_quarters"], "duration_quarters", positive=True),
+            "voice_id": event["voice_id"],
+        })
+    return records
