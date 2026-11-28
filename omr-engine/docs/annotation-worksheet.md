@@ -7,6 +7,16 @@ No convierte candidatos en eventos musicales.
 
 ## Generación
 
+```bash
+palermo-omr-dataset prepare-worksheet omr-output/analysis.json \
+  --pdf "Clamaré a Dios - Coro.pdf" --score-id clamare-dios-coro \
+  --page-number 1 --staff-indices 0,1 --system-label "Sistema 1" \
+  --output review/clamare-p1-system-1.draft.json
+```
+
+El CLI verifica que el PDF exista, calcula su SHA-256 y comprueba que el
+número de páginas coincida con analysis.json antes de crear la hoja.
+
 La función `build_annotation_worksheet(analysis, ...)` recibe el JSON de
 análisis, el SHA-256 real del PDF, la página, los índices de pentagrama
 elegidos por el revisor y una etiqueta de sistema. La selección de pentagramas
