@@ -166,6 +166,8 @@ def import_annotation_worksheet(
         worksheet = json.loads(Path(worksheet_path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"No se pudo leer la hoja de anotación: {exc}") from exc
+    if not isinstance(worksheet, dict):
+        raise ValueError("La hoja de anotación debe ser un objeto JSON")
     if worksheet.get("score_id") != score_id:
         raise ValueError("score_id de la hoja no coincide con el manifiesto")
     if worksheet.get("source_pdf_sha256") != score.source_sha256:
