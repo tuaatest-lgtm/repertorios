@@ -38,6 +38,8 @@ El fixture `examples/annotation-drafts/clamare-p1-system-1.draft.json`
 corresponde a la página 1, primer sistema, pentagramas 0 y 1 del PDF con SHA-256
 `bbf62fa7b3be45585e3d77a7d0b3fe57ab4701ff17c8e821f14dbdc88f64f74c`.
 El análisis original contiene 34 cabezas rellenas candidatas en el pentagrama
-0 y solo 1 en el pentagrama 1. Esa diferencia se conserva como evidencia de
-cobertura desigual; no se completa por intuición. Todas las decisiones siguen
-pendientes y el fixture no es ground truth.
+0 y solo 1 en el pentagrama 1. El fixture conserva tres filas de ejemplo
+(IDs 1, 2 y 35) para mantenerlo compacto; la función de generación produce
+las 35 filas completas a partir del analysis.json. Esa diferencia de
+cobertura se conserva como evidencia y no se completa por intuición. Todas
+las decisiones siguen pendientes y el fixture no es ground truth.
