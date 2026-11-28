@@ -50,6 +50,8 @@ def test_builds_stable_candidate_ids_and_preserves_unknowns():
 def test_json_round_trip_preserves_candidate_geometry_and_exact_fractions():
     import json
     worksheet = build()
+    worksheet["candidate_noteheads"][0]["review_status"] = "accepted"
+    worksheet["candidate_noteheads"][0]["decision"] = "accept"
     worksheet["event_annotations"] = [{
         "event_id": "event-1", "candidate_notehead_ids": ["p1-filled_notehead-1"],
         "staff_index": 0, "measure_index": 0, "event_type": "note",
@@ -96,6 +98,8 @@ def test_rejects_missing_candidate_reference_and_duplicate_ids():
 
 def test_rejects_promotion_of_incomplete_event():
     worksheet = build()
+    worksheet["candidate_noteheads"][0]["review_status"] = "accepted"
+    worksheet["candidate_noteheads"][0]["decision"] = "accept"
     worksheet["event_annotations"] = [{
         "event_id": "event-1", "candidate_notehead_ids": ["p1-filled_notehead-1"],
         "staff_index": 0, "measure_index": None, "event_type": "note",
@@ -127,4 +131,17 @@ def test_rejects_invalid_fraction_and_zero_duration():
         "pitches_midi": [68], "voice_id": "soprano", "review_status": "accepted",
     }]
     with pytest.raises(ValueError):
+        validate_annotation_worksheet(worksheet)
+
+
+
+def test_rejects_accepted_event_with_unreviewed_candidate():
+    worksheet = build()
+    worksheet["event_annotations"] = [{
+        "event_id": "event-1", "candidate_notehead_ids": ["p1-filled_notehead-1"],
+        "staff_index": 0, "measure_index": 0, "event_type": "note",
+        "onset_quarters": "0", "duration_quarters": "1",
+        "pitches_midi": [68], "voice_id": "soprano", "review_status": "accepted",
+    }]
+    with pytest.raises(ValueError, match="cabezas aceptadas"):
         validate_annotation_worksheet(worksheet)
