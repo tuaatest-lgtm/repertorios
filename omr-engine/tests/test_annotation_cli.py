@@ -279,3 +279,57 @@ def test_review_sections_cli_command_applies_human_decision(tmp_path, monkeypatc
     assert main() == 0
     result = json.loads(output_path.read_text(encoding="utf-8"))
     assert result["global_section_range_candidates"][0]["review_status"] == "accepted"
+
+
+
+def test_prepare_worksheet_cli_creates_draft_with_pdf_hash_and_selected_staves(tmp_path):
+    import hashlib
+    from palermo_omr.annotation_cli import main
+
+    pdf = tmp_path / "score.pdf"
+    make_pdf(pdf)
+    analysis = tmp_path / "analysis.json"
+    analysis.write_text(json.dumps({"pages": [{
+        "page_number": 1,
+        "staves": [{"lines_y": [10, 20, 30, 40, 50]}, {"lines_y": [70, 80, 90, 100, 110]}],
+        "notehead_candidates": [
+            {"bbox": [11, 21, 8, 5], "center_x": 15, "center_y": 23.5,
+             "staff_index": 0, "diatonic_step_from_bottom": 2, "confidence": 0.9},
+            {"bbox": [31, 81, 8, 5], "center_x": 35, "center_y": 83.5,
+             "staff_index": 1, "diatonic_step_from_bottom": 2, "confidence": 0.8},
+        ],
+        "rhythm_candidates": [
+            {"base_duration": "unknown", "confidence": 0.2},
+            {"base_duration": "quarter", "confidence": 0.7},
+        ],
+        "hollow_notehead_candidates": [], "hollow_rhythm_candidates": [],
+    }]}), encoding="utf-8")
+    output = tmp_path / "worksheet.json"
+    result = main([
+        "prepare-worksheet", str(analysis), "--pdf", str(pdf),
+        "--score-id", "score-01", "--page-number", "1",
+        "--staff-indices", "0,1", "--system-label", "system-1",
+        "--output", str(output),
+    ])
+    assert result == 0
+    worksheet = json.loads(output.read_text(encoding="utf-8"))
+    assert worksheet["status"] == "draft"
+    assert worksheet["source_pdf_sha256"] == hashlib.sha256(pdf.read_bytes()).hexdigest()
+    assert len(worksheet["candidate_noteheads"]) == 2
+    assert worksheet["event_annotations"] == []
+
+
+def test_prepare_worksheet_cli_rejects_pdf_analysis_page_mismatch(tmp_path):
+    from palermo_omr.annotation_cli import main
+
+    pdf = tmp_path / "score.pdf"
+    make_pdf(pdf)
+    analysis = tmp_path / "analysis.json"
+    analysis.write_text(json.dumps({"pages": [{"page_number": 1}]}), encoding="utf-8")
+    result = main([
+        "prepare-worksheet", str(analysis), "--pdf", str(pdf),
+        "--score-id", "score-01", "--page-number", "1",
+        "--staff-indices", "0", "--system-label", "system-1",
+        "--output", str(tmp_path / "worksheet.json"),
+    ])
+    assert result == 2
