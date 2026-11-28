@@ -10,7 +10,7 @@ import sys
 import fitz
 
 from .annotation_dataset import AnnotatedScore, AnnotationDataset
-from .annotation_worksheet import build_annotation_worksheet
+from .annotation_worksheet import accepted_event_records, build_annotation_worksheet
 from fractions import Fraction
 
 from .dataset_evaluation import evaluate_annotation_dataset
@@ -138,6 +138,67 @@ def import_score_events(
     updated.validate(require_reviewed=False)
     _write_dataset(manifest, updated)
     return updated
+
+def import_annotation_worksheet(
+    manifest_path: str | Path,
+    worksheet_path: str | Path,
+    *,
+    score_id: str,
+) -> AnnotationDataset:
+    """Importa únicamente eventos aceptados desde una hoja cuyo PDF coincide.
+
+    La importación nunca marca la partitura como revisada: permanece draft
+    hasta una confirmación humana separada.
+    """
+    from dataclasses import replace
+
+    manifest = Path(manifest_path)
+    dataset = _load_dataset(manifest)
+    matches = [item for item in dataset.scores if item.score_id == score_id]
+    if len(matches) != 1:
+        raise ValueError(f"No existe una única partitura con score_id={score_id}")
+    score = matches[0]
+    if score.review_status != "draft":
+        raise ValueError("Solo se pueden importar hojas a una partitura draft")
+    if score.events:
+        raise ValueError("La partitura ya tiene eventos; no se sobrescriben ni duplican")
+    try:
+        worksheet = json.loads(Path(worksheet_path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"No se pudo leer la hoja de anotación: {exc}") from exc
+    if not isinstance(worksheet, dict):
+        raise ValueError("La hoja de anotación debe ser un objeto JSON")
+    if worksheet.get("score_id") != score_id:
+        raise ValueError("score_id de la hoja no coincide con el manifiesto")
+    if worksheet.get("source_pdf_sha256") != score.source_sha256:
+        raise ValueError("SHA-256 del PDF de la hoja no coincide con el manifiesto")
+    if worksheet.get("page_count") != score.page_count:
+        raise ValueError("El número de páginas de la hoja no coincide con el manifiesto")
+    records = accepted_event_records(worksheet)
+    if not records:
+        raise ValueError("La hoja no contiene eventos completos aceptados")
+    parsed = []
+    for record in records:
+        parsed.append(ScoreEvent(
+            event_id=record["event_id"],
+            page_number=record["page_number"],
+            staff_index=record["staff_index"],
+            measure_index=record["measure_index"],
+            onset_quarters=Fraction(record["onset_quarters"]),
+            event_type=record["event_type"],
+            pitches_midi=tuple(record["pitches_midi"]),
+            duration_quarters=Fraction(record["duration_quarters"]),
+            voice_id=record["voice_id"],
+        ))
+    updated_score = replace(score, events=tuple(parsed))
+    updated = replace(
+        dataset,
+        scores=tuple(updated_score if item.score_id == score_id else item for item in dataset.scores),
+    )
+    updated.validate(require_reviewed=False)
+    _write_dataset(manifest, updated)
+    return updated
+
 
 def confirm_score_review(
     path: str | Path,
@@ -317,6 +378,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Permite borradores; no los habilita como ground truth de evaluación",
     )
 
+    worksheet_import_parser = subparsers.add_parser(
+        "import-worksheet", help="Importa eventos aceptados de una hoja con PDF verificado"
+    )
+    worksheet_import_parser.add_argument("manifest")
+    worksheet_import_parser.add_argument("--score-id", required=True)
+    worksheet_import_parser.add_argument("--worksheet", required=True)
+
     import_parser = subparsers.add_parser(
         "import-events", help="Importa eventos musicales desde un archivo JSON"
     )
@@ -416,6 +484,13 @@ def main(argv: list[str] | None = None) -> int:
                     f"- {score.score_id}: {score.page_count} páginas, "
                     f"{len(score.events)} eventos, {score.split}, {score.review_status}"
                 )
+        elif args.command == "import-worksheet":
+            dataset = import_annotation_worksheet(
+                args.manifest, args.worksheet, score_id=args.score_id
+            )
+            score = next(item for item in dataset.scores if item.score_id == args.score_id)
+            print(f"Eventos aceptados importados: {len(score.events)}")
+            print("Estado: draft (la importación no sustituye la revisión humana)")
         elif args.command == "import-events":
             dataset = import_score_events(args.manifest, args.score_id, args.events)
             score = next(item for item in dataset.scores if item.score_id == args.score_id)

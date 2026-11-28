@@ -227,3 +227,15 @@ Estas cifras son proyecciones, no trabajo ya completado, y pueden variar según 
 - Se añadieron pruebas para unir un par con llave curva y para evitar unirlo por una línea vertical genérica.
 - CI de la rama: [45952465000](https://github.com/tuaatest-lgtm/repertorios/actions/runs/45952465000), commit `5f99463330ded5f79838ed679e89f141396ecc2e`: **464 pruebas aprobadas**.
 - El avance funcional global se mantiene en **36%**. Esta mejora aumenta la evidencia geométrica disponible, pero no demuestra todavía una lectura musical correcta sobre un corpus real anotado.
+
+
+## Puente de hojas de anotación al corpus — 28 de noviembre de 2026
+
+- Se añadió `import-worksheet` a la CLI del corpus. Importa exclusivamente eventos marcados como aceptados y validados por la hoja de anotación.
+- Antes de importar, verifica `score_id`, SHA-256 del PDF y número de páginas contra el manifiesto. Rechaza hojas de otro PDF, hojas con eventos incompletos y manifiestos que ya tengan eventos.
+- La importación conserva el estado `draft`; solo el comando de revisión humana explícita puede promover la partitura a `reviewed`.
+- Se añadieron pruebas de integración para la importación correcta, la conservación del estado draft y el rechazo de SHA-256 discrepante.
+- El primer sistema de la página 1 de «Clamaré a Dios» tiene 34 cabezas candidatas en el pentagrama 0 y 1 en el pentagrama 1. Al inspeccionar el PDF vectorial, se observa que ese primer sistema es una introducción; la primera frase vocal aparece en el segundo sistema. Por tanto, el siguiente fragmento de referencia debe usar página 1, sistema 2, pentagramas 2 y 3, en lugar de continuar anotando el sistema de introducción.
+- Conteos de candidatos en ese segundo sistema: 25 cabezas rellenas en el pentagrama 2, 25 en el pentagrama 3; 4 y 14 símbolos de silencio candidatos, respectivamente. Son conteos de candidatos, no precisión ni ground truth.
+- **Avance funcional global: permanece en 36%.** El puente de importación hace posible llevar anotaciones al corpus sin perder trazabilidad, pero no se ha completado una anotación musical humana ni se ha medido precisión real.
+- PR #35 se mantiene como borrador apilado sobre PR #34. No merge/deploy. Sin cambios a `main`, `index.html` ni Sonoro.

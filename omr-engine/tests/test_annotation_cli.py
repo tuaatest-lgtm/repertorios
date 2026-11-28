@@ -335,3 +335,65 @@ def test_prepare_worksheet_cli_rejects_pdf_analysis_page_mismatch(tmp_path):
         "--output", str(tmp_path / "worksheet.json"),
     ])
     assert result == 2
+
+
+def test_import_worksheet_requires_matching_pdf_and_preserves_draft(tmp_path):
+    from palermo_omr.annotation_cli import import_annotation_worksheet
+
+    manifest = tmp_path / "dataset.json"
+    worksheet_path = tmp_path / "worksheet.json"
+    digest = "a" * 64
+    dataset = AnnotationDataset("0.1", (
+        AnnotatedScore(
+            score_id="score-01", source_sha256=digest, page_count=1,
+            split="train", annotation_version="1.0", review_status="draft",
+            events=(),
+        ),
+    ))
+    manifest.write_text(json.dumps(dataset.to_dict()), encoding="utf-8")
+    worksheet = {
+        "schema": "palermo.annotation-worksheet.v1",
+        "status": "draft", "review_status": "draft",
+        "score_id": "score-01", "source_pdf_sha256": digest, "page_count": 1,
+        "scope": {"page_number": 1, "system_label": "system-1", "staff_indices": [0]},
+        "candidate_noteheads": [{
+            "candidate_id": "p1-filled_notehead-1", "staff_index": 0,
+            "review_status": "accepted", "decision": "accept",
+        }],
+        "candidate_symbols": [],
+        "event_annotations": [{
+            "event_id": "event-1", "candidate_notehead_ids": ["p1-filled_notehead-1"],
+            "candidate_symbol_ids": [], "staff_index": 0, "measure_index": 0,
+            "event_type": "note", "onset_quarters": "1/2",
+            "duration_quarters": "1", "pitches_midi": [68],
+            "voice_id": "soprano", "review_status": "accepted",
+        }],
+    }
+    worksheet_path.write_text(json.dumps(worksheet), encoding="utf-8")
+    imported = import_annotation_worksheet(
+        manifest, worksheet_path, score_id="score-01"
+    )
+    assert len(imported.scores[0].events) == 1
+    assert imported.scores[0].events[0].pitches_midi == (68,)
+    assert imported.scores[0].events[0].onset_quarters == 1 / 2
+    assert imported.scores[0].review_status == "draft"
+
+
+def test_import_worksheet_rejects_pdf_hash_mismatch(tmp_path):
+    from palermo_omr.annotation_cli import import_annotation_worksheet
+
+    manifest = tmp_path / "dataset.json"
+    worksheet_path = tmp_path / "worksheet.json"
+    dataset = AnnotationDataset("0.1", (
+        AnnotatedScore(
+            score_id="score-01", source_sha256="a" * 64, page_count=1,
+            split="train", annotation_version="1.0", review_status="draft",
+            events=(),
+        ),
+    ))
+    manifest.write_text(json.dumps(dataset.to_dict()), encoding="utf-8")
+    worksheet_path.write_text(json.dumps({
+        "score_id": "score-01", "source_pdf_sha256": "b" * 64, "page_count": 1,
+    }), encoding="utf-8")
+    with pytest.raises(ValueError, match="SHA-256"):
+        import_annotation_worksheet(manifest, worksheet_path, score_id="score-01")
