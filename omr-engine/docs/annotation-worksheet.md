@@ -53,3 +53,19 @@ El análisis original contiene 34 cabezas rellenas candidatas en el pentagrama
 las 35 filas completas a partir del analysis.json. Esa diferencia de
 cobertura se conserva como evidencia y no se completa por intuición. Todas
 las decisiones siguen pendientes y el fixture no es ground truth.
+
+
+## Importación segura al manifiesto
+
+Después de revisar candidatos y completar eventos, se importan únicamente los
+eventos marcados como `accepted` y con todas sus fuentes aceptadas:
+
+```bash
+palermo-omr-dataset import-worksheet dataset.json \
+  --score-id clamare-dios-coro --worksheet review/system-2.draft.json
+```
+
+La importación exige que coincidan `score_id`, SHA-256 del PDF y número de
+páginas. La partitura permanece en `draft`; importar no equivale a aprobarla.
+Solo `review --confirm-human-review` puede marcarla como revisada, después
+de la comprobación humana correspondiente.
