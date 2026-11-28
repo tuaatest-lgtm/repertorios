@@ -163,6 +163,7 @@ def validate_annotation_worksheet(worksheet: Mapping[str, Any]) -> None:
     if not isinstance(candidates, list):
         raise ValueError("candidate_noteheads debe ser una lista")
     candidate_ids: set[str] = set()
+    candidate_by_id: dict[str, Mapping[str, Any]] = {}
     for item in candidates:
         if not isinstance(item, Mapping):
             raise ValueError("Cada candidato debe ser un objeto")
@@ -170,12 +171,20 @@ def validate_annotation_worksheet(worksheet: Mapping[str, Any]) -> None:
         if not isinstance(candidate_id, str) or not candidate_id.strip() or candidate_id in candidate_ids:
             raise ValueError("candidate_id debe ser único y no vacío")
         candidate_ids.add(candidate_id)
-        if item.get("staff_index") not in staff_indices:
+        candidate_by_id[candidate_id] = item
+        candidate_staff = item.get("staff_index")
+        if not isinstance(candidate_staff, int) or isinstance(candidate_staff, bool) or candidate_staff not in staff_indices:
             raise ValueError("Candidato fuera de los pentagramas seleccionados")
-        if item.get("review_status") not in {"pending", "accepted", "rejected", "needs_revision"}:
+        candidate_status = item.get("review_status")
+        candidate_decision = item.get("decision")
+        if candidate_status not in {"pending", "accepted", "rejected", "needs_revision"}:
             raise ValueError("review_status de candidato inválido")
-        if item.get("decision") not in {None, "accept", "reject", "revise"}:
-            raise ValueError("decision de candidato inválida")
+        expected_decision = {
+            "pending": None, "accepted": "accept",
+            "rejected": "reject", "needs_revision": "revise",
+        }[candidate_status]
+        if candidate_decision != expected_decision:
+            raise ValueError("decision y review_status de candidato no coinciden")
 
     events = worksheet.get("event_annotations")
     if not isinstance(events, list):
@@ -196,6 +205,13 @@ def validate_annotation_worksheet(worksheet: Mapping[str, Any]) -> None:
         if event.get("review_status") == "accepted":
             if not refs:
                 raise ValueError("Un evento aceptado requiere al menos una cabeza candidata")
+            staff_index = event.get("staff_index")
+            if not isinstance(staff_index, int) or isinstance(staff_index, bool) or staff_index not in staff_indices:
+                raise ValueError("Un evento aceptado requiere staff_index seleccionado")
+            if any(candidate_by_id[ref].get("staff_index") != staff_index
+                   or candidate_by_id[ref].get("review_status") != "accepted"
+                   or candidate_by_id[ref].get("decision") != "accept" for ref in refs):
+                raise ValueError("Un evento aceptado requiere cabezas aceptadas del mismo pentagrama")
             if event.get("event_type") not in {"note", "rest"}:
                 raise ValueError("Un evento aceptado requiere event_type note o rest")
             _positive_int(event.get("measure_index"), "measure_index", allow_zero=True)
