@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -9,6 +10,7 @@ import sys
 import fitz
 
 from .annotation_dataset import AnnotatedScore, AnnotationDataset
+from .annotation_worksheet import build_annotation_worksheet
 from fractions import Fraction
 
 from .dataset_evaluation import evaluate_annotation_dataset
@@ -282,6 +284,17 @@ def build_parser() -> argparse.ArgumentParser:
     init_parser.add_argument("--split", choices=("train", "validation", "test"), required=True)
     init_parser.add_argument("--annotation-version", default="1.0")
 
+    worksheet_parser = subparsers.add_parser(
+        "prepare-worksheet", help="Genera una hoja draft de anotación para pentagramas seleccionados"
+    )
+    worksheet_parser.add_argument("analysis")
+    worksheet_parser.add_argument("--pdf", required=True, help="PDF original para verificar su SHA-256")
+    worksheet_parser.add_argument("--score-id", required=True)
+    worksheet_parser.add_argument("--page-number", type=int, required=True)
+    worksheet_parser.add_argument("--staff-indices", required=True, help="Índices separados por comas, por ejemplo 0,1")
+    worksheet_parser.add_argument("--system-label", required=True)
+    worksheet_parser.add_argument("--output", required=True)
+
     prepare_parser = subparsers.add_parser(
         "prepare-review", help="Prepara un paquete de revisión desde analysis.json"
     )
@@ -347,6 +360,36 @@ def main(argv: list[str] | None = None) -> int:
             print(f"SHA-256: {score.source_sha256}")
             print(f"Páginas: {score.page_count}")
             print("Estado: draft (sin eventos; aún no es ground truth)")
+        elif args.command == "prepare-worksheet":
+            try:
+                analysis = json.loads(Path(args.analysis).read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise ValueError(f"No se pudo leer analysis.json: {exc}") from exc
+            source_pdf = Path(args.pdf)
+            if not source_pdf.is_file():
+                raise ValueError(f"No existe el PDF: {source_pdf}")
+            digest = hashlib.sha256(source_pdf.read_bytes()).hexdigest()
+            with fitz.open(source_pdf) as source_document:
+                source_page_count = len(source_document)
+            if source_page_count != len(analysis.get("pages", [])):
+                raise ValueError("El número de páginas del PDF no coincide con analysis.json")
+            try:
+                staff_indices = [int(value.strip()) for value in args.staff_indices.split(",")]
+            except ValueError as exc:
+                raise ValueError("--staff-indices debe ser una lista de enteros separados por comas") from exc
+            worksheet = build_annotation_worksheet(
+                analysis, score_id=args.score_id, source_pdf_sha256=digest,
+                page_number=args.page_number, staff_indices=staff_indices,
+                system_label=args.system_label,
+            )
+            destination = Path(args.output)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            temporary = destination.with_suffix(destination.suffix + ".tmp")
+            temporary.write_text(json.dumps(worksheet, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            temporary.replace(destination)
+            print("Hoja de anotación draft: {}".format(args.output))
+            print("Candidatos visuales: {}".format(len(worksheet["candidate_noteheads"])))
+            print("No contiene eventos confirmados ni ground truth.")
         elif args.command == "prepare-review":
             package = prepare_review_package(
                 args.analysis, args.output, score_id=args.score_id
