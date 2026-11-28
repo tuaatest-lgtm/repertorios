@@ -303,7 +303,9 @@ def test_prepare_worksheet_cli_creates_draft_with_pdf_hash_and_selected_staves(t
             {"base_duration": "quarter", "confidence": 0.7},
         ],
         "hollow_notehead_candidates": [], "hollow_rhythm_candidates": [],
-    }]}), encoding="utf-8")
+    }, {"page_number": 2, "staves": [], "notehead_candidates": [],
+         "rhythm_candidates": [], "hollow_notehead_candidates": [],
+         "hollow_rhythm_candidates": []}]}), encoding="utf-8")
     output = tmp_path / "worksheet.json"
     result = main([
         "prepare-worksheet", str(analysis), "--pdf", str(pdf),
