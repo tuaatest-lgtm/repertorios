@@ -96,7 +96,7 @@ def test_rejects_missing_candidate_reference_and_duplicate_ids():
         "event_id": "event-1", "candidate_notehead_ids": ["does-not-exist"],
         "review_status": "pending",
     }]
-    with pytest.raises(ValueError, match="candidatos inexistentes"):
+    with pytest.raises(ValueError, match="cabezas candidatas inexistentes"):
         validate_annotation_worksheet(invalid)
     invalid = deepcopy(worksheet)
     invalid["candidate_noteheads"].append(deepcopy(invalid["candidate_noteheads"][0]))
