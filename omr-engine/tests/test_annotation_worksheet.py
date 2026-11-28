@@ -26,6 +26,11 @@ def sample_analysis():
         ],
         "hollow_notehead_candidates": [],
         "hollow_rhythm_candidates": [],
+        "rest_shape_candidates": [
+            {"bbox": [51, 22, 7, 12], "staff_index": 0,
+             "rest_type_candidate": "vertical_rest_shape_candidate", "confidence": 0.4,
+             "warning": "Unclassified rest candidate"},
+        ],
     }]}
 
 
@@ -45,6 +50,7 @@ def test_builds_stable_candidate_ids_and_preserves_unknowns():
     ]
     assert worksheet["candidate_noteheads"][0]["rhythm_hypothesis"]["base_duration"] == "unknown"
     assert worksheet["event_annotations"] == []
+    assert worksheet["candidate_symbols"][0]["candidate_id"] == "p1-rest_shape-1"
 
 
 def test_json_round_trip_preserves_candidate_geometry_and_exact_fractions():
@@ -149,3 +155,21 @@ def test_rejects_accepted_event_with_unreviewed_candidate():
     }]
     with pytest.raises(ValueError, match="cabezas aceptadas"):
         validate_annotation_worksheet(worksheet)
+
+
+
+def test_accepted_rest_uses_reviewed_rest_symbol_without_noteheads():
+    worksheet = build()
+    symbol = worksheet["candidate_symbols"][0]
+    symbol["review_status"] = "accepted"
+    symbol["decision"] = "accept"
+    worksheet["event_annotations"] = [{
+        "event_id": "rest-1", "candidate_notehead_ids": [],
+        "candidate_symbol_ids": [symbol["candidate_id"]],
+        "staff_index": 0, "measure_index": 0, "event_type": "rest",
+        "onset_quarters": "1/2", "duration_quarters": "1",
+        "pitches_midi": [], "voice_id": "soprano", "review_status": "accepted",
+    }]
+    records = accepted_event_records(worksheet)
+    assert records[0]["event_type"] == "rest"
+    assert records[0]["pitches_midi"] == []
