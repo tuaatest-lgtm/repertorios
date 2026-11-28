@@ -110,6 +110,31 @@ def build_annotation_worksheet(
         item["staff_index"], item["center_x"] if isinstance(item["center_x"], (int, float)) else 0,
         item["candidate_id"],
     ))
+    symbols: list[dict[str, Any]] = []
+    raw_rest_shapes = page.get("rest_shape_candidates", [])
+    if not isinstance(raw_rest_shapes, list):
+        raise ValueError("rest_shape_candidates debe ser una lista")
+    for index, symbol in enumerate(raw_rest_shapes):
+        if not isinstance(symbol, Mapping):
+            raise ValueError("Cada símbolo candidato debe ser un objeto")
+        staff_index = symbol.get("staff_index")
+        if staff_index not in selected:
+            continue
+        bbox = symbol.get("bbox")
+        if not isinstance(bbox, (list, tuple)) or len(bbox) != 4:
+            raise ValueError("Cada símbolo debe conservar bbox de cuatro valores")
+        symbols.append({
+            "candidate_id": f"p{page_number}-rest_shape-{index + 1}",
+            "family": "rest_shape",
+            "candidate_index": index,
+            "staff_index": staff_index,
+            "bbox": list(bbox),
+            "symbol_type_hypothesis": symbol.get("rest_type_candidate", "unclassified"),
+            "visual_confidence_heuristic": symbol.get("confidence"),
+            "warning": symbol.get("warning", "Símbolo sin confirmar"),
+            "review_status": "pending",
+            "decision": None,
+        })
     worksheet = {
         "schema": _SCHEMA,
         "status": "draft",
@@ -123,6 +148,7 @@ def build_annotation_worksheet(
             "staff_indices": selected,
         },
         "candidate_noteheads": candidates,
+        "candidate_symbols": symbols,
         "event_annotations": [],
         "warning": (
             "Candidatos geométricos únicamente. No son eventos musicales ni "
@@ -186,6 +212,28 @@ def validate_annotation_worksheet(worksheet: Mapping[str, Any]) -> None:
         if candidate_decision != expected_decision:
             raise ValueError("decision y review_status de candidato no coinciden")
 
+    symbols = worksheet.get("candidate_symbols", [])
+    if not isinstance(symbols, list):
+        raise ValueError("candidate_symbols debe ser una lista")
+    symbol_ids: set[str] = set()
+    symbol_by_id: dict[str, Mapping[str, Any]] = {}
+    for symbol in symbols:
+        if not isinstance(symbol, Mapping):
+            raise ValueError("Cada símbolo candidato debe ser un objeto")
+        symbol_id = symbol.get("candidate_id")
+        if not isinstance(symbol_id, str) or not symbol_id.strip() or symbol_id in symbol_ids:
+            raise ValueError("candidate_id de símbolo debe ser único y no vacío")
+        symbol_ids.add(symbol_id)
+        symbol_by_id[symbol_id] = symbol
+        symbol_staff = symbol.get("staff_index")
+        if not isinstance(symbol_staff, int) or isinstance(symbol_staff, bool) or symbol_staff not in staff_indices:
+            raise ValueError("Símbolo fuera de los pentagramas seleccionados")
+        symbol_status = symbol.get("review_status")
+        symbol_decision = symbol.get("decision")
+        expected = {"pending": None, "accepted": "accept", "rejected": "reject", "needs_revision": "revise"}
+        if symbol_status not in expected or symbol_decision != expected[symbol_status]:
+            raise ValueError("decision y review_status de símbolo no coinciden")
+
     events = worksheet.get("event_annotations")
     if not isinstance(events, list):
         raise ValueError("event_annotations debe ser una lista")
@@ -198,21 +246,33 @@ def validate_annotation_worksheet(worksheet: Mapping[str, Any]) -> None:
             raise ValueError("event_id debe ser único y no vacío")
         event_ids.add(event_id)
         refs = event.get("candidate_notehead_ids", [])
+        symbol_refs = event.get("candidate_symbol_ids", [])
         if not isinstance(refs, list) or any(ref not in candidate_ids for ref in refs):
-            raise ValueError("Un evento referencia candidatos inexistentes")
+            raise ValueError("Un evento referencia cabezas candidatas inexistentes")
+        if not isinstance(symbol_refs, list) or any(ref not in symbol_ids for ref in symbol_refs):
+            raise ValueError("Un evento referencia símbolos candidatos inexistentes")
         if event.get("review_status", "pending") not in {"pending", "accepted", "rejected", "needs_revision"}:
             raise ValueError("review_status de evento inválido")
         if event.get("review_status") == "accepted":
-            if not refs:
-                raise ValueError("Un evento aceptado requiere al menos una cabeza candidata")
             staff_index = event.get("staff_index")
             if not isinstance(staff_index, int) or isinstance(staff_index, bool) or staff_index not in staff_indices:
                 raise ValueError("Un evento aceptado requiere staff_index seleccionado")
-            if any(candidate_by_id[ref].get("staff_index") != staff_index
-                   or candidate_by_id[ref].get("review_status") != "accepted"
-                   or candidate_by_id[ref].get("decision") != "accept" for ref in refs):
-                raise ValueError("Un evento aceptado requiere cabezas aceptadas del mismo pentagrama")
-            if event.get("event_type") not in {"note", "rest"}:
+            event_type = event.get("event_type")
+            if event_type == "note":
+                if not refs or symbol_refs:
+                    raise ValueError("Una nota aceptada requiere cabezas y no símbolos de silencio")
+                if any(candidate_by_id[ref].get("staff_index") != staff_index
+                       or candidate_by_id[ref].get("review_status") != "accepted"
+                       or candidate_by_id[ref].get("decision") != "accept" for ref in refs):
+                    raise ValueError("Una nota aceptada requiere cabezas aceptadas del mismo pentagrama")
+            elif event_type == "rest":
+                if refs or not symbol_refs:
+                    raise ValueError("Un silencio aceptado requiere símbolos y no cabezas de nota")
+                if any(symbol_by_id[ref].get("staff_index") != staff_index
+                       or symbol_by_id[ref].get("review_status") != "accepted"
+                       or symbol_by_id[ref].get("decision") != "accept" for ref in symbol_refs):
+                    raise ValueError("Un silencio aceptado requiere símbolos aceptados del mismo pentagrama")
+            else:
                 raise ValueError("Un evento aceptado requiere event_type note o rest")
             _positive_int(event.get("measure_index"), "measure_index", allow_zero=True)
             _fraction_string(event.get("onset_quarters"), "onset_quarters")
