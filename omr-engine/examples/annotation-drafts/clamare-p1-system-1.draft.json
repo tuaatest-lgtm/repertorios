@@ -1,0 +1,57 @@
+{
+  "schema": "palermo.annotation-worksheet.v1",
+  "status": "draft",
+  "review_status": "draft",
+  "score_id": "clamare-dios-coro",
+  "source_pdf_sha256": "bbf62fa7b3be45585e3d77a7d0b3fe57ab4701ff17c8e821f14dbdc88f64f74c",
+  "page_count": 3,
+  "scope": {
+    "page_number": 1,
+    "system_label": "Sistema 1; pentagramas seleccionados 0 y 1",
+    "staff_indices": [0, 1]
+  },
+  "candidate_noteheads": [
+    {
+      "candidate_id": "p1-filled_notehead-1",
+      "family": "filled_notehead",
+      "candidate_index": 0,
+      "staff_index": 0,
+      "bbox": [555, 546, 22, 11],
+      "center_x": 565.5,
+      "center_y": 551.0,
+      "diatonic_step_from_bottom": -2,
+      "visual_confidence_heuristic": 0.855,
+      "review_status": "pending",
+      "decision": null
+    },
+    {
+      "candidate_id": "p1-filled_notehead-2",
+      "family": "filled_notehead",
+      "candidate_index": 1,
+      "staff_index": 0,
+      "bbox": [769, 458, 28, 22],
+      "center_x": 782.41,
+      "center_y": 468.74,
+      "diatonic_step_from_bottom": 6,
+      "visual_confidence_heuristic": 0.977,
+      "review_status": "pending",
+      "decision": null
+    },
+    {
+      "candidate_id": "p1-filled_notehead-35",
+      "family": "filled_notehead",
+      "candidate_index": 34,
+      "staff_index": 1,
+      "bbox": [175, 741, 24, 19],
+      "center_x": 186.23,
+      "center_y": 749.82,
+      "diatonic_step_from_bottom": 6,
+      "visual_confidence_heuristic": 0.944,
+      "review_status": "pending",
+      "decision": null
+    }
+  ],
+  "event_annotations": [],
+  "fixture_note": "Extracto de tres candidatos reales de una hoja completa generable desde analysis.json; no incluye todos los candidatos del sistema.",
+  "warning": "Candidatos geométricos únicamente. No son eventos musicales ni ground truth. Altura, compás, onset, duración y voz requieren revisión humana explícita."
+}
