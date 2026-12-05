@@ -7031,7 +7031,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
    Reproduce palermo.sonoro-events.v1 (ejemplo sintético incluido o un .json propio). Que suene NO valida la lectura. */
 (function () {
   'use strict';
-  function activo() { try { return /[?&]omr=1(&|$)/.test(location.search) || localStorage.getItem('pm_omr_beta') === '1'; } catch (e) { return false; } }
+  function activo() { var q = /[?&]omr=1(&|$)/.test(location.search); try { if (q) localStorage.setItem('pm_omr_beta', '1'); return q || localStorage.getItem('pm_omr_beta') === '1'; } catch (e) { return q; } }
   if (!activo()) return;
 /* Palermo OMR · reproductor EXPERIMENTAL (independiente de Sonoro y del reproductor habitual).
    Consume palermo.sonoro-events.v1 (ver sonoro_adapter.py). No toca ningún estado de la app.
@@ -7150,14 +7150,14 @@ function crearReproductor(contextoFactory, opciones = {}) {
     pintar(0);
   }
   function boton() {
-    var b0 = document.getElementById('omr-abrir'); if (!b0 || document.getElementById('omrp-abrir')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = b0.className; b.id = 'omrp-abrir'; b.textContent = '🎧 OMR prueba de sonido'; b.title = 'Reproducción experimental OMR (beta)'; b.onclick = abrir;
+    var b0 = document.getElementById('omr-abrir') || document.getElementById('son-abrir'); if (!b0 || document.getElementById('omrp-abrir')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'cb'; b.id = 'omrp-abrir'; b.textContent = '🎧 OMR prueba de sonido'; b.title = 'Reproducción experimental OMR (beta)'; b.onclick = abrir;
     b0.parentNode.appendChild(b);
   }
-  var iv = setInterval(function () { if (typeof PUEDE_ESTUDIO !== 'undefined' && PUEDE_ESTUDIO) { clearInterval(iv); boton(); var b = document.getElementById('omrp-abrir'), b0 = document.getElementById('omr-abrir'); if (b && b0) { b.classList.remove('oculto'); } } }, 600);
+  var iv = setInterval(function () { boton(); if (document.getElementById('omrp-abrir')) clearInterval(iv); }, 500);
+  try { console.info('omr-player activo'); } catch (e) { /* sin consola */ }
   window.PalermoOMRPlayer = {abrir: abrir, validar: validar};
 })();
 </script>
 </body>
 </html>
-
