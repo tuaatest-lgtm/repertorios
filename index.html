@@ -7026,9 +7026,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 })();
 </script>
 <script id="omr-player">
-/* Palermo Music · Prueba de reproducción OMR (EXPERIMENTAL). ADITIVO y APAGADO por defecto: solo con ?omr=1 o
-   localStorage pm_omr_beta=1 y con permiso de Estudio. Independiente de Sonoro y del reproductor habitual.
-   Reproduce palermo.sonoro-events.v1 (ejemplo sintético incluido o un .json propio). Que suene NO valida la lectura. */
+/* Palermo Music · Práctica con la partitura OMR (EXPERIMENTAL). ADITIVO y APAGADO por defecto: solo con ?omr=1 (se recuerda en el navegador).
+   Independiente de Sonoro (solo LEE su motor público) y del reproductor habitual. Todo en el dispositivo. Que suene NO valida la lectura. */
 (function () {
   'use strict';
   function activo() { var q = /[?&]omr=1(&|$)/.test(location.search); try { if (q) localStorage.setItem('pm_omr_beta', '1'); return q || localStorage.getItem('pm_omr_beta') === '1'; } catch (e) { return q; } }
@@ -7093,7 +7092,7 @@ function crearReproductor(contextoFactory, opciones = {}) {
       api.detener();
       ctx = ctx || contextoFactory();
       const t0 = ctx.currentTime + 0.1;
-      sesion = programar(ctx, ctx.destination, doc, t0, { ...opciones, ...extra });
+      sesion = programar(ctx, extra.dest || ctx.destination, doc, t0, { ...opciones, ...extra });
       sesion.doc = doc; sesion.opc = extra; estado = 'reproduciendo';
       return sesion;
     },
@@ -7109,54 +7108,180 @@ function crearReproductor(contextoFactory, opciones = {}) {
   return api;
 }
 
+/* Palermo OMR · práctica con la partitura abierta (EXPERIMENTAL, en el dispositivo; nada se envía a ningún servidor).
+   - Convierte la lectura del motor Sonoro (notas con midi, seg, durSeg, tq, sist, claveSol) en el formato del reproductor.
+   - Reparte las voces S/A/T/B con la MISMA regla que usa Sonoro (apilado por instante).
+   - Graba la voz del cantante (micrófono) y, si se quiere, la música que suena. */
+
+/* Misma regla que sonSatb de la app: S = la más alta, B = la más baja, A = 2.ª desde arriba, T = la más alta de clave de fa. */
+function asignarSatb(notas) {
+  const g = {}; let extras = 0;
+  notas.forEach(n => { n.satb = null; const k = n.sist + '|' + Math.round(n.tq * 48); (g[k] = g[k] || []).push(n); });
+  Object.keys(g).forEach(k => {
+    const a = g[k].slice().sort((x, y) => y.midi - x.midi); if (!a.length) return;
+    const S = a[0], B = a.length > 1 ? a[a.length - 1] : null; S.satb = 'S'; if (B) B.satb = 'B';
+    let A = null, T = null; const med = a.slice(1, a.length - 1);
+    if (a.length >= 3) A = a[1];
+    const fa = a.filter(n => !n.claveSol && n !== B);
+    if (a.length >= 4) T = fa.length ? fa[0] : a[2];
+    if (T && T === A) T = med.find(n => n !== A) || null;
+    if (A) A.satb = 'A'; if (T) T.satb = 'T';
+    a.forEach(n => { if (!n.satb) { n.satb = 'x'; extras++; } });
+  });
+  return extras;
+}
+
+/* paginas: [{ lt: {notas, informe} }] en orden. Las páginas se encadenan una tras otra (orden impreso, sin repeticiones). */
+function documentoDePaginas(paginas, titulo = 'partitura abierta') {
+  const notas = []; let off = 0, comp = 0, val = 0, extras = 0; const dudosos = [];
+  paginas.forEach((p, i) => {
+    const ns = (p.lt.notas || []).map(n => ({ midi: n.midi, seg: n.seg, durSeg: n.durSeg, tq: n.tq, sist: n.sist, claveSol: !!n.claveSol }));
+    extras += asignarSatb(ns);
+    let fin = 0;
+    ns.forEach((n, j) => {
+      fin = Math.max(fin, n.seg + n.durSeg);
+      if (!['S', 'A', 'T', 'B'].includes(n.satb) || !(n.durSeg > 0) || !(n.midi >= 21 && n.midi <= 108)) return;
+      notas.push({ id: `p${i + 1}-${j}`, midi: n.midi, seg: +(n.seg + off).toFixed(4), durSeg: +n.durSeg.toFixed(4), satb: n.satb, dup: false, simul: 1 });
+    });
+    const inf = p.lt.informe || { compases: 0, validos: 0, dudosos: [] };
+    comp += inf.compases; val += inf.validos; (inf.dudosos || []).forEach(d => dudosos.push({ pagina: i + 1, d }));
+    off += fin;
+  });
+  notas.sort((a, b) => a.seg - b.seg || a.midi - b.midi);
+  const vis = {};
+  notas.forEach(n => { const k = Math.round(n.seg * 40) + '|' + n.midi; (vis[k] = vis[k] || []).push(n); });
+  Object.values(vis).forEach(g => { g.sort((x, y) => y.durSeg - x.durSeg); g.slice(1).forEach(n => { n.dup = true; }); });
+  const cnt = {}; notas.forEach(n => { if (!n.dup) { const k = Math.round(n.seg * 40); cnt[k] = (cnt[k] || 0) + 1; } });
+  notas.forEach(n => { n.simul = cnt[Math.round(n.seg * 40)] || 1; });
+  return { schema: 'palermo.sonoro-events.v1', work_id: titulo, playable: notas.length > 0, blocked_reasons: notas.length ? [] : ['el lector no encontró notas'],
+    validada: false, fuente: 'lectura automática del motor Sonoro, sin revisión humana', notas,
+    total_seg: +(Math.max(0, ...notas.map(n => n.seg + n.durSeg))).toFixed(3),
+    informe: { compases: comp, validos: val, dudosos, notasSinVoz: extras } };
+}
+
+/* Grabador: `ctx` es un AudioContext; `pedirMic()` devuelve un MediaStream; `Recorder` es MediaRecorder (inyectable). */
+function crearGrabador({ ctx, pedirMic, Recorder }) {
+  let rec = null, flujo = null, trozos = [], destino = null, entrada = null, mezcla = null;
+  return {
+    get grabando() { return !!rec; },
+    /* Devuelve el nodo al que debe enviarse la música (suena y, si se pidió, se graba). */
+    async iniciar({ incluirMusica = true } = {}) {
+      if (rec) throw new Error('Ya se está grabando');
+      flujo = await pedirMic();
+      destino = ctx.createMediaStreamDestination();
+      entrada = ctx.createMediaStreamSource(flujo); entrada.connect(destino);       // el micrófono solo se graba, no suena (evita eco)
+      mezcla = ctx.createGain(); mezcla.connect(ctx.destination);
+      if (incluirMusica) mezcla.connect(destino);
+      trozos = []; rec = new Recorder(destino.stream);
+      rec.ondataavailable = e => { if (e.data && e.data.size) trozos.push(e.data); };
+      rec.start();
+      return mezcla;
+    },
+    parar() {
+      return new Promise((res, rej) => {
+        if (!rec) return rej(new Error('No se está grabando'));
+        const r = rec; rec = null;
+        r.onstop = () => { try { flujo.getTracks().forEach(t => t.stop()); } catch (e) { /* ya parado */ } res(new Blob(trozos, { type: r.mimeType || 'audio/webm' })); };
+        r.stop();
+      });
+    },
+  };
+}
+
   var DEMO = {"schema":"palermo.sonoro-events.v1","work_id":"sint-1","playable":true,"blocked_reasons":[],"notas":[{"id":"e7:36","evento":"e7","midi":36,"nombre":"Do2","seg":0.0,"durSeg":3.0,"tq":0.0,"dur":3.0,"satb":"B","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":5},{"id":"e6:48","evento":"e6","midi":48,"nombre":"Do3","seg":0.0,"durSeg":4.0,"tq":0.0,"dur":4.0,"satb":"T","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":5},{"id":"e6:55","evento":"e6","midi":55,"nombre":"Sol3","seg":0.0,"durSeg":4.0,"tq":0.0,"dur":4.0,"satb":"T","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":5},{"id":"e3:62","evento":"e3","midi":62,"nombre":"Re4","seg":0.0,"durSeg":1.0,"tq":0.0,"dur":1.0,"satb":"A","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":5},{"id":"e1:67","evento":"e1","midi":67,"nombre":"Sol4","seg":0.0,"durSeg":2.0,"tq":0.0,"dur":2.0,"satb":"S","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":5},{"id":"e4:64","evento":"e4","midi":64,"nombre":"Mi4","seg":1.0,"durSeg":1.0,"tq":1.0,"dur":1.0,"satb":"A","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":1},{"id":"e5:65","evento":"e5","midi":65,"nombre":"Fa4","seg":2.0,"durSeg":2.0,"tq":2.0,"dur":2.0,"satb":"A","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e2:67","evento":"e2","midi":67,"nombre":"Sol4","seg":2.0,"durSeg":4.0,"tq":2.0,"dur":4.0,"satb":"S","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e15:59","evento":"e15","midi":59,"nombre":"Si3","seg":4.0,"durSeg":1.0,"tq":4.0,"dur":1.0,"satb":"T","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e14:62","evento":"e14","midi":62,"nombre":"Re4","seg":4.0,"durSeg":4.0,"tq":4.0,"dur":4.0,"satb":"A","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e16:59","evento":"e16","midi":59,"nombre":"Si3","seg":5.0,"durSeg":1.0,"tq":5.0,"dur":1.0,"satb":"T","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":1},{"id":"e17:59","evento":"e17","midi":59,"nombre":"Si3","seg":6.0,"durSeg":1.0,"tq":6.0,"dur":1.0,"satb":"T","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e10:70","evento":"e10","midi":70,"nombre":"La♯4","seg":6.0,"durSeg":0.5,"tq":6.0,"dur":0.5,"satb":"S","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e11:70","evento":"e11","midi":70,"nombre":"La♯4","seg":6.5,"durSeg":0.5,"tq":6.5,"dur":0.5,"satb":"S","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":1},{"id":"e18:59","evento":"e18","midi":59,"nombre":"Si3","seg":7.0,"durSeg":1.0,"tq":7.0,"dur":1.0,"satb":"T","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e12:70","evento":"e12","midi":70,"nombre":"La♯4","seg":7.0,"durSeg":0.5,"tq":7.0,"dur":0.5,"satb":"S","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e13:70","evento":"e13","midi":70,"nombre":"La♯4","seg":7.5,"durSeg":0.5,"tq":7.5,"dur":0.5,"satb":"S","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":1}],"total_seg":8.0,"notice":"Reproducción experimental e independiente del reproductor habitual. Que suene no valida la interpretación musical: debe compararla una persona con la partitura.","informe":{"compases":2,"validos":2,"dudosos":[]}};
-  var doc = DEMO, voces = {S: 1, A: 1, T: 1, B: 1}, t0 = 0, raf = 0, R = null, host = null;
+  var doc = DEMO, voces = {S: 1, A: 1, T: 1, B: 1}, t0 = 0, raf = 0, R = null, host = null, AC = null, grab = null, urlGrab = null;
   var COL = {S: '#c2410c', A: '#a16207', T: '#1d4ed8', B: '#7e22ce'}, NOM = {S: 'Soprano', A: 'Alto', T: 'Tenor', B: 'Bajo'};
   function $(i) { return document.getElementById(i); }
-  function ctxF() { return new (window.AudioContext || window.webkitAudioContext)(); }
+  function msg(t) { var e = $('omrp-msg'); if (e) e.textContent = t || ''; }
+  function ctx() { if (!AC) AC = (window.__omrCtxF || function () { return new (window.AudioContext || window.webkitAudioContext)(); })(); try { if (AC.state === 'suspended' && AC.resume) AC.resume(); } catch (e) { /* sin audio */ } return AC; }
   function pintar(x) {
     var c = $('omrp-roll'); if (!c) return; var r = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; c.width = w * r; c.height = h * r;
     var g = c.getContext('2d'); g.scale(r, r); var ns = (doc.notas || []).filter(function (n) { return !n.dup; }); if (!ns.length) return;
     var T = Math.max.apply(0, ns.map(function (n) { return n.seg + n.durSeg; })), lo = Math.min.apply(0, ns.map(function (n) { return n.midi; })) - 1, hi = Math.max.apply(0, ns.map(function (n) { return n.midi; })) + 1;
-    var X = function (s) { return s / T * (w - 8) + 4; }, Y = function (m) { return h - 6 - (m - lo) / (hi - lo) * (h - 12); }, H = Math.max(4, (h - 12) / (hi - lo) - 2);
+    var X = function (s) { return s / T * (w - 8) + 4; }, Y = function (m) { return h - 6 - (m - lo) / (hi - lo) * (h - 12); }, H = Math.max(3, (h - 12) / (hi - lo) - 1);
     ns.forEach(function (n) { g.globalAlpha = voces[n.satb] ? 1 : 0.15; g.fillStyle = COL[n.satb]; g.fillRect(X(n.seg), Y(n.midi) - H / 2, Math.max(2, X(n.seg + n.durSeg) - X(n.seg) - 1), H); });
     g.globalAlpha = 1; if (x != null) { g.fillStyle = '#888'; g.fillRect(X(x), 0, 2, h); }
-    $('omrp-info').textContent = ns.length + ' notas · ' + T.toFixed(1) + ' s · ' + (doc.work_id || '');
+    var i = doc.informe || {}, q = i.compases ? ' · lectura: ' + i.validos + '/' + i.compases + ' compases con ritmo verificado' : '';
+    $('omrp-info').textContent = ns.length + ' notas · ' + T.toFixed(1) + ' s · ' + (doc.work_id || '') + q + (doc.validada === false ? ' · SIN REVISIÓN HUMANA' : '');
   }
   function chips() {
     var b = $('omrp-voces'); b.innerHTML = '';
     'SATB'.split('').forEach(function (k) { var e = document.createElement('button'); e.type = 'button'; e.className = 'cb'; e.style.cssText = 'border-left:6px solid ' + COL[k] + ';' + (voces[k] ? '' : 'opacity:.45;text-decoration:line-through'); e.textContent = NOM[k]; e.onclick = function () { voces[k] = voces[k] ? 0 : 1; chips(); pintar(0); }; b.appendChild(e); });
   }
-  function anim() { if (!R || R.estado !== 'reproduciendo') return; var s = R.ctx().currentTime - t0; pintar(Math.max(0, s)); if (s > doc.total_seg + 0.3) { R.detener(); return; } raf = requestAnimationFrame(anim); }
-  function ir() {
-    try { R = R || crearReproductor(window.__omrCtxF || ctxF); var v = Object.keys(voces).filter(function (k) { return voces[k]; }); R.reproducir(doc, {voces: v}); t0 = R.ctx().currentTime + 0.1; $('omrp-msg').textContent = ''; cancelAnimationFrame(raf); anim(); }
-    catch (e) { $('omrp-msg').textContent = 'No se reproduce: ' + e.message; }
+  function anim() { if (!R || R.estado !== 'reproduciendo') return; var s = ctx().currentTime - t0; pintar(Math.max(0, s)); if (s > doc.total_seg + 0.3) { R.detener(); return; } raf = requestAnimationFrame(anim); }
+  function vocesElegidas() { return Object.keys(voces).filter(function (k) { return voces[k]; }); }
+  function sonar(dest) {
+    try { R = R || crearReproductor(ctx); R.reproducir(doc, {voces: vocesElegidas(), dest: dest}); t0 = ctx().currentTime + 0.1; msg(''); cancelAnimationFrame(raf); anim(); }
+    catch (e) { msg('No se reproduce: ' + e.message); }
+  }
+  function ir() { ctx(); sonar(null); }
+  async function leer() {
+    if (!window.SonoroMotor || typeof EST === 'undefined' || !EST.pdf) { msg('Abra primero una partitura en el lector. Esta lectura funciona con PDF vectoriales (exportados de Sibelius o similar), no con imágenes escaneadas.'); return; }
+    try {
+      var N = EST.pdf.numPages, lib = await cargarPdfJs(), estado = {}, pags = [], bpm = parseInt($('omrp-bpm').value, 10) || 90;
+      for (var i = 1; i <= N; i++) {
+        msg('Leyendo página ' + i + ' de ' + N + '…');
+        var page = await EST.pdf.getPage(i), r = await window.SonoroMotor.analizarPagina(lib, page, estado); estado = r.estado;
+        var est = Object.assign({}, r.estado); est.bpm = bpm; pags.push({lt: window.SonoroMotor.lineaTiempo(r, est)});
+      }
+      var d = documentoDePaginas(pags, (typeof EST.cancion === 'string' && EST.cancion) || 'partitura abierta');
+      if (!d.playable) { msg('El lector no encontró notas legibles. Si la partitura es una imagen escaneada, hará falta el análisis OMR (servicio).'); return; }
+      doc = d; pintar(0);
+      msg('Lectura lista: ' + d.notas.length + ' notas. Revise que suene como la partitura: esta lectura NO está validada.' + (d.informe.notasSinVoz ? ' Notas sin voz asignada: ' + d.informe.notasSinVoz + '.' : ''));
+    } catch (e) { msg('No se pudo leer la partitura: ' + (e && e.message || e)); }
+  }
+  async function grabar() {
+    try {
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !window.MediaRecorder) { msg('Este navegador no permite grabar audio.'); return; }
+      var c = ctx(); grab = grab || crearGrabador({ctx: c, pedirMic: function () { return navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); }, Recorder: window.MediaRecorder});
+      var nodo = await grab.iniciar({incluirMusica: $('omrp-incl').checked});
+      $('omrp-grab').disabled = true; $('omrp-parar').disabled = false; msg('Grabando… use audífonos para que el micrófono no recoja la música de los altavoces.');
+      sonar(nodo);
+    } catch (e) { grab = null; msg('No se pudo grabar: ' + (e && e.message || e)); }
+  }
+  async function pararGrab() {
+    try {
+      if (R) R.detener(); pintar(0); if (!grab || !grab.grabando) return;
+      var blob = await grab.parar(); $('omrp-grab').disabled = false; $('omrp-parar').disabled = true;
+      if (urlGrab) URL.revokeObjectURL(urlGrab); urlGrab = URL.createObjectURL(blob);
+      var a = $('omrp-audio'); a.src = urlGrab; a.hidden = false; var d = $('omrp-desc'); d.href = urlGrab; d.download = 'practica-' + vocesElegidas().join('') + '.webm'; d.hidden = false;
+      msg('Grabación lista (' + Math.round(blob.size / 1024) + ' KB). Se queda solo en este dispositivo; si cierra la ventana se pierde, salvo que la descargue.');
+    } catch (e) { msg('No se pudo cerrar la grabación: ' + (e && e.message || e)); }
   }
   function abrir() {
     if (host) { host.hidden = false; pintar(0); return; }
     host = document.createElement('div'); host.id = 'omrp-modal';
     host.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px';
-    host.innerHTML = '<div role="dialog" aria-label="Prueba de reproducción OMR" style="background:#fff;color:#1d2420;border-radius:12px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font:14px system-ui,sans-serif">'
-      + '<b style="font-size:1.1rem">🎧 Prueba de reproducción OMR (experimental)</b>'
-      + '<div style="font-size:.85rem;color:#5d6a62">Ejemplo SINTÉTICO de 2 compases a 4 voces, o tus propios eventos. Que suene no valida la lectura del OMR: la compara una persona con la partitura. No usa ni modifica Sonoro.</div>'
-      + '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="cb" id="omrp-play">▶ Reproducir</button><button type="button" class="cb" id="omrp-stop">■ Detener</button><button type="button" class="cb" id="omrp-rest">↻ Reiniciar</button><button type="button" class="cb" id="omrp-cerrar">Cerrar</button></div>'
-      + '<div id="omrp-voces" style="display:flex;flex-wrap:wrap;gap:8px"></div>'
-      + '<canvas id="omrp-roll" style="width:100%;height:200px;border:1px solid #d5dbd4;border-radius:6px"></canvas><div id="omrp-info" style="font-size:.8rem;color:#5d6a62"></div>'
-      + '<div style="font-size:.85rem">Cargar mis eventos (.json, esquema palermo.sonoro-events.v1): <input type="file" id="omrp-f" accept=".json,application/json"></div><div id="omrp-msg" style="font-size:.85rem"></div></div>';
+    host.innerHTML = '<div role="dialog" aria-label="Práctica con la partitura" style="background:#fff;color:#1d2420;border-radius:12px;max-width:600px;width:100%;max-height:92vh;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font:14px system-ui,sans-serif">'
+      + '<b style="font-size:1.1rem">🎧 Práctica con la partitura (experimental)</b>'
+      + '<div style="font-size:.85rem;color:#5d6a62">Todo ocurre en este dispositivo. Lee la partitura abierta con el lector de Sonoro (sin modificarlo), la reproduce por voz y puede grabar su voz encima. Que suene no valida la lectura: la compara una persona con la partitura.</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="cb" id="omrp-leer">📖 Leer la partitura abierta</button><button type="button" class="cb" id="omrp-demo">Ejemplo de prueba</button><label style="font-size:.85rem">Tempo <input id="omrp-bpm" type="number" min="30" max="240" value="90" style="width:4.5em"> negras/min</label></div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="cb" id="omrp-play">▶ Reproducir</button><button type="button" class="cb" id="omrp-stop">■ Detener</button><button type="button" class="cb" id="omrp-rest">↻ Reiniciar</button></div>'
+      + '<div style="font-size:.85rem">Voces que suenan (toque para silenciar):</div><div id="omrp-voces" style="display:flex;flex-wrap:wrap;gap:8px"></div>'
+      + '<canvas id="omrp-roll" style="width:100%;height:180px;border:1px solid #d5dbd4;border-radius:6px"></canvas><div id="omrp-info" style="font-size:.8rem;color:#5d6a62"></div>'
+      + '<div style="border-top:1px solid #d5dbd4;padding-top:8px;display:flex;flex-direction:column;gap:8px"><b>Grabar mi práctica</b>'
+      + '<label style="font-size:.85rem"><input type="checkbox" id="omrp-incl" checked> Incluir la música en la grabación (si no, solo mi voz)</label>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="cb" id="omrp-grab">● Grabar</button><button type="button" class="cb" id="omrp-parar" disabled>■ Parar y guardar</button></div>'
+      + '<audio id="omrp-audio" controls hidden style="width:100%"></audio><a id="omrp-desc" hidden>⬇ Descargar la grabación</a></div>'
+      + '<div id="omrp-msg" role="status" style="font-size:.85rem"></div>'
+      + '<details><summary style="font-size:.85rem">Avanzado: cargar eventos (.json)</summary><input type="file" id="omrp-f" accept=".json,application/json"></details>'
+      + '<button type="button" class="cb" id="omrp-cerrar">Cerrar</button></div>';
     document.body.appendChild(host); chips();
     $('omrp-play').onclick = ir; $('omrp-rest').onclick = ir; $('omrp-stop').onclick = function () { if (R) R.detener(); pintar(0); };
-    $('omrp-cerrar').onclick = function () { if (R) R.detener(); host.hidden = true; };
-    $('omrp-f').onchange = function (e) { var f = e.target.files[0]; if (!f) return; f.text().then(function (t) { var d = JSON.parse(t), p = validar(d); if (p.length) { $('omrp-msg').textContent = 'Rechazado: ' + p.slice(0, 3).join(' | '); return; } doc = d; $('omrp-msg').textContent = 'Cargado: ' + f.name; pintar(0); }).catch(function (x) { $('omrp-msg').textContent = 'Archivo inválido: ' + x.message; }); };
+    $('omrp-leer').onclick = leer; $('omrp-demo').onclick = function () { doc = DEMO; pintar(0); msg('Ejemplo sintético cargado.'); };
+    $('omrp-grab').onclick = grabar; $('omrp-parar').onclick = pararGrab;
+    $('omrp-cerrar').onclick = function () { if (grab && grab.grabando) pararGrab(); else if (R) R.detener(); host.hidden = true; };
+    $('omrp-f').onchange = function (e) { var f = e.target.files[0]; if (!f) return; f.text().then(function (t) { var d = JSON.parse(t), p = validar(d); if (p.length) { msg('Rechazado: ' + p.slice(0, 3).join(' | ')); return; } doc = d; msg('Cargado: ' + f.name); pintar(0); }).catch(function (x) { msg('Archivo inválido: ' + x.message); }); };
     pintar(0);
   }
   function boton() {
     var b0 = document.getElementById('omr-abrir') || document.getElementById('son-abrir'); if (!b0 || document.getElementById('omrp-abrir')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'cb'; b.id = 'omrp-abrir'; b.textContent = '🎧 OMR prueba de sonido'; b.title = 'Reproducción experimental OMR (beta)'; b.onclick = abrir;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'cb'; b.id = 'omrp-abrir'; b.textContent = '🎧 OMR prueba de sonido'; b.title = 'Práctica con la partitura (beta)'; b.onclick = abrir;
     b0.parentNode.appendChild(b);
   }
   var iv = setInterval(function () { boton(); if (document.getElementById('omrp-abrir')) clearInterval(iv); }, 500);
   try { console.info('omr-player activo'); } catch (e) { /* sin consola */ }
-  window.PalermoOMRPlayer = {abrir: abrir, validar: validar};
+  window.PalermoOMRPlayer = {abrir: abrir, validar: validar, leer: leer};
 })();
 </script>
 </body>
