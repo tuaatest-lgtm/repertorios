@@ -7059,10 +7059,23 @@ const frecuencia = midi => 440 * Math.pow(2, (midi - 69) / 12);
 function notaSimple(ctx, dest, midi, t, dur, vol) {
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = 'triangle'; o.frequency.value = frecuencia(midi);
+  vol = vol * 0.3;   // nivel por nota bajo: con varias voces a la vez la suma no debe saturar
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02);
   g.gain.setValueAtTime(vol, Math.max(t + 0.02, t + dur - 0.05)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
   o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.02);
   return o;
+}
+
+/* Cadena de salida protegida (misma idea que la de Sonoro): ganancia de entrada → compresor → limitador → salida. */
+const _cadenas = new WeakMap();
+function cadenaMaestra(ctx, destino) {
+  if (typeof ctx.createDynamicsCompressor !== 'function') return destino;
+  let m = _cadenas.get(destino); if (m) return m;
+  const ent = ctx.createGain(); ent.gain.value = 0.7;
+  const c1 = ctx.createDynamicsCompressor(); c1.threshold.value = -22; c1.knee.value = 16; c1.ratio.value = 4; c1.attack.value = 0.006; c1.release.value = 0.25;
+  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
+  const sal = ctx.createGain(); sal.gain.value = 0.85; ent.connect(c1); c1.connect(lim); lim.connect(sal); sal.connect(destino);
+  _cadenas.set(destino, ent); return ent;
 }
 
 function volumen(n) { return 0.8 / Math.sqrt(Math.max(1, n.simul || 1)); }
@@ -7092,7 +7105,7 @@ function crearReproductor(contextoFactory, opciones = {}) {
       api.detener();
       ctx = ctx || contextoFactory();
       const t0 = ctx.currentTime + 0.1;
-      sesion = programar(ctx, extra.dest || ctx.destination, doc, t0, { ...opciones, ...extra });
+      sesion = programar(ctx, cadenaMaestra(ctx, extra.dest || ctx.destination), doc, t0, { ...opciones, ...extra });
       sesion.doc = doc; sesion.opc = extra; estado = 'reproduciendo';
       return sesion;
     },
@@ -7113,20 +7126,28 @@ function crearReproductor(contextoFactory, opciones = {}) {
    - Reparte las voces S/A/T/B con la MISMA regla que usa Sonoro (apilado por instante).
    - Graba la voz del cantante (micrófono) y, si se quiere, la música que suena. */
 
-/* Misma regla que sonSatb de la app: S = la más alta, B = la más baja, A = 2.ª desde arriba, T = la más alta de clave de fa. */
+/* Reparto de voces S/A/T/B. Misma regla de rangos que Sonoro (S = la más alta, B = la más baja, A = 2.ª desde arriba,
+   T = la más alta de clave de fa), PERO el apilado incluye las notas que siguen sonando de instantes anteriores:
+   así, si el soprano sostiene una blanca mientras el alto hace dos negras, la segunda negra sigue siendo alto
+   (apilar solo por instante la marcaba como soprano). Las notas ligadas (continuación) no cuentan como ataque. */
 function asignarSatb(notas) {
-  const g = {}; let extras = 0;
-  notas.forEach(n => { n.satb = null; const k = n.sist + '|' + Math.round(n.tq * 48); (g[k] = g[k] || []).push(n); });
-  Object.keys(g).forEach(k => {
-    const a = g[k].slice().sort((x, y) => y.midi - x.midi); if (!a.length) return;
-    const S = a[0], B = a.length > 1 ? a[a.length - 1] : null; S.satb = 'S'; if (B) B.satb = 'B';
-    let A = null, T = null; const med = a.slice(1, a.length - 1);
-    if (a.length >= 3) A = a[1];
-    const fa = a.filter(n => !n.claveSol && n !== B);
-    if (a.length >= 4) T = fa.length ? fa[0] : a[2];
-    if (T && T === A) T = med.find(n => n !== A) || null;
-    if (A) A.satb = 'A'; if (T) T.satb = 'T';
-    a.forEach(n => { if (!n.satb) { n.satb = 'x'; extras++; } });
+  let extras = 0; const porSist = {};
+  notas.forEach(n => { n.satb = null; (porSist[n.sist] = porSist[n.sist] || []).push(n); });
+  Object.values(porSist).forEach(lista => {
+    const cuerpo = lista.filter(n => !n.ligada), onsets = [...new Set(cuerpo.map(n => Math.round(n.tq * 48)))].sort((x, y) => x - y);
+    onsets.forEach(k => {
+      const nuevas = cuerpo.filter(n => Math.round(n.tq * 48) === k);
+      const suena = cuerpo.filter(n => { const i = Math.round(n.tq * 48); return i === k || (i < k && k < Math.round((n.tq + (n.dur > 0 ? n.dur : 0)) * 48)); });
+      const a = suena.slice().sort((x, y) => y.midi - x.midi), rot = new Map();
+      const S = a[0], B = a.length > 1 ? a[a.length - 1] : null; rot.set(S, 'S'); if (B) rot.set(B, 'B');
+      let A = null, T = null; const med = a.slice(1, a.length - 1);
+      if (a.length >= 3) A = a[1];
+      const fa = a.filter(n => !n.claveSol && n !== B);
+      if (a.length >= 4) T = fa.length ? fa[0] : a[2];
+      if (T && T === A) T = med.find(n => n !== A) || null;
+      if (A) rot.set(A, 'A'); if (T) rot.set(T, 'T');
+      nuevas.forEach(n => { if (n.satb) return; if (rot.has(n)) n.satb = rot.get(n); else { n.satb = 'x'; extras++; } });
+    });
   });
   return extras;
 }
@@ -7135,12 +7156,12 @@ function asignarSatb(notas) {
 function documentoDePaginas(paginas, titulo = 'partitura abierta') {
   const notas = []; let off = 0, comp = 0, val = 0, extras = 0; const dudosos = [];
   paginas.forEach((p, i) => {
-    const ns = (p.lt.notas || []).map(n => ({ midi: n.midi, seg: n.seg, durSeg: n.durSeg, tq: n.tq, sist: n.sist, claveSol: !!n.claveSol }));
+    const ns = (p.lt.notas || []).map(n => ({ midi: n.midi, seg: n.seg, durSeg: n.durSeg, tq: n.tq, dur: n.dur, sist: n.sist, claveSol: !!n.claveSol, ligada: !!n.ligada }));
     extras += asignarSatb(ns);
     let fin = 0;
     ns.forEach((n, j) => {
       fin = Math.max(fin, n.seg + n.durSeg);
-      if (!['S', 'A', 'T', 'B'].includes(n.satb) || !(n.durSeg > 0) || !(n.midi >= 21 && n.midi <= 108)) return;
+      if (n.ligada || !['S', 'A', 'T', 'B'].includes(n.satb) || !(n.durSeg > 0) || !(n.midi >= 21 && n.midi <= 108)) return;
       notas.push({ id: `p${i + 1}-${j}`, midi: n.midi, seg: +(n.seg + off).toFixed(4), durSeg: +n.durSeg.toFixed(4), satb: n.satb, dup: false, simul: 1 });
     });
     const inf = p.lt.informe || { compases: 0, validos: 0, dudosos: [] };
@@ -7251,25 +7272,26 @@ function crearGrabador({ ctx, pedirMic, Recorder }) {
   function abrir() {
     if (host) { host.hidden = false; pintar(0); return; }
     host = document.createElement('div'); host.id = 'omrp-modal';
-    host.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px';
-    host.innerHTML = '<div role="dialog" aria-label="Práctica con la partitura" style="background:#fff;color:#1d2420;border-radius:12px;max-width:600px;width:100%;max-height:92vh;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;font:14px system-ui,sans-serif">'
-      + '<b style="font-size:1.1rem">🎧 Práctica con la partitura (experimental)</b>'
+    host.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;justify-content:center;pointer-events:none;padding:0 8px';
+    host.innerHTML = '<div role="dialog" aria-label="Práctica con la partitura" style="pointer-events:auto;background:#fff;color:#1d2420;border:1px solid #9aa9a0;border-radius:12px 12px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.25);max-width:640px;width:100%;max-height:42vh;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;font:14px system-ui,sans-serif">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🎧 Práctica con la partitura (experimental)</b><span><button type="button" class="cb" id="omrp-min">▾ Minimizar</button> <button type="button" class="cb" id="omrp-cerrar">✕</button></span></div><div id="omrp-cuerpo" style="display:flex;flex-direction:column;gap:8px">'
       + '<div style="font-size:.85rem;color:#5d6a62">Todo ocurre en este dispositivo. Lee la partitura abierta con el lector de Sonoro (sin modificarlo), la reproduce por voz y puede grabar su voz encima. Que suene no valida la lectura: la compara una persona con la partitura.</div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="cb" id="omrp-leer">📖 Leer la partitura abierta</button><button type="button" class="cb" id="omrp-demo">Ejemplo de prueba</button><label style="font-size:.85rem">Tempo <input id="omrp-bpm" type="number" min="30" max="240" value="90" style="width:4.5em"> negras/min</label></div>'
       + '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="cb" id="omrp-play">▶ Reproducir</button><button type="button" class="cb" id="omrp-stop">■ Detener</button><button type="button" class="cb" id="omrp-rest">↻ Reiniciar</button></div>'
       + '<div style="font-size:.85rem">Voces que suenan (toque para silenciar):</div><div id="omrp-voces" style="display:flex;flex-wrap:wrap;gap:8px"></div>'
-      + '<canvas id="omrp-roll" style="width:100%;height:180px;border:1px solid #d5dbd4;border-radius:6px"></canvas><div id="omrp-info" style="font-size:.8rem;color:#5d6a62"></div>'
+      + '<details><summary style="font-size:.85rem">Ver las notas leídas</summary><canvas id="omrp-roll" style="width:100%;height:140px;border:1px solid #d5dbd4;border-radius:6px"></canvas></details><div id="omrp-info" style="font-size:.8rem;color:#5d6a62"></div>'
       + '<div style="border-top:1px solid #d5dbd4;padding-top:8px;display:flex;flex-direction:column;gap:8px"><b>Grabar mi práctica</b>'
       + '<label style="font-size:.85rem"><input type="checkbox" id="omrp-incl" checked> Incluir la música en la grabación (si no, solo mi voz)</label>'
       + '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="cb" id="omrp-grab">● Grabar</button><button type="button" class="cb" id="omrp-parar" disabled>■ Parar y guardar</button></div>'
       + '<audio id="omrp-audio" controls hidden style="width:100%"></audio><a id="omrp-desc" hidden>⬇ Descargar la grabación</a></div>'
       + '<div id="omrp-msg" role="status" style="font-size:.85rem"></div>'
       + '<details><summary style="font-size:.85rem">Avanzado: cargar eventos (.json)</summary><input type="file" id="omrp-f" accept=".json,application/json"></details>'
-      + '<button type="button" class="cb" id="omrp-cerrar">Cerrar</button></div>';
-    document.body.appendChild(host); chips();
+      + '</div></div>';
+    document.body.appendChild(host); chips(); host.querySelector('details').addEventListener('toggle', function () { pintar(0); });
     $('omrp-play').onclick = ir; $('omrp-rest').onclick = ir; $('omrp-stop').onclick = function () { if (R) R.detener(); pintar(0); };
     $('omrp-leer').onclick = leer; $('omrp-demo').onclick = function () { doc = DEMO; pintar(0); msg('Ejemplo sintético cargado.'); };
     $('omrp-grab').onclick = grabar; $('omrp-parar').onclick = pararGrab;
+    $('omrp-min').onclick = function () { var c = $('omrp-cuerpo'); c.hidden = !c.hidden; $('omrp-min').textContent = c.hidden ? '▴ Abrir' : '▾ Minimizar'; };
     $('omrp-cerrar').onclick = function () { if (grab && grab.grabando) pararGrab(); else if (R) R.detener(); host.hidden = true; };
     $('omrp-f').onchange = function (e) { var f = e.target.files[0]; if (!f) return; f.text().then(function (t) { var d = JSON.parse(t), p = validar(d); if (p.length) { msg('Rechazado: ' + p.slice(0, 3).join(' | ')); return; } doc = d; msg('Cargado: ' + f.name); pintar(0); }).catch(function (x) { msg('Archivo inválido: ' + x.message); }); };
     pintar(0);
