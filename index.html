@@ -7306,5 +7306,49 @@ function crearGrabador({ ctx, pedirMic, Recorder }) {
   window.PalermoOMRPlayer = {abrir: abrir, validar: validar, leer: leer};
 })();
 </script>
+<script id="omr-cargador">
+/* Palermo Music · CARGADOR del módulo de pruebas OMR. Es lo ÚNICO del OMR que vive en index.html.
+   Trae el módulo desde un archivo aparte (omr-modulo/omr-modulo.js), de modo que el módulo se puede
+   desarrollar y actualizar sin tocar index.html ni Código.gs. APAGADO por defecto: ?omr=1 (se recuerda en el navegador).
+   Si el archivo no existe, no carga o falla, la app sigue igual y solo se avisa. */
+(function () {
+  'use strict';
+  var URL_MODULO = 'omr-modulo/omr-modulo.js';
+  function activo() { var q = /[?&]omr=1(&|$)/.test(location.search); try { if (q) localStorage.setItem('pm_omr_beta', '1'); return q || localStorage.getItem('pm_omr_beta') === '1'; } catch (e) { return q; } }
+  if (!activo()) return;
+  var carga = null;
+  function contexto() {   // lo que el módulo puede usar de la app: accesores explícitos y de solo lectura
+    return {
+      pdf: function () { try { return EST.pdf; } catch (e) { return null; } },
+      bytes: function () { try { return EST.bytes; } catch (e) { return null; } },
+      cancion: function () { try { return typeof EST.cancion === 'string' ? EST.cancion : ''; } catch (e) { return ''; } },
+      pdfjs: function () { return cargarPdfJs(); },
+      motor: function () { return window.SonoroMotor || null; },
+      api: function (accion, extra) { return api(accion, extra); }
+    };
+  }
+  function cargar() {
+    if (window.PalermoOMRModulo) return Promise.resolve();
+    if (carga) return carga;
+    carga = new Promise(function (ok, mal) {
+      var s = document.createElement('script'); s.src = URL_MODULO + '?v=' + Date.now();
+      s.onload = function () { window.PalermoOMRModulo ? ok() : (carga = null, mal(new Error('el archivo cargó pero no es un módulo OMR válido'))); };
+      s.onerror = function () { carga = null; mal(new Error('no se encontró ' + URL_MODULO + ' (¿está publicado junto a index.html?)')); };
+      document.head.appendChild(s);
+    });
+    return carga;
+  }
+  function boton() {
+    var b0 = document.getElementById('son-abrir'); if (!b0 || document.getElementById('omrm-abrir')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'cb'; b.id = 'omrm-abrir'; b.textContent = '🧪 Módulo OMR (pruebas)';
+    b.onclick = function () {
+      cargar().then(function () { window.PalermoOMRModulo.abrir(contexto()); b.title = 'Módulo ' + window.PalermoOMRModulo.version; })
+        .catch(function (e) { alert('Módulo OMR de pruebas: ' + e.message); });
+    };
+    b0.parentNode.appendChild(b);
+  }
+  var iv = setInterval(function () { boton(); if (document.getElementById('omrm-abrir')) clearInterval(iv); }, 500);
+})();
+</script>
 </body>
 </html>
