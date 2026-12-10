@@ -424,7 +424,7 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
     </div>
     <div class="menu-tit oculto">Accesos</div>
     <div class="menu-grid oculto">
-      <button class="btn-accent" id="btn-biblioteca">🎧 Material de ensayo</button>
+      <button class="btn-accent" id="btn-biblioteca">🎧 Práctica personal</button>
       <button class="btn-primary" id="btn-eventos">📅 Eventos Programados y Repertorio</button>
       <button class="btn-primary oculto" id="btn-estudio" type="button">🎼 Estudio Musical</button>   <!-- v6.1.2: fuera de la superficie (su función vive en la pestaña Partituras de la barra inferior) -->
     </div>
@@ -628,7 +628,7 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
 
   <!-- Biblioteca -->
   <div class="card oculto" id="vista-biblioteca">
-    <h3>Ensayo</h3>
+    <h3>Práctica personal</h3>
     <div class="seg" id="ens-seg">
       <button type="button" data-ens-sec="calent" class="on">🎙 Calentamiento y técnica</button>
       <button type="button" data-ens-sec="rep">🎧 Estudio de repertorio</button>
@@ -1420,9 +1420,6 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         <button class="cb oculto" type="button" id="son-abrir" data-est="son-abrir" title="Estudio Sonoro: oír las notas de la partitura (alfa)">🎹 Sonoro</button>
       </div>
       <div class="lec-btns">
-        <button class="cb oculto" type="button" id="omr-abrir" title="Análisis OMR (beta): analizar la partitura abierta">🎼 OMR (beta)</button>
-      </div>
-      <div class="lec-btns">
         <button class="cb" type="button" data-est="lec-liberar" title="Liberar: seguir usando la app; el lector queda en una burbuja">🔓 Liberar</button>
         <button class="cb" type="button" data-est="lec-cerrar" title="Cerrar el lector">✕ Cerrar lector</button>
       </div>
@@ -1435,7 +1432,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     <button class="tab on" data-tab="inicio" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
     <button class="tab" data-tab="eventos" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Eventos</span></button>
     <button class="tab oculto" data-tab="lectura" type="button" aria-label="Lectura de partituras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Partituras</span></button>
-    <button class="tab" data-tab="ensayo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg><span>Ensayo</span></button>
+    <button class="tab" data-tab="ensayo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg><span>Práctica</span></button>
     <button class="tab" data-tab="calentar" type="button" aria-label="Calentamientos vocales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Calentar</span></button>
     <button class="tab" data-tab="mas" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg><span>Más</span></button>
   </div></nav>
@@ -1456,9 +1453,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbyTNWfBCRHaRuvPb-XvGuUFeLwrNcJenD0PwcX902kgqWsRL71H8xkzZxUw-7yXQNC_mQ/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwzlZZoBRemKoHrWzI2thdoavKSQ3tRCG26vwJUKGH3rdM4H5iOYu_PXFUyRbZkU_R_pQ/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.0.0';
+  const VERSION_SERVIDOR_ESPERADA = 'v7.0.1';
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -2643,6 +2640,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const logo = await cargarLogoInforme();
     const F = 'CarlitoPM, Calibri, Arial, sans-serif', DW = 1224, OUT = 2048, K = OUT / DW;
     const LX = 35, LW = 735, RX = 792, RW = 410;
+    const GR = esGrupo(), NM = GR ? String(NOMBRES_MOD[MODULO] || MODULO) : '';
     const cv0 = document.createElement('canvas'), x0 = cv0.getContext('2d');
     const medir = (t, sz, bold) => { x0.font = (bold ? '700 ' : '400 ') + sz + 'px ' + F; return x0.measureText(t).width; };
     const envolver = (t, sz, ancho, bold) => { const out = [];
@@ -2699,7 +2697,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (logo) { const lh = 150, lw = Math.min(205, lh * logo.naturalWidth / logo.naturalHeight); x.save(); x.globalCompositeOperation = 'lighten'; x.drawImage(logo, 28, (HH - lh) / 2 - 4, lw, lh); x.restore(); }
     else { T('PALERMO', 35, 90, { size: 44, bold: true, color: '#fff' }); T('CENTRO DE INFLUENCIA', 35, 126, { size: 17, color: '#e8b830' }); T('IGLESIA ADVENTISTA DEL SÉPTIMO DÍA', 35, 150, { size: 11, color: '#fff' }); }
     x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(236, 38, 2, 140);
-    T('SERVICIO DE ADORACIÓN', 275, 68, { size: 64, bold: true, color: '#fff', max: 660 });
+    T(GR ? 'PROGRAMA · ' + NM.toUpperCase() : 'SERVICIO DE ADORACIÓN', 275, 68, { size: 64, bold: true, color: '#fff', max: 660 });
     T('Adoramos juntos a Dios que transforma y nos llama.', 275, 124, { size: 30, color: '#fff', max: 640 });
     x.beginPath(); x.moveTo(330, 186); x.quadraticCurveTo(600, 140, 860, 170); x.lineWidth = 4; x.strokeStyle = INF.oro; x.stroke();
     const dm = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(ev.fecha || '')); const DIAS = ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'], MES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
@@ -2756,8 +2754,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     // pie informativo
     rr(LX, YB, LW, BH, 16); const cr = x.createLinearGradient(0, YB, 0, YB + BH); cr.addColorStop(0, '#fffaf0'); cr.addColorStop(1, '#fbf0d4'); x.fillStyle = cr; x.fill(); x.lineWidth = 1.5; x.strokeStyle = '#ecd9a0'; x.stroke();
     gente(LX + 62, YB + BH / 2, 22, '#12306e');
-    T('EQUIPO DE WORSHIP', LX + 118, YB + 34, { size: 24, bold: true, color: '#0f2a5e', max: 230 }); T('Dirigido a:', LX + 118, YB + 66, { size: 20, color: '#33415f' });
-    T(ev.alcance && ev.alcance !== 'Todos' ? String(ev.alcance) : 'Todos los equipos', LX + 118, YB + 98, { size: 26, bold: true, color: '#12306e', max: 240 });
+    T(GR ? NM.toUpperCase() : 'EQUIPO DE WORSHIP', LX + 118, YB + 34, { size: 24, bold: true, color: '#0f2a5e', max: 230 }); T('Dirigido a:', LX + 118, YB + 66, { size: 20, color: '#33415f' });
+    T(GR ? 'Todos los integrantes' : (ev.alcance && ev.alcance !== 'Todos' ? String(ev.alcance) : 'Todos los equipos'), LX + 118, YB + 98, { size: 26, bold: true, color: '#12306e', max: 240 });
     x.fillStyle = '#e1c985'; x.fillRect(LX + 378, YB + 18, 2, BH - 36);
     x.fillStyle = '#12306e'; rr(LX + 408, YB + 30, 40, 52, 5); x.fill(); x.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { x.fillRect(LX + 416, YB + 42 + k * 12, 5, 4); x.fillRect(LX + 425, YB + 43 + k * 12, 16, 2.5); }
     T('TIPO DE SERVICIO', LX + 464, YB + 34, { size: 24, bold: true, color: '#0f2a5e', max: 260 }); T('Servicio:', LX + 464, YB + 66, { size: 20, color: '#33415f' });
@@ -2814,7 +2812,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     im.src = URL.createObjectURL(png); im.dataset.url = im.src;
     $('inf-correo').classList.add('oculto'); $('inf-aviso').textContent = '';
     $('btn-inf-correo').classList.toggle('oculto', !permisos.reordenar);      // v6.1.4: guardar y compartir para todos; enviar por correo solo con permiso (el servidor lo vuelve a exigir)
-    $('inf-asunto').value = 'Programa Worship · ' + r.evento.nombre + ' · ' + r.evento.fecha;
+    $('inf-asunto').value = 'Programa ' + (esGrupo() ? (NOMBRES_MOD[MODULO] || MODULO) : 'Worship') + ' · ' + r.evento.nombre + ' · ' + r.evento.fecha;
     $('vista-informe').classList.remove('oculto'); $('vista-informe').scrollTop = 0;
     log('Informe listo.');
   }
@@ -6822,533 +6820,6 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   const API = { estructuraPagina, expandir, claseTexto, geometria, lineaTiempo, tempoDe, analizarPagina, hallarPentagramas, midiDe, nombreNota, G, NOMBRES_ES };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.SonoroMotor = API;
 })(typeof window !== 'undefined' ? window : this);
-</script>
-
-<script id="omr-conexion">
-/* Palermo Music · Análisis OMR (beta). ADITIVO y APAGADO por defecto: solo aparece con ?omr=1 o
-   localStorage pm_omr_beta=1 Y con permiso de Estudio. No toca el reproductor ni Sonoro.
-   Usa api() de la app (sesión del servidor); el token del servicio vive solo en Apps Script (OMR.gs).
-   Los resultados son candidatos sin revisar: nunca se presentan como notas ni se reproducen. */
-(function () {
-  'use strict';
-  var MAX = 20 * 1024 * 1024, CADA_MS = 3000, TOPE_MS = 15 * 60 * 1000;
-  function habilitado() {
-    try { return /[?&]omr=1(&|$)/.test(location.search) || localStorage.getItem('pm_omr_beta') === '1'; } catch (e) { return false; }
-  }
-  function aBase64(file) {
-    return new Promise(function (ok, mal) {
-      var fr = new FileReader();
-      fr.onload = function () { ok(String(fr.result).split(',')[1] || ''); };
-      fr.onerror = function () { mal(new Error('No se pudo leer el archivo')); };
-      fr.readAsDataURL(file);
-    });
-  }
-  var MENSAJES = { OMR_HOJA_NO_EXISTE: 'Esa página o sistema no existe en el análisis.', OMR_HOJA_PARAMETROS: 'Página o sistema no válidos.', OMR_JOB_AJENO: 'Ese análisis lo creó otra persona.', OMR_REVISION_AJENA: 'Ese documento lo guardó otra persona.', OMR_REVISION_STALE_REVISION: 'Hay una versión más reciente guardada; use «Traer última versión» y combine antes de guardar.',
-    OMR_REVISION_INVALID_REVIEW: 'El servidor rechazó el documento por no ser una exportación válida.', OMR_REVISION_PDF_MISMATCH: 'El documento no corresponde a ese PDF.',
-    OMR_REVISION_NO_EXISTE: 'Aún no hay una versión guardada.', OMR_REVISION_PARAMETROS: 'Documento no válido.', OMR_NO_CONFIGURADO: 'El servicio OMR aún no está configurado en el servidor.', OMR_NO_AUTORIZADO: 'No tiene permiso para esta función.',
-    OMR_SERVICIO_RECHAZO: 'El servicio rechazó la solicitud.', OMR_FALLO_SERVICIO: 'El servicio no respondió.', OMR_ARCHIVO_INVALIDO_O_GRANDE: 'El PDF no es válido o es demasiado grande.' };
-  function msg(r) { return r && r.error ? ((MENSAJES[r.error] || ('Error: ' + r.error)) + (r.mensaje ? ' (' + r.mensaje + ')' : '')) : 'Sin respuesta del servidor.'; }
-  function leerTexto(file) {
-    return new Promise(function (ok, mal) { var fr = new FileReader(); fr.onload = function () { ok(String(fr.result)); }; fr.onerror = function () { mal(new Error('No se pudo leer el archivo')); }; fr.readAsText(file); });
-  }
-  function identificar(texto) {
-    var d; try { d = JSON.parse(texto); } catch (e) { throw new Error('El archivo no es un JSON válido.'); }
-    var sha = d && d.source_pdf && d.source_pdf.sha256, sc = String((d && d.schema) || '');
-    if (typeof sha !== 'string' || !/^[0-9a-f]{64}$/.test(sha)) throw new Error('El JSON no trae la huella del PDF.');
-    if (sc.indexOf('palermo.barline-worksheet') === 0 && /^[A-Za-z0-9_-]{1,32}$/.test(String(d.page_prefix || ''))) return { sha256: sha, tipo: 'barlines', clave: d.page_prefix };
-    if (sc === 'palermo.measure-continuity.v1') return { sha256: sha, tipo: 'continuity', clave: 'doc' };
-    throw new Error('No es una exportación de hoja de barras ni de continuidad.');
-  }
-  function llaveRev(i) { return 'pm_omr_rev:' + i.sha256 + ':' + i.tipo + ':' + i.clave; }
-  function revConocida(i) { try { return parseInt(localStorage.getItem(llaveRev(i)) || '0', 10) || 0; } catch (e) { return 0; } }
-  function recordar(i, n) { try { localStorage.setItem(llaveRev(i), String(n)); } catch (e) {} }
-  async function guardarRevision(file) {
-    var texto = await leerTexto(file), i = identificar(texto);
-    var r = await api('omr_revision_guardar', { sha256: i.sha256, tipo: i.tipo, clave: i.clave, base: revConocida(i), documento: texto });
-    if (!r || !r.ok) throw new Error(msg(r));
-    recordar(i, r.revision);
-    return { revision: r.revision, clave: i.clave, tipo: i.tipo };
-  }
-  async function traerRevision(file) {
-    var i = identificar(await leerTexto(file));
-    var r = await api('omr_revision_leer', { sha256: i.sha256, tipo: i.tipo, clave: i.clave });
-    if (!r || !r.ok) throw new Error(msg(r));
-    recordar(i, r.revision);
-    return { revision: r.revision, texto: JSON.stringify(r.documento, null, 1), nombre: 'revision-' + i.clave + '-r' + r.revision + '.json' };
-  }
-  var espera = function (ms) { return new Promise(function (f) { setTimeout(f, ms); }); };
-
-  async function analizar(file, dpi, avisar) {
-    if (!file || !/\.pdf$/i.test(file.name || '')) throw new Error('Seleccione un archivo PDF.');
-    if (file.size > MAX) throw new Error('El PDF supera 20 MB.');
-    avisar('Enviando…');
-    var c = await api('omr_crear', { nombre: file.name, dpi: dpi || 300, pdfBase64: await aBase64(file) });
-    if (!c || !c.ok) throw new Error(msg(c));
-    var t0 = Date.now();
-    while (true) {
-      await espera(CADA_MS);
-      var e = await api('omr_estado', { jobId: c.jobId });
-      if (!e || !e.ok) throw new Error(msg(e));
-      avisar('Analizando… (' + e.estado + ')');
-      if (e.estado === 'failed') throw new Error('El análisis no pudo completarse.');
-      if (e.estado === 'completed') break;
-      if (Date.now() - t0 > TOPE_MS) throw new Error('El análisis tardó demasiado.');
-    }
-    var r = await api('omr_resumen', { jobId: c.jobId });
-    if (!r || !r.ok) throw new Error(msg(r));
-    r.jobId = c.jobId;
-    return r;
-  }
-
-  async function prepararHoja(jobId, pagina, sistema) {
-    var r = await api('omr_hoja', { jobId: jobId, pagina: pagina, sistema: sistema });
-    if (!r || !r.ok) throw new Error(msg(r));
-    return { url: URL.createObjectURL(new Blob([r.html], { type: 'text/html' })), clave: r.clave };
-  }
-
-  function hojaControles(out, jobId, t, pref) {
-    pref = pref || 'omr';
-    var box = document.createElement('div'); box.id = pref + '-hoja-box'; box.style.cssText = 'margin-top:10px';
-    var h = document.createElement('div'); h.style.fontWeight = '600'; h.textContent = 'Hoja de barras para revisar'; box.appendChild(h);
-    var lp = document.createElement('label'); lp.textContent = 'Página '; var ip = document.createElement('input');
-    ip.type = 'number'; ip.id = pref + '-hoja-pagina'; ip.min = '1'; ip.max = String(t.paginas); ip.value = '1'; ip.style.width = '4em'; lp.appendChild(ip);
-    var ls = document.createElement('label'); ls.textContent = ' Sistema (empieza en 0) '; var is = document.createElement('input');
-    is.type = 'number'; is.id = pref + '-hoja-sistema'; is.min = '0'; is.value = '0'; is.style.width = '4em'; ls.appendChild(is);
-    var b = document.createElement('button'); b.type = 'button'; b.id = pref + '-hoja-preparar'; b.textContent = 'Preparar hoja';
-    var m = document.createElement('div'); m.id = pref + '-hoja-estado'; m.setAttribute('role', 'status');
-    [lp, ls, b, m].forEach(function (n) { box.appendChild(n); });
-    b.onclick = async function () {
-      b.disabled = true; m.textContent = 'Preparando…';
-      try {
-        var h2 = await prepararHoja(jobId, parseInt(ip.value, 10), parseInt(is.value, 10));
-        m.textContent = '';
-        var a = document.createElement('a'); a.id = pref + '-hoja-enlace'; a.href = h2.url; a.target = '_blank'; a.rel = 'noopener';
-        a.textContent = 'Abrir hoja ' + h2.clave + ' (se abre en otra pestaña)'; m.appendChild(a);
-        var nota = document.createElement('div'); nota.style.cssText = 'font-size:12px;opacity:.8';
-        nota.textContent = 'Revise, exporte el JSON desde la hoja y súbalo abajo con «Guardar revisión».'; m.appendChild(nota);
-      } catch (e) { m.textContent = e.message; } finally { b.disabled = false; }
-    };
-    out.appendChild(box);
-  }
-
-  function construir(host, o) {
-    var pref = o.pref, fuente = o.fuente;
-    var d = document.createElement('details');
-    if (fuente) d.open = true;
-    d.id = pref + '-beta'; d.style.cssText = 'margin:10px 0;padding:8px;border:1px dashed #8aa;border-radius:10px';
-    var s = document.createElement('summary'); s.textContent = 'Análisis OMR (beta)'; d.appendChild(s);
-    var inp;
-    if (fuente) { inp = document.createElement('div'); inp.id = pref + '-archivo'; inp.textContent = 'Partitura abierta en el lector: ' + fuente.nombre; }
-    else { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/pdf'; inp.id = pref + '-archivo'; }
-    var btn = document.createElement('button'); btn.type = 'button'; btn.id = pref + '-analizar'; btn.textContent = fuente ? 'Analizar esta partitura' : 'Analizar PDF';
-    var est = document.createElement('div'); est.id = pref + '-estado'; est.setAttribute('role', 'status');
-    var out = document.createElement('div'); out.id = pref + '-resultado';
-    var nota = document.createElement('div'); nota.style.cssText = 'font-size:12px;opacity:.8;margin-top:6px';
-    nota.textContent = 'Función experimental. Muestra candidatos del motor sin revisar; no son notas confirmadas y no se reproducen.';
-    [inp, btn, est, out, nota].forEach(function (n) { d.appendChild(n); });
-    btn.onclick = async function () {
-      btn.disabled = true; out.textContent = '';
-      try {
-        var r = await analizar(fuente ? fuente.archivo() : inp.files[0], 300, function (t) { est.textContent = t; });
-        est.textContent = 'Listo.';
-        var t = r.resumen, ul = document.createElement('ul');
-        [['Páginas', t.paginas], ['Pentagramas', t.pentagramas], ['Candidatos de cabeza de nota', t.candidatos_cabeza],
-         ['Candidatos de barra', t.candidatos_barra], ['Candidatos de compás', t.candidatos_compas]].forEach(function (p) {
-          var li = document.createElement('li'); li.textContent = p[0] + ': ' + p[1]; ul.appendChild(li); });
-        out.appendChild(ul);
-        var av = document.createElement('div'); av.textContent = r.aviso; out.appendChild(av);
-        if (t.paginas > 0) hojaControles(out, r.jobId, t, pref);
-      } catch (e) { est.textContent = e.message; } finally { btn.disabled = false; }
-    };
-    var h2 = document.createElement('div'); h2.style.cssText = 'margin-top:12px;font-weight:600'; h2.textContent = 'Revisión guardada en el servidor (borrador)';
-    var inp2 = document.createElement('input'); inp2.type = 'file'; inp2.accept = 'application/json,.json'; inp2.id = pref + '-rev-archivo';
-    var b2 = document.createElement('button'); b2.type = 'button'; b2.id = pref + '-rev-guardar'; b2.textContent = 'Guardar revisión';
-    var b3 = document.createElement('button'); b3.type = 'button'; b3.id = pref + '-rev-traer'; b3.textContent = 'Traer última versión';
-    var est2 = document.createElement('div'); est2.id = pref + '-rev-estado'; est2.setAttribute('role', 'status');
-    [h2, inp2, b2, b3, est2].forEach(function (n) { d.appendChild(n); });
-    b2.onclick = async function () {
-      b2.disabled = true;
-      try { var g = await guardarRevision(inp2.files[0]); est2.textContent = 'Guardado como borrador (revisión ' + g.revision + ', ' + g.clave + '). No es una confirmación musical.'; }
-      catch (e) { est2.textContent = e.message; } finally { b2.disabled = false; }
-    };
-    b3.onclick = async function () {
-      b3.disabled = true;
-      try {
-        var t = await traerRevision(inp2.files[0]);
-        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t.texto], { type: 'application/json' })); a.download = t.nombre; a.click();
-        est2.textContent = 'Descargada la revisión ' + t.revision + '.';
-      } catch (e) { est2.textContent = e.message; } finally { b3.disabled = false; }
-    };
-    host.appendChild(d);
-    return d;
-  }
-
-  function pintar() {
-    var host = document.getElementById('vista-estudio');
-    if (!host || document.getElementById('omr-beta')) return;
-    construir(host, { pref: 'omr' });
-  }
-
-  /* Partitura abierta en el lector de Estudio (EST.bytes); no se toca ni el lector ni Sonoro. */
-  function partituraAbierta() {
-    try { if (typeof EST !== 'undefined' && EST && EST.pdf && EST.bytes && EST.bytes.length) return EST; } catch (e) {}
-    return null;
-  }
-  function nombreAbierta(E) {
-    try { var n = E.cat && E.cat[E.mod + '|' + E.cancion]; return String(n || 'partitura'); } catch (e) { return 'partitura'; }
-  }
-  function abrirModal() {
-    var E = partituraAbierta();
-    var viejo = document.getElementById('omr-modal'); if (viejo) viejo.remove();
-    var m = document.createElement('div'); m.id = 'omr-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Análisis OMR');
-    m.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);overflow:auto;padding:16px';
-    var caja = document.createElement('div'); caja.style.cssText = 'max-width:640px;margin:0 auto;background:var(--card,#fff);color:inherit;border-radius:12px;padding:12px';
-    var x = document.createElement('button'); x.type = 'button'; x.id = 'omr-modal-cerrar'; x.textContent = '✕ Cerrar'; x.onclick = function () { m.remove(); };
-    caja.appendChild(x); m.appendChild(caja); document.body.appendChild(m);
-    m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
-    if (!E) { var av = document.createElement('div'); av.id = 'omr-modal-aviso'; av.textContent = 'Abra primero una partitura en el lector.'; caja.appendChild(av); return; }
-    if (E.bytes.length > MAX) { var g = document.createElement('div'); g.id = 'omr-modal-aviso'; g.textContent = 'Esta partitura supera 20 MB.'; caja.appendChild(g); return; }
-    construir(caja, { pref: 'omr-m', fuente: { nombre: nombreAbierta(E), archivo: function () { var EE = partituraAbierta(); if (!EE) throw new Error('Abra primero una partitura en el lector.'); return new File([EE.bytes], 'partitura.pdf', { type: 'application/pdf' }); } } });
-  }
-  function botonLector() {
-    var b = document.getElementById('omr-abrir');
-    if (!b || b.getAttribute('data-omr')) return;
-    b.setAttribute('data-omr', '1'); b.classList.remove('oculto'); b.addEventListener('click', abrirModal);
-  }
-
-  window.PalermoOMRConexion = { habilitado: habilitado, analizar: analizar, guardarRevision: guardarRevision, prepararHoja: prepararHoja, abrirModal: abrirModal, traerRevision: traerRevision, identificar: identificar };
-  if (!habilitado()) return;                       // apagado: ni UI ni red
-  var n = 0, iv = setInterval(function () {
-    n++;
-    if (typeof PUEDE_ESTUDIO !== 'undefined' && PUEDE_ESTUDIO) { clearInterval(iv); pintar(); botonLector(); }
-    else if (n > 600) clearInterval(iv);
-  }, 1000);
-})();
-</script>
-<script id="omr-player">
-/* Palermo Music · Práctica con la partitura OMR (EXPERIMENTAL). ADITIVO y APAGADO por defecto: solo con ?omr=1 (se recuerda en el navegador).
-   Independiente de Sonoro (solo LEE su motor público) y del reproductor habitual. Todo en el dispositivo. Que suene NO valida la lectura. */
-(function () {
-  'use strict';
-  function activo() { var q = /[?&]omr=1(&|$)/.test(location.search); try { if (q) localStorage.setItem('pm_omr_beta', '1'); return q || localStorage.getItem('pm_omr_beta') === '1'; } catch (e) { return q; } }
-  if (!activo()) return;
-/* Palermo OMR · reproductor EXPERIMENTAL (independiente de Sonoro y del reproductor habitual).
-   Consume palermo.sonoro-events.v1 (ver sonoro_adapter.py). No toca ningún estado de la app.
-   Reproducir NO valida la interpretación musical: la compara una persona con la partitura. */
-const SCHEMA = 'palermo.sonoro-events.v1';
-
-function validar(doc) {
-  const p = [];
-  if (!doc || doc.schema !== SCHEMA) return ['esquema inesperado'];
-  if (!doc.playable) return ['no reproducible: ' + ((doc.blocked_reasons || []).join('; ') || 'sin motivo')];
-  const ids = new Set();
-  for (const n of doc.notas || []) {
-    if (ids.has(n.id)) p.push('id repetido ' + n.id); ids.add(n.id);
-    if (!Number.isInteger(n.midi) || n.midi < 21 || n.midi > 108) p.push(n.id + ': midi fuera de 21..108');
-    if (![n.seg, n.durSeg].every(x => typeof x === 'number' && Number.isFinite(x))) { p.push(n.id + ': tiempos no numéricos'); continue; }
-    if (n.seg < 0 || n.durSeg <= 0) p.push(n.id + ': seg<0 o durSeg<=0');
-    if (!['S', 'A', 'T', 'B'].includes(n.satb)) p.push(n.id + ': satb inválido');
-  }
-  if (!(doc.notas || []).length) p.push('sin notas');
-  return p;
-}
-
-const frecuencia = midi => 440 * Math.pow(2, (midi - 69) / 12);
-
-/* Sintetizador mínimo (seno + envolvente). Es sustituible: `nota(ctx, dest, midi, t, dur, vol)`. */
-function notaSimple(ctx, dest, midi, t, dur, vol) {
-  const o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = 'triangle'; o.frequency.value = frecuencia(midi);
-  vol = vol * 0.3;   // nivel por nota bajo: con varias voces a la vez la suma no debe saturar
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02);
-  g.gain.setValueAtTime(vol, Math.max(t + 0.02, t + dur - 0.05)); g.gain.linearRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + 0.02);
-  return o;
-}
-
-/* Cadena de salida protegida (misma idea que la de Sonoro): ganancia de entrada → compresor → limitador → salida. */
-const _cadenas = new WeakMap();
-function cadenaMaestra(ctx, destino) {
-  if (typeof ctx.createDynamicsCompressor !== 'function') return destino;
-  let m = _cadenas.get(destino); if (m) return m;
-  const ent = ctx.createGain(); ent.gain.value = 0.7;
-  const c1 = ctx.createDynamicsCompressor(); c1.threshold.value = -22; c1.knee.value = 16; c1.ratio.value = 4; c1.attack.value = 0.006; c1.release.value = 0.25;
-  const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
-  const sal = ctx.createGain(); sal.gain.value = 0.85; ent.connect(c1); c1.connect(lim); lim.connect(sal); sal.connect(destino);
-  _cadenas.set(destino, ent); return ent;
-}
-
-function volumen(n) { return 0.8 / Math.sqrt(Math.max(1, n.simul || 1)); }
-
-/* Programa todas las notas (sin las duplicadas por unísono) y devuelve lo programado para poder compararlo. */
-function programar(ctx, dest, doc, t0, { nota = notaSimple, voces = null, desde = 0 } = {}) {
-  const prob = validar(doc);
-  if (prob.length) throw new Error('Datos no reproducibles: ' + prob[0]);
-  const prog = [], nodos = [];
-  for (const n of doc.notas) {
-    if (n.dup || n.seg < desde || (voces && !voces.includes(n.satb))) continue;
-    const t = t0 + n.seg - desde;
-    nodos.push(nota(ctx, dest, n.midi, t, n.durSeg, volumen(n)));
-    prog.push({ id: n.id, midi: n.midi, satb: n.satb, t, dur: n.durSeg });
-  }
-  return { prog, nodos, fin: t0 + Math.max(0, ...doc.notas.map(n => n.seg + n.durSeg)) - desde };
-}
-
-/* Controles independientes: reproducir, detener, reiniciar. */
-function crearReproductor(contextoFactory, opciones = {}) {
-  let ctx = null, sesion = null, estado = 'detenido';
-  const api = {
-    get estado() { return estado; },
-    get sesion() { return sesion; },
-    ctx() { return ctx; },
-    reproducir(doc, extra = {}) {
-      api.detener();
-      ctx = ctx || contextoFactory();
-      const t0 = ctx.currentTime + 0.1;
-      sesion = programar(ctx, cadenaMaestra(ctx, extra.dest || ctx.destination), doc, t0, { ...opciones, ...extra });
-      sesion.doc = doc; sesion.opc = extra; estado = 'reproduciendo';
-      return sesion;
-    },
-    detener() {
-      if (sesion) for (const o of sesion.nodos) { try { o.stop(); } catch (e) { /* ya terminado */ } }
-      sesion = null; estado = 'detenido';
-    },
-    reiniciar() {
-      if (!sesion) return null;
-      const { doc, opc } = sesion; return api.reproducir(doc, opc);
-    },
-  };
-  return api;
-}
-
-/* Palermo OMR · práctica con la partitura abierta (EXPERIMENTAL, en el dispositivo; nada se envía a ningún servidor).
-   - Convierte la lectura del motor Sonoro (notas con midi, seg, durSeg, tq, sist, claveSol) en el formato del reproductor.
-   - Reparte las voces S/A/T/B con la MISMA regla que usa Sonoro (apilado por instante).
-   - Graba la voz del cantante (micrófono) y, si se quiere, la música que suena. */
-
-/* Reparto de voces S/A/T/B. Misma regla de rangos que Sonoro (S = la más alta, B = la más baja, A = 2.ª desde arriba,
-   T = la más alta de clave de fa), PERO el apilado incluye las notas que siguen sonando de instantes anteriores:
-   así, si el soprano sostiene una blanca mientras el alto hace dos negras, la segunda negra sigue siendo alto
-   (apilar solo por instante la marcaba como soprano). Las notas ligadas (continuación) no cuentan como ataque. */
-function asignarSatb(notas) {
-  let extras = 0; const porSist = {};
-  notas.forEach(n => { n.satb = null; (porSist[n.sist] = porSist[n.sist] || []).push(n); });
-  Object.values(porSist).forEach(lista => {
-    const cuerpo = lista.filter(n => !n.ligada), onsets = [...new Set(cuerpo.map(n => Math.round(n.tq * 48)))].sort((x, y) => x - y);
-    onsets.forEach(k => {
-      const nuevas = cuerpo.filter(n => Math.round(n.tq * 48) === k);
-      const suena = cuerpo.filter(n => { const i = Math.round(n.tq * 48); return i === k || (i < k && k < Math.round((n.tq + (n.dur > 0 ? n.dur : 0)) * 48)); });
-      const a = suena.slice().sort((x, y) => y.midi - x.midi), rot = new Map();
-      const S = a[0], B = a.length > 1 ? a[a.length - 1] : null; rot.set(S, 'S'); if (B) rot.set(B, 'B');
-      let A = null, T = null; const med = a.slice(1, a.length - 1);
-      if (a.length >= 3) A = a[1];
-      const fa = a.filter(n => !n.claveSol && n !== B);
-      if (a.length >= 4) T = fa.length ? fa[0] : a[2];
-      if (T && T === A) T = med.find(n => n !== A) || null;
-      if (A) rot.set(A, 'A'); if (T) rot.set(T, 'T');
-      nuevas.forEach(n => { if (n.satb) return; if (rot.has(n)) n.satb = rot.get(n); else { n.satb = 'x'; extras++; } });
-    });
-  });
-  return extras;
-}
-
-/* paginas: [{ lt: {notas, informe} }] en orden. Las páginas se encadenan una tras otra (orden impreso, sin repeticiones). */
-function documentoDePaginas(paginas, titulo = 'partitura abierta') {
-  const notas = []; let off = 0, comp = 0, val = 0, extras = 0; const dudosos = [];
-  paginas.forEach((p, i) => {
-    const ns = (p.lt.notas || []).map(n => ({ midi: n.midi, seg: n.seg, durSeg: n.durSeg, tq: n.tq, dur: n.dur, sist: n.sist, claveSol: !!n.claveSol, ligada: !!n.ligada }));
-    extras += asignarSatb(ns);
-    let fin = 0;
-    ns.forEach((n, j) => {
-      fin = Math.max(fin, n.seg + n.durSeg);
-      if (n.ligada || !['S', 'A', 'T', 'B'].includes(n.satb) || !(n.durSeg > 0) || !(n.midi >= 21 && n.midi <= 108)) return;
-      notas.push({ id: `p${i + 1}-${j}`, midi: n.midi, seg: +(n.seg + off).toFixed(4), durSeg: +n.durSeg.toFixed(4), satb: n.satb, dup: false, simul: 1 });
-    });
-    const inf = p.lt.informe || { compases: 0, validos: 0, dudosos: [] };
-    comp += inf.compases; val += inf.validos; (inf.dudosos || []).forEach(d => dudosos.push({ pagina: i + 1, d }));
-    off += fin;
-  });
-  notas.sort((a, b) => a.seg - b.seg || a.midi - b.midi);
-  const vis = {};
-  notas.forEach(n => { const k = Math.round(n.seg * 40) + '|' + n.midi; (vis[k] = vis[k] || []).push(n); });
-  Object.values(vis).forEach(g => { g.sort((x, y) => y.durSeg - x.durSeg); g.slice(1).forEach(n => { n.dup = true; }); });
-  const cnt = {}; notas.forEach(n => { if (!n.dup) { const k = Math.round(n.seg * 40); cnt[k] = (cnt[k] || 0) + 1; } });
-  notas.forEach(n => { n.simul = cnt[Math.round(n.seg * 40)] || 1; });
-  return { schema: 'palermo.sonoro-events.v1', work_id: titulo, playable: notas.length > 0, blocked_reasons: notas.length ? [] : ['el lector no encontró notas'],
-    validada: false, fuente: 'lectura automática del motor Sonoro, sin revisión humana', notas,
-    total_seg: +(Math.max(0, ...notas.map(n => n.seg + n.durSeg))).toFixed(3),
-    informe: { compases: comp, validos: val, dudosos, notasSinVoz: extras } };
-}
-
-/* Grabador: `ctx` es un AudioContext; `pedirMic()` devuelve un MediaStream; `Recorder` es MediaRecorder (inyectable). */
-function crearGrabador({ ctx, pedirMic, Recorder }) {
-  let rec = null, flujo = null, trozos = [], destino = null, entrada = null, mezcla = null;
-  return {
-    get grabando() { return !!rec; },
-    /* Devuelve el nodo al que debe enviarse la música (suena y, si se pidió, se graba). */
-    async iniciar({ incluirMusica = true } = {}) {
-      if (rec) throw new Error('Ya se está grabando');
-      flujo = await pedirMic();
-      destino = ctx.createMediaStreamDestination();
-      entrada = ctx.createMediaStreamSource(flujo); entrada.connect(destino);       // el micrófono solo se graba, no suena (evita eco)
-      mezcla = ctx.createGain(); mezcla.connect(ctx.destination);
-      if (incluirMusica) mezcla.connect(destino);
-      trozos = []; rec = new Recorder(destino.stream);
-      rec.ondataavailable = e => { if (e.data && e.data.size) trozos.push(e.data); };
-      rec.start();
-      return mezcla;
-    },
-    parar() {
-      return new Promise((res, rej) => {
-        if (!rec) return rej(new Error('No se está grabando'));
-        const r = rec; rec = null;
-        r.onstop = () => { try { flujo.getTracks().forEach(t => t.stop()); } catch (e) { /* ya parado */ } res(new Blob(trozos, { type: r.mimeType || 'audio/webm' })); };
-        r.stop();
-      });
-    },
-  };
-}
-
-  var DEMO = {"schema":"palermo.sonoro-events.v1","work_id":"sint-1","playable":true,"blocked_reasons":[],"notas":[{"id":"e7:36","evento":"e7","midi":36,"nombre":"Do2","seg":0.0,"durSeg":3.0,"tq":0.0,"dur":3.0,"satb":"B","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":5},{"id":"e6:48","evento":"e6","midi":48,"nombre":"Do3","seg":0.0,"durSeg":4.0,"tq":0.0,"dur":4.0,"satb":"T","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":5},{"id":"e6:55","evento":"e6","midi":55,"nombre":"Sol3","seg":0.0,"durSeg":4.0,"tq":0.0,"dur":4.0,"satb":"T","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":5},{"id":"e3:62","evento":"e3","midi":62,"nombre":"Re4","seg":0.0,"durSeg":1.0,"tq":0.0,"dur":1.0,"satb":"A","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":5},{"id":"e1:67","evento":"e1","midi":67,"nombre":"Sol4","seg":0.0,"durSeg":2.0,"tq":0.0,"dur":2.0,"satb":"S","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":5},{"id":"e4:64","evento":"e4","midi":64,"nombre":"Mi4","seg":1.0,"durSeg":1.0,"tq":1.0,"dur":1.0,"satb":"A","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":1},{"id":"e5:65","evento":"e5","midi":65,"nombre":"Fa4","seg":2.0,"durSeg":2.0,"tq":2.0,"dur":2.0,"satb":"A","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e2:67","evento":"e2","midi":67,"nombre":"Sol4","seg":2.0,"durSeg":4.0,"tq":2.0,"dur":4.0,"satb":"S","sist":0,"compas":0,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e15:59","evento":"e15","midi":59,"nombre":"Si3","seg":4.0,"durSeg":1.0,"tq":4.0,"dur":1.0,"satb":"T","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e14:62","evento":"e14","midi":62,"nombre":"Re4","seg":4.0,"durSeg":4.0,"tq":4.0,"dur":4.0,"satb":"A","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e16:59","evento":"e16","midi":59,"nombre":"Si3","seg":5.0,"durSeg":1.0,"tq":5.0,"dur":1.0,"satb":"T","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":1},{"id":"e17:59","evento":"e17","midi":59,"nombre":"Si3","seg":6.0,"durSeg":1.0,"tq":6.0,"dur":1.0,"satb":"T","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e10:70","evento":"e10","midi":70,"nombre":"La♯4","seg":6.0,"durSeg":0.5,"tq":6.0,"dur":0.5,"satb":"S","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e11:70","evento":"e11","midi":70,"nombre":"La♯4","seg":6.5,"durSeg":0.5,"tq":6.5,"dur":0.5,"satb":"S","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":1},{"id":"e18:59","evento":"e18","midi":59,"nombre":"Si3","seg":7.0,"durSeg":1.0,"tq":7.0,"dur":1.0,"satb":"T","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e12:70","evento":"e12","midi":70,"nombre":"La♯4","seg":7.0,"durSeg":0.5,"tq":7.0,"dur":0.5,"satb":"S","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":2},{"id":"e13:70","evento":"e13","midi":70,"nombre":"La♯4","seg":7.5,"durSeg":0.5,"tq":7.5,"dur":0.5,"satb":"S","sist":0,"compas":1,"ligada":false,"leg":false,"dup":false,"simul":1}],"total_seg":8.0,"notice":"Reproducción experimental e independiente del reproductor habitual. Que suene no valida la interpretación musical: debe compararla una persona con la partitura.","informe":{"compases":2,"validos":2,"dudosos":[]}};
-  var doc = DEMO, voces = {S: 1, A: 1, T: 1, B: 1}, t0 = 0, raf = 0, R = null, host = null, AC = null, grab = null, urlGrab = null;
-  var COL = {S: '#c2410c', A: '#a16207', T: '#1d4ed8', B: '#7e22ce'}, NOM = {S: 'Soprano', A: 'Alto', T: 'Tenor', B: 'Bajo'};
-  function $(i) { return document.getElementById(i); }
-  function msg(t) { var e = $('omrp-msg'); if (e) e.textContent = t || ''; }
-  function ctx() { if (!AC) AC = (window.__omrCtxF || function () { return new (window.AudioContext || window.webkitAudioContext)(); })(); try { if (AC.state === 'suspended' && AC.resume) AC.resume(); } catch (e) { /* sin audio */ } return AC; }
-  function pintar(x) {
-    var c = $('omrp-roll'); if (!c) return; var r = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; c.width = w * r; c.height = h * r;
-    var g = c.getContext('2d'); g.scale(r, r); var ns = (doc.notas || []).filter(function (n) { return !n.dup; }); if (!ns.length) return;
-    var T = Math.max.apply(0, ns.map(function (n) { return n.seg + n.durSeg; })), lo = Math.min.apply(0, ns.map(function (n) { return n.midi; })) - 1, hi = Math.max.apply(0, ns.map(function (n) { return n.midi; })) + 1;
-    var X = function (s) { return s / T * (w - 8) + 4; }, Y = function (m) { return h - 6 - (m - lo) / (hi - lo) * (h - 12); }, H = Math.max(3, (h - 12) / (hi - lo) - 1);
-    ns.forEach(function (n) { g.globalAlpha = voces[n.satb] ? 1 : 0.15; g.fillStyle = COL[n.satb]; g.fillRect(X(n.seg), Y(n.midi) - H / 2, Math.max(2, X(n.seg + n.durSeg) - X(n.seg) - 1), H); });
-    g.globalAlpha = 1; if (x != null) { g.fillStyle = '#888'; g.fillRect(X(x), 0, 2, h); }
-    var i = doc.informe || {}, q = i.compases ? ' · lectura: ' + i.validos + '/' + i.compases + ' compases con ritmo verificado' : '';
-    $('omrp-info').textContent = ns.length + ' notas · ' + T.toFixed(1) + ' s · ' + (doc.work_id || '') + q + (doc.validada === false ? ' · SIN REVISIÓN HUMANA' : '');
-  }
-  function chips() {
-    var b = $('omrp-voces'); b.innerHTML = '';
-    'SATB'.split('').forEach(function (k) { var e = document.createElement('button'); e.type = 'button'; e.className = 'cb'; e.style.cssText = 'border-left:6px solid ' + COL[k] + ';' + (voces[k] ? '' : 'opacity:.45;text-decoration:line-through'); e.textContent = NOM[k]; e.onclick = function () { voces[k] = voces[k] ? 0 : 1; chips(); pintar(0); }; b.appendChild(e); });
-  }
-  function anim() { if (!R || R.estado !== 'reproduciendo') return; var s = ctx().currentTime - t0; pintar(Math.max(0, s)); if (s > doc.total_seg + 0.3) { R.detener(); return; } raf = requestAnimationFrame(anim); }
-  function vocesElegidas() { return Object.keys(voces).filter(function (k) { return voces[k]; }); }
-  function sonar(dest) {
-    try { R = R || crearReproductor(ctx); R.reproducir(doc, {voces: vocesElegidas(), dest: dest}); t0 = ctx().currentTime + 0.1; msg(''); cancelAnimationFrame(raf); anim(); }
-    catch (e) { msg('No se reproduce: ' + e.message); }
-  }
-  function ir() { ctx(); sonar(null); }
-  async function leer() {
-    if (!window.SonoroMotor || typeof EST === 'undefined' || !EST.pdf) { msg('Abra primero una partitura en el lector. Esta lectura funciona con PDF vectoriales (exportados de Sibelius o similar), no con imágenes escaneadas.'); return; }
-    try {
-      var N = EST.pdf.numPages, lib = await cargarPdfJs(), estado = {}, pags = [], bpm = parseInt($('omrp-bpm').value, 10) || 90;
-      for (var i = 1; i <= N; i++) {
-        msg('Leyendo página ' + i + ' de ' + N + '…');
-        var page = await EST.pdf.getPage(i), r = await window.SonoroMotor.analizarPagina(lib, page, estado); estado = r.estado;
-        var est = Object.assign({}, r.estado); est.bpm = bpm; pags.push({lt: window.SonoroMotor.lineaTiempo(r, est)});
-      }
-      var d = documentoDePaginas(pags, (typeof EST.cancion === 'string' && EST.cancion) || 'partitura abierta');
-      if (!d.playable) { msg('El lector no encontró notas legibles. Si la partitura es una imagen escaneada, hará falta el análisis OMR (servicio).'); return; }
-      doc = d; pintar(0);
-      msg('Lectura lista: ' + d.notas.length + ' notas. Revise que suene como la partitura: esta lectura NO está validada.' + (d.informe.notasSinVoz ? ' Notas sin voz asignada: ' + d.informe.notasSinVoz + '.' : ''));
-    } catch (e) { msg('No se pudo leer la partitura: ' + (e && e.message || e)); }
-  }
-  async function grabar() {
-    try {
-      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || !window.MediaRecorder) { msg('Este navegador no permite grabar audio.'); return; }
-      var c = ctx(); grab = grab || crearGrabador({ctx: c, pedirMic: function () { return navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true}}); }, Recorder: window.MediaRecorder});
-      var nodo = await grab.iniciar({incluirMusica: $('omrp-incl').checked});
-      $('omrp-grab').disabled = true; $('omrp-parar').disabled = false; msg('Grabando… use audífonos para que el micrófono no recoja la música de los altavoces.');
-      sonar(nodo);
-    } catch (e) { grab = null; msg('No se pudo grabar: ' + (e && e.message || e)); }
-  }
-  async function pararGrab() {
-    try {
-      if (R) R.detener(); pintar(0); if (!grab || !grab.grabando) return;
-      var blob = await grab.parar(); $('omrp-grab').disabled = false; $('omrp-parar').disabled = true;
-      if (urlGrab) URL.revokeObjectURL(urlGrab); urlGrab = URL.createObjectURL(blob);
-      var a = $('omrp-audio'); a.src = urlGrab; a.hidden = false; var d = $('omrp-desc'); d.href = urlGrab; d.download = 'practica-' + vocesElegidas().join('') + '.webm'; d.hidden = false;
-      msg('Grabación lista (' + Math.round(blob.size / 1024) + ' KB). Se queda solo en este dispositivo; si cierra la ventana se pierde, salvo que la descargue.');
-    } catch (e) { msg('No se pudo cerrar la grabación: ' + (e && e.message || e)); }
-  }
-  function abrir() {
-    if (host) { host.hidden = false; pintar(0); return; }
-    host = document.createElement('div'); host.id = 'omrp-modal';
-    host.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;justify-content:center;pointer-events:none;padding:0 8px';
-    host.innerHTML = '<div role="dialog" aria-label="Práctica con la partitura" style="pointer-events:auto;background:#fff;color:#1d2420;border:1px solid #9aa9a0;border-radius:12px 12px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.25);max-width:640px;width:100%;max-height:42vh;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;font:14px system-ui,sans-serif">'
-      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>🎧 Práctica con la partitura (experimental)</b><span><button type="button" class="cb" id="omrp-min">▾ Minimizar</button> <button type="button" class="cb" id="omrp-cerrar">✕</button></span></div><div id="omrp-cuerpo" style="display:flex;flex-direction:column;gap:8px">'
-      + '<div style="font-size:.85rem;color:#5d6a62">Todo ocurre en este dispositivo. Lee la partitura abierta con el lector de Sonoro (sin modificarlo), la reproduce por voz y puede grabar su voz encima. Que suene no valida la lectura: la compara una persona con la partitura.</div>'
-      + '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button type="button" class="cb" id="omrp-leer">📖 Leer la partitura abierta</button><button type="button" class="cb" id="omrp-demo">Ejemplo de prueba</button><label style="font-size:.85rem">Tempo <input id="omrp-bpm" type="number" min="30" max="240" value="90" style="width:4.5em"> negras/min</label></div>'
-      + '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="cb" id="omrp-play">▶ Reproducir</button><button type="button" class="cb" id="omrp-stop">■ Detener</button><button type="button" class="cb" id="omrp-rest">↻ Reiniciar</button></div>'
-      + '<div style="font-size:.85rem">Voces que suenan (toque para silenciar):</div><div id="omrp-voces" style="display:flex;flex-wrap:wrap;gap:8px"></div>'
-      + '<details><summary style="font-size:.85rem">Ver las notas leídas</summary><canvas id="omrp-roll" style="width:100%;height:140px;border:1px solid #d5dbd4;border-radius:6px"></canvas></details><div id="omrp-info" style="font-size:.8rem;color:#5d6a62"></div>'
-      + '<div style="border-top:1px solid #d5dbd4;padding-top:8px;display:flex;flex-direction:column;gap:8px"><b>Grabar mi práctica</b>'
-      + '<label style="font-size:.85rem"><input type="checkbox" id="omrp-incl" checked> Incluir la música en la grabación (si no, solo mi voz)</label>'
-      + '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="cb" id="omrp-grab">● Grabar</button><button type="button" class="cb" id="omrp-parar" disabled>■ Parar y guardar</button></div>'
-      + '<audio id="omrp-audio" controls hidden style="width:100%"></audio><a id="omrp-desc" hidden>⬇ Descargar la grabación</a></div>'
-      + '<div id="omrp-msg" role="status" style="font-size:.85rem"></div>'
-      + '<details><summary style="font-size:.85rem">Avanzado: cargar eventos (.json)</summary><input type="file" id="omrp-f" accept=".json,application/json"></details>'
-      + '</div></div>';
-    document.body.appendChild(host); chips(); host.querySelector('details').addEventListener('toggle', function () { pintar(0); });
-    $('omrp-play').onclick = ir; $('omrp-rest').onclick = ir; $('omrp-stop').onclick = function () { if (R) R.detener(); pintar(0); };
-    $('omrp-leer').onclick = leer; $('omrp-demo').onclick = function () { doc = DEMO; pintar(0); msg('Ejemplo sintético cargado.'); };
-    $('omrp-grab').onclick = grabar; $('omrp-parar').onclick = pararGrab;
-    $('omrp-min').onclick = function () { var c = $('omrp-cuerpo'); c.hidden = !c.hidden; $('omrp-min').textContent = c.hidden ? '▴ Abrir' : '▾ Minimizar'; };
-    $('omrp-cerrar').onclick = function () { if (grab && grab.grabando) pararGrab(); else if (R) R.detener(); host.hidden = true; };
-    $('omrp-f').onchange = function (e) { var f = e.target.files[0]; if (!f) return; f.text().then(function (t) { var d = JSON.parse(t), p = validar(d); if (p.length) { msg('Rechazado: ' + p.slice(0, 3).join(' | ')); return; } doc = d; msg('Cargado: ' + f.name); pintar(0); }).catch(function (x) { msg('Archivo inválido: ' + x.message); }); };
-    pintar(0);
-  }
-  function boton() {
-    var b0 = document.getElementById('omr-abrir') || document.getElementById('son-abrir'); if (!b0 || document.getElementById('omrp-abrir')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'cb'; b.id = 'omrp-abrir'; b.textContent = '🎧 OMR prueba de sonido'; b.title = 'Práctica con la partitura (beta)'; b.onclick = abrir;
-    b0.parentNode.appendChild(b);
-  }
-  var iv = setInterval(function () { boton(); if (document.getElementById('omrp-abrir')) clearInterval(iv); }, 500);
-  try { console.info('omr-player activo'); } catch (e) { /* sin consola */ }
-  window.PalermoOMRPlayer = {abrir: abrir, validar: validar, leer: leer};
-})();
-</script>
-<script id="omr-cargador">
-/* Palermo Music · CARGADOR del módulo de pruebas OMR. Es lo ÚNICO del OMR que vive en index.html.
-   Trae el módulo desde un archivo aparte (omr-modulo/omr-modulo.js), de modo que el módulo se puede
-   desarrollar y actualizar sin tocar index.html ni Código.gs. APAGADO por defecto: ?omr=1 (se recuerda en el navegador).
-   Si el archivo no existe, no carga o falla, la app sigue igual y solo se avisa. */
-(function () {
-  'use strict';
-  var URL_MODULO = 'omr-modulo/omr-modulo.js';
-  function activo() { var q = /[?&]omr=1(&|$)/.test(location.search); try { if (q) localStorage.setItem('pm_omr_beta', '1'); return q || localStorage.getItem('pm_omr_beta') === '1'; } catch (e) { return q; } }
-  if (!activo()) return;
-  var carga = null;
-  function contexto() {   // lo que el módulo puede usar de la app: accesores explícitos y de solo lectura
-    return {
-      pdf: function () { try { return EST.pdf; } catch (e) { return null; } },
-      bytes: function () { try { return EST.bytes; } catch (e) { return null; } },
-      cancion: function () { try { return typeof EST.cancion === 'string' ? EST.cancion : ''; } catch (e) { return ''; } },
-      pdfjs: function () { return cargarPdfJs(); },
-      motor: function () { return window.SonoroMotor || null; },
-      api: function (accion, extra) { return api(accion, extra); }
-    };
-  }
-  function cargar() {
-    if (window.PalermoOMRModulo) return Promise.resolve();
-    if (carga) return carga;
-    carga = new Promise(function (ok, mal) {
-      var s = document.createElement('script'); s.src = URL_MODULO + '?v=' + Date.now();
-      s.onload = function () { window.PalermoOMRModulo ? ok() : (carga = null, mal(new Error('el archivo cargó pero no es un módulo OMR válido'))); };
-      s.onerror = function () { carga = null; mal(new Error('no se encontró ' + URL_MODULO + ' (¿está publicado junto a index.html?)')); };
-      document.head.appendChild(s);
-    });
-    return carga;
-  }
-  function boton() {
-    var b0 = document.getElementById('son-abrir'); if (!b0 || document.getElementById('omrm-abrir')) return;
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'cb'; b.id = 'omrm-abrir'; b.textContent = '🧪 Módulo OMR (pruebas)';
-    b.onclick = function () {
-      cargar().then(function () { window.PalermoOMRModulo.abrir(contexto()); b.title = 'Módulo ' + window.PalermoOMRModulo.version; })
-        .catch(function (e) { alert('Módulo OMR de pruebas: ' + e.message); });
-    };
-    b0.parentNode.appendChild(b);
-  }
-  var iv = setInterval(function () { boton(); if (document.getElementById('omrm-abrir')) clearInterval(iv); }, 500);
-})();
 </script>
 </body>
 </html>
