@@ -1453,9 +1453,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwLibmLafSyqoQRvxErhNPq2llLgkeny0jKXJFR6zBNdZyzTY3pbBW2nuZe00EwjBN_zw/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyTNWfBCRHaRuvPb-XvGuUFeLwrNcJenD0PwcX902kgqWsRL71H8xkzZxUw-7yXQNC_mQ/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.0.1';
+  const VERSION_SERVIDOR_ESPERADA = 'v7.0.0';
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -6480,7 +6480,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       st.barras = barras; st.barras2 = barras2;
       // alteraciones asociadas a cabezas
       const alts = gl.filter(g => G.alter[g.c] !== undefined && !ar.includes(g));
-      const veh = geo.V.filter(s => Math.abs(Math.abs(s.y2 - s.y1) - 0) > 1.8 * sp && Math.abs(s.y2 - s.y1) < 6.5 * sp && !esBarra(s));
+      const veh = geo.V.filter(s => Math.abs(Math.abs(s.y2 - s.y1) - 0) > 1.8 * sp && Math.abs(s.y2 - s.y1) < 9.5 * sp && !esBarra(s));
       const puntos = gl.filter(g => g.c === G.punto);
       const bandera = gl.filter(g => G.bandera[g.c]);
       const sils = gl.filter(g => G.silencio[g.c] !== undefined);
@@ -6492,12 +6492,21 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         if (mejor) dotDe.set(mejor, (dotDe.get(mejor) || 0) + 1);
       });
       const notasP = [];
+      // Una plica puede sostener varias cabezas (acorde). Su dirección y su extremo de barras/corchetes se deciden UNA vez por plica,
+      // mirando todas sus cabezas: antes cada cabeza lo decidía por su cuenta y las del mismo acorde recibían duraciones distintas.
+      const plicaDe = new Map(), cabDe = new Map();
+      cabezas.forEach(h => {
+        const cand = veh.filter(s => s.x1 >= h.x - 0.8 && s.x1 <= h.x + h.w + 0.8 && (Math.abs(s.y1 - h.y) < sp * 0.9 || Math.abs(s.y2 - h.y) < sp * 0.9 || (Math.min(s.y1, s.y2) < h.y && Math.max(s.y1, s.y2) > h.y)));
+        if (cand.length) { cabDe.set(h, cand[0]); if (!plicaDe.has(cand[0])) plicaDe.set(cand[0], []); plicaDe.get(cand[0]).push(h); }
+      });
+      const dirPlica = new Map();
+      plicaDe.forEach((hs, s) => { const y0 = Math.min(s.y1, s.y2), y1 = Math.max(s.y1, s.y2), hMax = Math.max.apply(null, hs.map(q => q.y)), hMin = Math.min.apply(null, hs.map(q => q.y));
+        dirPlica.set(s, (y1 - hMax) > (hMin - y0) ? 1 : -1); });       // plica hacia arriba si sobresale más por encima de sus cabezas que por debajo
       cabezas.forEach(h => {
         const pos = Math.round((h.y - bot) / (sp / 2)), d = base + pos;
         // plica
-        const cand = veh.filter(s => s.x1 >= h.x - 0.8 && s.x1 <= h.x + h.w + 0.8 && (Math.abs(s.y1 - h.y) < sp * 0.9 || Math.abs(s.y2 - h.y) < sp * 0.9 || (Math.min(s.y1, s.y2) < h.y && Math.max(s.y1, s.y2) > h.y)));
         let plica = null, dir = 0;
-        if (cand.length) { const s = cand[0], y0 = Math.min(s.y1, s.y2), y1 = Math.max(s.y1, s.y2); dir = (y1 - h.y) > (h.y - y0) ? 1 : -1; plica = { x: s.x1, yFin: dir > 0 ? y1 : y0, id: Math.round(s.x1 * 4) + '_' + Math.round(y0) }; }
+        if (cabDe.has(h)) { const s = cabDe.get(h), y0 = Math.min(s.y1, s.y2), y1 = Math.max(s.y1, s.y2); dir = dirPlica.get(s); plica = { x: s.x1, yFin: dir > 0 ? y1 : y0, id: Math.round(s.x1 * 4) + '_' + Math.round(y0) }; }
         // barras y banderas
         let nBarras = 0, nBand = 0;
         if (plica) {
