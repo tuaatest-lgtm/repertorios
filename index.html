@@ -1455,7 +1455,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbwLibmLafSyqoQRvxErhNPq2llLgkeny0jKXJFR6zBNdZyzTY3pbBW2nuZe00EwjBN_zw/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.0.1';
+  const VERSION_SERVIDOR_ESPERADA = 'v7.0.0';
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -5873,7 +5873,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   function sonMetro(ctx, lim) {
     if (!SON.metro) return;
     SON.segs.forEach(s => { const m = sonMetCfg(s.lt), b = m.tickQ * s.lt.segQ;
-      if (s.mi === undefined || SON.metroRe) s.mi = Math.max(0, Math.ceil((ctx.currentTime - s.t0 - 0.02) / b - 1e-9));
+      if (s.mi === undefined || SON.metroRe) s.mi = Math.max(0, Math.ceil((Math.max(ctx.currentTime, s.ini || 0) - s.t0 - 0.02) / b - 1e-9));   // un tramo no marca pulsos anteriores a su propio inicio (saltos, repeticiones)
       while (s.t0 + s.mi * b < lim && s.mi * b < s.fin - 0.01) { sonClic(ctx, Math.max(ctx.currentTime, s.t0 + s.mi * b), sonNivelTick(m, s.mi)); s.mi++; } });
     SON.metroRe = false;
   }
@@ -6166,7 +6166,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         const keyA = ra.sist + '|' + ra.m, keyB = rb.sist + '|' + rb.m;
         const qa = lt.slotT && lt.slotT[keyA], qb = lt.slotT && lt.slotT[keyB];
         const s0 = Number.isFinite(qa) ? qa * lt.segQ : NaN;
-        const s1 = Number.isFinite(qb) ? qb * lt.segQ + lt.largoQ * lt.segQ : NaN;
+        const s1 = Number.isFinite(qb) ? qb * lt.segQ + ((lt.slotL && lt.slotL[keyB]) || lt.largoQ) * lt.segQ : NaN;
         if (!res || !Number.isFinite(s0) || !Number.isFinite(s1) || s1 <= s0) { rutaValida = false; break; }
         sonSimul(lt);
         const ns = lt.notas.filter(n => n.seg >= s0 - 1e-6 && n.seg < s1 - 1e-6 && sonPeso(n)>0).sort((a,b)=>a.seg-b.seg);
@@ -6606,6 +6606,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (/^(to coda|a la coda|a coda|→ ?coda)\.?$/i.test(t)) return { tipo: 'tocoda' };
     if (/^coda$/i.test(t)) return { tipo: 'coda' };
     if (/^(segno|signo)$/i.test(t)) return { tipo: 'segno' };
+    if (t === '%' || t === '\uF0A6' || t === '\uD834\uDD0B') return { tipo: 'segno' };           // signo de segno tal como lo escribe Sibelius/Opus (carácter «%»)
+    if (t === '\uF0DE' || t === '\uD834\uDD0C') return { tipo: 'codaSigno' };            // símbolo de coda (círculo con cruz): su papel (To Coda / Coda) se decide en expandir()
     if (/^\d{1,2}(\s?\.\s?\d{1,2})*\s?\.$|^\d(\s?,\s?\d)+\s?\.?$/.test(t)) return { tipo: 'volta', nums: (t.match(/\d+/g) || []).map(Number) };
     if (RE_SECCION.test(t) && t.length < 30) return { tipo: 'seccion', texto: t };
     const r = /^\[?([A-Z])\]?$/.exec(t); if (r) return { tipo: 'ensayo', texto: r[1], corchete: /^\[/.test(t) };
@@ -6642,7 +6644,12 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         const fin = c.tipo === 'dc' || c.tipo === 'ds' || c.tipo === 'fine' || c.tipo === 'tocoda';
         const s = slotDe(fin ? t.x + t.w - 2 : t.x + 2, 4 * sp); if (s && !s.marcas.some(m => m.tipo === c.tipo && m.texto === c.texto && m.al === c.al)) s.marcas.push(Object.assign({ x: t.x }, c)); });
       // símbolo de coda (círculo con cruz, glifo U+F0DE de la fuente especial): su papel (To Coda o Coda) se decide globalmente en expandir()
-      geo.glifos.filter(g => g.esp && g.c === '\uF0DE' && g.tam >= 7).forEach(g => { if (g.y < bot - 2 * sp || g.y > top + 14 * sp) return; const t = slotDe(g.x + 2, 3 * sp); if (t && !t.marcas.some(m => m.tipo === 'codaSigno')) t.marcas.push({ tipo: 'codaSigno', x: g.x }); });
+      geo.glifos.filter(g => (g.c === '\uF0DE' || g.c === '%') && g.tam >= 7).forEach(g => { if (g.c === '%') { if (g.y < bot - 2 * sp || g.y > top + 14 * sp) return; const t = slotDe(g.x + 2, 4 * sp); if (t && !t.marcas.some(m => m.tipo === 'segno')) t.marcas.push({ tipo: 'segno', x: g.x }); return; } if (g.y < bot - 2 * sp || g.y > top + 14 * sp) return; const cx = g.x + (g.w || 6) / 2, ini = sl.filter(q => q.x0 > ref.x0 + 3 * sp).reduce((r, q) => (Math.abs(q.x0 - cx) < 2.2 * sp && (!r || Math.abs(q.x0 - cx) < Math.abs(r.x0 - cx)) ? q : r), null);   // si el símbolo está sobre la barra que abre un compás, la coda empieza en ese compás; si no, es el compás que lo contiene (To Coda al final)
+        const t = ini || slotDe(g.x + 2, 3 * sp); if (t && !t.marcas.some(m => m.tipo === 'codaSigno')) t.marcas.push({ tipo: 'codaSigno', x: g.x }); });
+      // silencio de varios compases (barra gruesa «Ò» con el número encima): un solo compás impreso que dura N compases
+      geo.glifos.filter(g => g.esp && g.c === '\u00D2' && g.tam > 40 && g.y >= bot - sp && g.y <= top + sp).forEach(g => { const t = slotDe(g.x + 5, 2 * sp); if (!t) return;
+        const num = geo.textos.filter(q => /^\d{1,2}$/.test(q.s) && q.x >= t.x0 && q.x <= t.x1 && q.y > top + 0.3 * sp && q.y < top + 6 * sp).map(q => parseInt(q.s, 10)).filter(v => v >= 2)[0];
+        if (num) t.nComp = num; });
       sl.forEach(s => slots.push(s));
     });
     return { slots: slots, avisos: avisos };
@@ -6741,9 +6748,11 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const compIni = {}; notas.forEach(n => { const sId = res.pent[n.pent].sist; compIni[sId + '|' + n.compas] = n.compas * largo; });
     notas.forEach(n => { n.sist = res.pent[n.pent].sist; n.tAbs = n.sist * 1e4 + n.compas * largo + n.t; });
     const ordenS = Array.from(new Set(notas.map(n => n.sist))).sort((a, b) => a - b); const base = {}; let acum = 0;
-    const nSl = {}; ((res.estr && res.estr.slots) || []).forEach(sl => { nSl[sl.sist] = (nSl[sl.sist] || 0) + 1; });
-    const slotT = {}; (Object.keys(nSl).map(Number).concat(ordenS).filter((v, i, a) => a.indexOf(v) === i)).sort((a, b) => a - b).forEach(sId => { base[sId] = acum; const mx = Math.max(notas.filter(n => n.sist === sId).reduce((m, n) => Math.max(m, n.compas + 1), 0), nSl[sId] || 0); for (let m = 0; m < mx; m++) slotT[sId + '|' + m] = acum + m * largo; acum += mx * largo; });
-    notas.forEach(n => { n.tq = base[n.sist] + n.compas * largo + n.t; n.seg = n.tq * segQ; n.durSeg = n.dur * segQ; });
+    const nSl = {}, extra = {}; ((res.estr && res.estr.slots) || []).forEach(sl => { nSl[sl.sist] = (nSl[sl.sist] || 0) + 1; (extra[sl.sist] = extra[sl.sist] || [])[sl.m] = Math.max(1, sl.nComp || 1) - 1; });
+    const ofs = (sId, m) => { let o = 0; const e = extra[sId] || []; for (let j = 0; j < m; j++) o += e[j] || 0; return o; };      // compases extra que ocupan los silencios de varios compases anteriores
+    const slotL = {};
+    const slotT = {}; (Object.keys(nSl).map(Number).concat(ordenS).filter((v, i, a) => a.indexOf(v) === i)).sort((a, b) => a - b).forEach(sId => { base[sId] = acum; const mx = Math.max(notas.filter(n => n.sist === sId).reduce((m, n) => Math.max(m, n.compas + 1), 0), nSl[sId] || 0); for (let m = 0; m < mx; m++) { slotT[sId + '|' + m] = acum + (m + ofs(sId, m)) * largo; slotL[sId + '|' + m] = (1 + ((extra[sId] || [])[m] || 0)) * largo; } acum += (mx + ofs(sId, mx)) * largo; });
+    notas.forEach(n => { n.tq = base[n.sist] + (n.compas + ofs(n.sist, n.compas)) * largo + n.t; n.seg = n.tq * segQ; n.durSeg = n.dur * segQ; });
     // SINCRONIZACIÓN ENTRE PENTAGRAMAS:
     // Se comparan centros de cabezas (no ejes de plicas). Primero se forman
     // columnas locales por pentagrama usando la plica compartida de un acorde;
@@ -6813,7 +6822,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         [a,mejor].forEach(g => g.items.forEach(n => {
           desfaseMaxQ = Math.max(desfaseMaxQ, Math.abs(n.t-comun));
           n.t = comun;
-          n.tq = base[n.sist] + n.compas*largo + comun;
+          n.tq = base[n.sist] + (n.compas + ofs(n.sist, n.compas))*largo + comun;
           n.seg = n.tq*segQ;
         }));
         columnasAlineadas++;
@@ -6826,7 +6835,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     notas.forEach(n => { if (n.nota && n.nota.tieA) { const b = porRaw.get(n.nota.tieA); if (b) entra.add(b); } });
     notas.forEach(n => { if (entra.has(n)) return; let fin = n, cnt = 0; while (fin.nota && fin.nota.tieA && cnt++ < 12) { const b = porRaw.get(fin.nota.tieA); if (!b || b === fin || b.midi !== fin.midi || b.seg < fin.seg + 0.01) break; b.ligada = true; fin = b; }
       if (fin !== n) { n.durSeg = fin.seg + fin.durSeg - n.seg; n.dur = n.durSeg / segQ; n.unida = cnt; } });
-    return { slotT: slotT, totalQ: acum, notas: notas, informe: informe, bpm: bpm, comp: comp, largoQ: largo, segQ: segQ };
+    return { slotT: slotT, slotL: slotL, totalQ: acum, notas: notas, informe: informe, bpm: bpm, comp: comp, largoQ: largo, segQ: segQ };
   }
   function sistemaDe(res, ip) { let s = 0; for (let i = 1; i <= ip; i++) { const a = res.pent[i - 1], b = res.pent[i]; if (a.ys[4] - b.ys[0] > 10 * a.sp) s++; } return s; }
   const API = { estructuraPagina, expandir, claseTexto, geometria, lineaTiempo, tempoDe, analizarPagina, hallarPentagramas, midiDe, nombreNota, G, NOMBRES_ES };
