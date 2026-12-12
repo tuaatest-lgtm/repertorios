@@ -6028,7 +6028,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   /* ---------- reproducir ---------- */
   const SON_RE_INST = /piano|teclad|keyboard|synth|sinte|organ|órgano|arpa|harp|guitar|guitarra|bajo el|bass guitar|viol|cello|chelo|flaut|oboe|clarin|trompet|trombon|saxo|bater|drum|perc|acomp|orquesta|cuerdas|strings/i, SON_RE_VOZ = /sop|alto|contralto|tenor|\bbajo\b|bass|coro|voz|voces|voice|vocal|coral|solista|choir|\b[satb]\.?\s*$/i;
   function sonTipoParte(et) { et = (et || '').trim(); if (!et) return '?'; if (SON_RE_INST.test(et)) return 'i'; if (SON_RE_VOZ.test(et)) return 'v'; return '?'; }   // '?' = pentagrama sin rótulo reconocible: suena en ambos modos (no se descarta nada en silencio)
-  function sonPesoParte(n) { const p = SON.parte; if (!p || p === 'todo') return 1; const t = sonTipoParte(n.etiqueta) !== '?' ? sonTipoParte(n.etiqueta) : (n.tipo || '?'); return t === '?' || (p === 'voces' ? t === 'v' : t === 'i') ? 1 : 0; }
+  function sonPesoParte(n) { const p = SON.parte; if (!p || p === 'todo') return 1; const t = sonTipoParte(n.etiqueta) !== '?' ? sonTipoParte(n.etiqueta) : (n.tipo || '?'); if (p === 'muj' || p === 'hom') return t === 'v' ? ((p === 'muj') === !!n.claveSol ? 1 : 0) : t === '?' ? 1 : 0; return t === '?' || (p === 'voces' ? t === 'v' : t === 'i') ? 1 : 0; }
   function sonPeso(n) { if (n.ligada) return 0; if (!sonPesoParte(n)) return 0; if (SON.voz === 'todas') return n.dup ? 0 : 1; if (SON.solFa) { const v = SON.voz, ok = v === 'RH' ? n.claveSol : v === 'LH' ? !n.claveSol : v === 'sel' ? SON.elegidas.has(n.nota) : n.satb === v; return ok ? 1 : (SON.resto === 'mudo' ? 0 : 0.22); } const k = n.pent + '#' + Math.min(n.rango, 3); return k === SON.voz ? 1 : (SON.resto === 'mudo' ? 0 : 0.22); }
   function sonSimul(lt) { if (lt.__simul) return; const m = {}; lt.notas.forEach(n => { const k = Math.round(n.seg * 40); m[k] = (m[k] || 0) + 1; }); const vis = {}; lt.notas.forEach(n => { n.dup = false; const k = n.sist + '|' + Math.round(n.seg * 40) + '|' + n.midi; (vis[k] = vis[k] || []).push(n); });
     Object.values(vis).forEach(a => { if (a.length > 1) { a.sort((x, y) => y.durSeg - x.durSeg); a.slice(1).forEach(n => { n.dup = true; }); } });   // unísonos (cuerdas/voces que repiten la misma nota): suenan una sola vez
@@ -6269,7 +6269,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       '<div class="son-f"><label>♩= <input id="son-bpm" type="number" min="30" max="220" step="1"></label>' +
       '<label>Sonido <select id="son-instr"><option value="piano">Piano</option><option value="organo">Órgano</option><option value="trompeta">Trompeta</option><option value="violin">Violín</option><option value="chelo">Violonchelo</option><option value="voz">Voz «aah»</option></select></label>' +
       '<label>Voz <select id="son-voz"><option value="todas">Todas las voces</option></select></label>' +
-      '<label title="Si la partitura mezcla voces e instrumentos (p. ej. coro + piano) se reconocen por el rótulo del pentagrama">Partes <select id="son-parte"><option value="todo">todo (voces e instrumentos)</option><option value="voces">solo voces</option><option value="inst">solo instrumentos</option></select></label>' +
+      '<label title="Si la partitura mezcla voces e instrumentos (p. ej. coro + piano) se reconocen por el rótulo del pentagrama">Partes <select id="son-parte"><option value="todo">todo (voces e instrumentos)</option><option value="voces">solo voces (coro)</option><option value="muj">solo mujeres (clave de sol del coro)</option><option value="hom">solo hombres (clave de fa del coro)</option><option value="inst">solo instrumentos</option></select></label>' +
       '<label>Resto <select id="son-resto"><option value="suave">suave</option><option value="mudo">en silencio</option></select></label>' +
       '<label>Al terminar la página <select id="son-cont"><option value="parar">se detiene</option><option value="seguir">sigue con la siguiente</option></select></label>' +
       '<label><input type="checkbox" id="son-auto" checked> Ocultar controles al reproducir</label></div>' +
@@ -6481,7 +6481,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       // alteraciones asociadas a cabezas
       const alts = gl.filter(g => G.alter[g.c] !== undefined && !ar.includes(g));
       const veh = geo.V.filter(s => Math.abs(Math.abs(s.y2 - s.y1) - 0) > 1.8 * sp && Math.abs(s.y2 - s.y1) < 9.5 * sp && !esBarra(s));
-      const puntos = gl.filter(g => g.c === G.punto);
+      const puntos = gl.filter(g => g.c === G.punto || (g.c === '.' && g.tam >= 12));   // según la fuente musical, el puntillo es «™» o un «.» de tamaño musical
       const bandera = gl.filter(g => G.bandera[g.c]);
       const sils = gl.filter(g => G.silencio[g.c] !== undefined);
       // cada puntillo pertenece a la cabeza (o silencio) más cercana a su izquierda
@@ -6499,6 +6499,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         const cand = veh.filter(s => s.x1 >= h.x - 0.8 && s.x1 <= h.x + h.w + 0.8 && (Math.abs(s.y1 - h.y) < sp * 0.9 || Math.abs(s.y2 - h.y) < sp * 0.9 || (Math.min(s.y1, s.y2) < h.y && Math.max(s.y1, s.y2) > h.y)));
         if (cand.length) { cabDe.set(h, cand[0]); if (!plicaDe.has(cand[0])) plicaDe.set(cand[0], []); plicaDe.get(cand[0]).push(h); }
       });
+      // el puntillo se imprime junto a una sola cabeza del acorde pero alarga TODO el acorde (misma plica)
+      plicaDe.forEach(hs => { const m = Math.max.apply(null, hs.map(q => dotDe.get(q) || 0)); if (m) hs.forEach(q => dotDe.set(q, m)); });
       const dirPlica = new Map();
       plicaDe.forEach((hs, s) => { const y0 = Math.min(s.y1, s.y2), y1 = Math.max(s.y1, s.y2), hMax = Math.max.apply(null, hs.map(q => q.y)), hMin = Math.min.apply(null, hs.map(q => q.y));
         dirPlica.set(s, (y1 - hMax) > (hMin - y0) ? 1 : -1); });       // plica hacia arriba si sobresale más por encima de sus cabezas que por debajo
