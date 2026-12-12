@@ -5942,7 +5942,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     for (let i = 1; i <= n; i++) {
       if (SON.pag[i]) continue;
       const page = await EST.pdf.getPage(i), t0 = performance.now();
-      const r = await window.SonoroMotor.analizarPagina(await cargarPdfJs(), page, SON.estado); SON.estado = r.estado; SON.pag[i] = r;
+      const r = await window.SonoroMotor.analizarPagina(await cargarPdfJs(), page, SON.estado); SON.estado = r.estado; SON.pag[i] = r; if (r.pent.some(q => q.tipo === 'v')) SON.hayVoz = true;
       medir('sonoro:leer_pagina', performance.now() - t0, true);
     }
     return SON.pag[n];
@@ -5952,7 +5952,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
      Con más de 4 notas apiladas, las sobrantes quedan sin voz fija: se eligen con el puntero (opción «Notas elegidas»). */
   function sonSatb(lt) {
     if (lt.__satb) return; const g = {};
-    lt.notas.forEach(n => { n.satb = null; const k = n.sist + '|' + Math.round(n.tq * 48); (g[k] = g[k] || []).push(n); });
+    lt.notas.forEach(n => { n.satb = null; if (n.rol === 'I') { n.satb = 'i'; return; } if (n.rol === 'U' || n.rol === 'H') { n.satb = n.rol; return; } const k = n.sist + '|' + Math.round(n.tq * 48); (g[k] = g[k] || []).push(n); });
     let extras = 0;
     Object.keys(g).forEach(k => {
       const a = g[k].slice().sort((x, y) => y.midi - x.midi); if (!a.length) return;
@@ -5988,9 +5988,15 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     sonEstado();
     return res;
   }
+  /* Qué partes reconoció el motor en cada sistema de la página (voces / piano / unísono / solo hombres): es la «radiografía» que un músico haría antes de tocar. */
+  function sonRadiografia(r) {
+    const por = {}; r.pent.forEach(q => { (por[q.sist] = por[q.sist] || []).push(q); }); const nom = { SATB: 'coro a 4 voces', U: 'voces al unísono', H: 'voces masculinas', I: 'instrumento (piano)', '?': 'sin letra (instrumental)' };
+    return Object.keys(por).map(k => { const L = por[k], gr = []; L.forEach(q => { const u = gr[gr.length - 1]; if (u && u.rol === q.rol && (q.rol === 'I' || q.rol === 'SATB') && u.n < 2) u.n++; else gr.push({ rol: q.rol, n: 1 }); });
+      return 'sist. ' + (+k + 1) + ': ' + gr.map(g => (nom[g.rol] || '?') + ' (' + g.n + ' pent.)').join(' + '); }).join(' · ');
+  }
   function sonEstado(extra) {
     const el = $('son-info'); if (!el) return; const r = SON.res, i = SON.lt ? SON.lt.informe : null;
-    el.textContent = (extra ? extra + '  ·  ' : '') + (r ? 'Armadura: ' + sonClaveTexto(r) + '  ·  Compás ' + (r.estado.comp || [4, 4]).join('/') + '  ·  ' + r.notas.length + ' notas' + (i ? ' · ritmo verificado en ' + i.validos + '/' + i.compases + ' compases' : '') : 'Leyendo la página…');
+    el.title = r ? 'Partes reconocidas — ' + sonRadiografia(r) : ''; el.textContent = (extra ? extra + '  ·  ' : '') + (r ? 'Partes: ' + sonRadiografia(r) + '  ·  Armadura: ' + sonClaveTexto(r) + '  ·  Compás ' + (r.estado.comp || [4, 4]).join('/') + '  ·  ' + r.notas.length + ' notas' + (i ? ' · ritmo verificado en ' + i.validos + '/' + i.compases + ' compases' : '') : 'Leyendo la página…');
   }
   /* ---------- sobreimpresión (círculos sobre las notas) ---------- */
   function sonCapa() { let c = $('son-capa'); if (!c) { c = document.createElement('canvas'); c.id = 'son-capa'; c.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none'; $('est-wrap').appendChild(c); } const ink = $('est-ink'); if (c.width !== ink.width || c.height !== ink.height) { c.width = ink.width; c.height = ink.height; } c.style.width = ink.style.width; c.style.height = ink.style.height; return c; }
@@ -6029,8 +6035,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   /* ---------- reproducir ---------- */
   const SON_RE_INST = /piano|teclad|keyboard|synth|sinte|organ|órgano|arpa|harp|guitar|guitarra|bajo el|bass guitar|viol|cello|chelo|flaut|oboe|clarin|trompet|trombon|saxo|bater|drum|perc|acomp|orquesta|cuerdas|strings/i, SON_RE_VOZ = /sop|alto|contralto|tenor|\bbajo\b|bass|coro|voz|voces|voice|vocal|coral|solista|choir|\b[satb]\.?\s*$/i;
   function sonTipoParte(et) { et = (et || '').trim(); if (!et) return '?'; if (SON_RE_INST.test(et)) return 'i'; if (SON_RE_VOZ.test(et)) return 'v'; return '?'; }   // '?' = pentagrama sin rótulo reconocible: suena en ambos modos (no se descarta nada en silencio)
-  function sonPesoParte(n) { const p = SON.parte; if (!p || p === 'todo') return 1; const t = sonTipoParte(n.etiqueta) !== '?' ? sonTipoParte(n.etiqueta) : (n.tipo || '?'); if (p === 'muj' || p === 'hom') return t === 'v' ? ((p === 'muj') === !!n.claveSol ? 1 : 0) : t === '?' ? 1 : 0; return t === '?' || (p === 'voces' ? t === 'v' : t === 'i') ? 1 : 0; }
-  function sonPeso(n) { if (n.ligada) return 0; if (!sonPesoParte(n)) return 0; if (SON.voz === 'todas') return n.dup ? 0 : 1; if (SON.solFa) { const v = SON.voz, ok = v === 'RH' ? n.claveSol : v === 'LH' ? !n.claveSol : v === 'sel' ? SON.elegidas.has(n.nota) : n.satb === v; return ok ? 1 : (SON.resto === 'mudo' ? 0 : 0.22); } const k = n.pent + '#' + Math.min(n.rango, 3); return k === SON.voz ? 1 : (SON.resto === 'mudo' ? 0 : 0.22); }
+  function sonPesoParte(n) { const p = SON.parte; if (!p || p === 'todo') return 1; let t = sonTipoParte(n.etiqueta) !== '?' ? sonTipoParte(n.etiqueta) : (n.tipo || '?'); if (t === '?' && SON.hayVoz) t = 'i'; /* si el documento tiene coro, un sistema sin letra es instrumental */
+    if (p === 'muj' || p === 'hom') return t === 'v' ? (n.rol === 'U' ? 1 : n.rol === 'H' ? (p === 'hom' ? 1 : 0) : ((p === 'muj') === !!n.claveSol ? 1 : 0)) : t === '?' ? 1 : 0; return t === '?' || (p === 'voces' ? t === 'v' : t === 'i') ? 1 : 0; }
+  function sonPeso(n) { if (n.ligada) return 0; if (!sonPesoParte(n)) return 0; if (SON.voz === 'todas') return n.dup ? 0 : 1; if (SON.solFa) { const v = SON.voz, ok = v === 'RH' ? n.claveSol : v === 'LH' ? !n.claveSol : v === 'sel' ? SON.elegidas.has(n.nota) : (n.satb === v || n.satb === 'U' || (n.satb === 'H' && (v === 'T' || v === 'B'))); return ok ? 1 : (SON.resto === 'mudo' ? 0 : 0.22); } const k = n.pent + '#' + Math.min(n.rango, 3); return k === SON.voz ? 1 : (SON.resto === 'mudo' ? 0 : 0.22); }
   function sonSimul(lt) { if (lt.__simul) return; const m = {}; lt.notas.forEach(n => { const k = Math.round(n.seg * 40); m[k] = (m[k] || 0) + 1; }); const vis = {}; lt.notas.forEach(n => { n.dup = false; const k = n.sist + '|' + Math.round(n.seg * 40) + '|' + n.midi; (vis[k] = vis[k] || []).push(n); });
     Object.values(vis).forEach(a => { if (a.length > 1) { a.sort((x, y) => y.durSeg - x.durSeg); a.slice(1).forEach(n => { n.dup = true; }); } });   // unísonos (cuerdas/voces que repiten la misma nota): suenan una sola vez
     const m2 = {}; lt.notas.forEach(n => { if (!n.dup) { const k = Math.round(n.seg * 40); m2[k] = (m2[k] || 0) + 1; } }); lt.notas.forEach(n => { n.simul = m2[Math.round(n.seg * 40)] || 1; }); lt.__simul = true; }
@@ -6564,8 +6571,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     { const porSist = {}; res.pent.forEach(q => { (porSist[q.sist] = porSist[q.sist] || []).push(q); });
       Object.keys(porSist).forEach(k => { const L = porSist[k]; let i = 0;
         while (i < L.length) { const par = (L[i].clave === 'sol' && L[i + 1] && L[i + 1].clave === 'fa') ? [L[i], L[i + 1]] : [L[i]];
-          const vocal = par.some(q => q.letra >= 3); par.forEach(q => { q.tipo = vocal ? 'v' : 'i'; q.par = par.length; }); i += par.length; }
-        if (!L.some(q => q.tipo === 'v')) L.forEach(q => { q.tipo = '?'; });   // ningún par con letra: no se puede afirmar nada (p. ej. solo piano)
+          const vocal = par.some(q => q.letra >= 3);
+          // rol: pareja vocal sol+fa = coro a 4 voces (SATB) · pentagrama vocal suelto en sol = melodía al unísono (la cantan todas las voces) · suelto en fa = voces masculinas · sin letra = instrumento
+          par.forEach(q => { q.tipo = vocal ? 'v' : 'i'; q.par = par.length; q.rol = !vocal ? 'I' : par.length === 2 ? 'SATB' : (q.clave === 'fa' ? 'H' : 'U'); }); i += par.length; }
+        if (!L.some(q => q.tipo === 'v')) L.forEach(q => { q.tipo = '?'; q.rol = '?'; });   // ningún par con letra: no se puede afirmar nada (p. ej. solo piano)
       }); }
     res.estr = estructuraPagina(geo, res); res.ligaduras = ligaduras(geo, res); tempoDe(geo.textos, estado); res.estado = estado; if (estado.__dbg) res.dbgV = geo.V.map(v => ({ x: +v.x1.toFixed(1), y0: +v.y1.toFixed(1), y1: +v.y2.toFixed(1), lw: +v.lw.toFixed(2) })); return res;
   }
@@ -6779,7 +6788,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         lan.forEach(l => l.items.forEach(e => {
           if (e.tipo !== 'n') return; const n = e.n;
           const tt = l.exact ? e.t : ((n.x - x0) / Math.max(1, x1 - x0)) * largo, du = l.exact ? e.dur : Math.min(e.dur, 1);
-          notas.push({ pent: st.id, compas: m, t: tt, dur: du, midi: n.midi, nombre: n.nombre, x: n.x, y: n.y, rango: 0, claveSol: st.clave === 'sol', exacto: l.exact, etiqueta: st.etiqueta, tipo: st.tipo, carril: l.k, nota: n });
+          notas.push({ pent: st.id, compas: m, t: tt, dur: du, midi: n.midi, nombre: n.nombre, x: n.x, y: n.y, rango: 0, claveSol: st.clave === 'sol', exacto: l.exact, etiqueta: st.etiqueta, tipo: st.tipo, rol: st.rol, carril: l.k, nota: n });
         }));
       }
     });
