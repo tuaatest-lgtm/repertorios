@@ -5783,7 +5783,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   /* ---- aviso translúcido (deja ver la partitura mientras se desvanece) y toques ---- */
   function lecAviso(t) { const el = $('lec-aviso'); el.classList.remove('v'); el.textContent = t; void el.offsetWidth; el.classList.add('v'); }
   /* ===== v7.0.0 · ESTUDIO SONORO (alfa) — solo si el servidor lo habilita (por defecto: administrador general) ===== */
-  const SON = { orden: 'impreso', segnoN: 0, repTras: false, estr: null, ltc: {}, completa: false, cont: 'parar', auto: true, min: false, segs: [], on: false, tok: -1, pag: {}, estado: {}, res: null, lt: null, ctx: null, instr: 'piano', voz: 'todas', resto: 'suave', bpm: 0, nodos: [], raf: 0, t0: 0, tocando: false, iniciando: false, inicioToken: 0, sel: null, estadoMsg: '', msub: false, conteo: 2, parte: 'todo', solFa: false, elegidas: new Set(), metro: false, metroRe: false, mnodos: [], mic: null, canto: { obj: null, n: 0, ok: 0 } };
+  const SON = { orden: 'impreso', segnoN: 0, repTras: false, estr: null, ltc: {}, completa: false, cont: 'parar', auto: true, min: false, segs: [], on: false, tok: -1, pag: {}, estado: {}, res: null, lt: null, ctx: null, instr: 'piano', voz: 'todas', resto: 'suave', bpm: 0, nodos: [], raf: 0, t0: 0, tocando: false, iniciando: false, inicioToken: 0, sel: null, estadoMsg: '', msub: false, conteo: 2, parte: 'todo', pedal: true, solFa: false, elegidas: new Set(), metro: false, metroRe: false, mnodos: [], mic: null, canto: { obj: null, n: 0, ok: 0 } };
   if (window.__SON_TEST) window.__SONTEST = { get: () => ({ sonNota: sonNota, sonSalida: sonSalida, sonFrec: sonFrec, sonYin: sonYin, sonClic: sonClic, sonPulso: sonPulso, sonMetro: sonMetro, sonMetCfg: sonMetCfg, sonNivelTick: sonNivelTick, sonConteo: sonConteo, sonSatb: sonSatb, SON: SON }) };
   const SON_CLAVES_MAYOR = { '-7': 'Do♭', '-6': 'Sol♭', '-5': 'Re♭', '-4': 'La♭', '-3': 'Mi♭', '-2': 'Si♭', '-1': 'Fa', '0': 'Do', '1': 'Sol', '2': 'Re', '3': 'La', '4': 'Mi', '5': 'Si', '6': 'Fa♯', '7': 'Do♯' };
   const SON_CLAVES_MENOR = { '-7': 'La♭', '-6': 'Mi♭', '-5': 'Si♭', '-4': 'Fa', '-3': 'Do', '-2': 'Sol', '-1': 'Re', '0': 'La', '1': 'Mi', '2': 'Si', '3': 'Fa♯', '4': 'Do♯', '5': 'Sol♯', '6': 'Re♯', '7': 'La♯' };
@@ -5833,9 +5833,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       }
     } else {
       const comp = [[1, 1], [2, 0.5], [3, 0.28], [4, 0.14], [5, 0.07]], flt = ctx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = Math.min(9000, 1800 + f * 4); flt.connect(g);
-      const tau = Math.max(0.35, 2.2 - midi / 60), end = t + Math.max(dur, 0.3) + 0.25;
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * 0.2, t + 0.012); g.gain.setTargetAtTime(0.0001, t + 0.02, tau * 0.45);
-      if (dur < tau * 2) { g.gain.cancelScheduledValues(t + dur); g.gain.setTargetAtTime(0.0001, t + dur, 0.09); }
+      const tau = Math.max(0.35, 2.2 - midi / 60), end = t + Math.max(dur, 0.3) + 0.45, ped = SON.pedal !== false;
+      // Pedal de resonancia: la cuerda no se apaga al decaer; la nota se sostiene durante TODO su valor escrito (o la suma de las ligadas) y se suelta al final
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * 0.2, t + 0.012); g.gain.setTargetAtTime(vol * (ped ? 0.075 : 0.0001), t + 0.02, tau * (ped ? 0.5 : 0.45));
+      if (ped || dur < tau * 2) { g.gain.cancelScheduledValues(t + dur); g.gain.setTargetAtTime(0.0001, t + dur, ped ? 0.16 : 0.09); }
       comp.forEach((c, i) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * c[0] * (1 + i * 0.0004); const gg = ctx.createGain(); gg.gain.value = c[1]; o.connect(gg); gg.connect(flt); o.start(t); o.stop(end + 0.5); if (nodos) nodos.push(o); });
     }
   }
@@ -6035,7 +6036,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const m2 = {}; lt.notas.forEach(n => { if (!n.dup) { const k = Math.round(n.seg * 40); m2[k] = (m2[k] || 0) + 1; } }); lt.notas.forEach(n => { n.simul = m2[Math.round(n.seg * 40)] || 1; }); lt.__simul = true; }
   const sonVol = n => 0.8 / Math.sqrt(Math.max(1, n.simul || 1));
   function sonProgramar(ctx, dest, lt, t0, nodos, filtro) {
-    sonSimul(lt); lt.notas.forEach(n => { const v = filtro ? sonPeso(n) : 1; if (v > 0) sonNota(ctx, dest, n.midi, t0 + n.seg, Math.max(0.15, n.durSeg * (n.leg ? 1.04 : 0.96)), SON.instr, v * sonVol(n), nodos); });
+    sonSimul(lt); lt.notas.forEach(n => { const v = filtro ? sonPeso(n) : 1; if (v > 0) sonNota(ctx, dest, n.midi, t0 + n.seg, Math.max(0.15, n.durSeg * (SON.pedal !== false ? 1.02 : (n.leg ? 1.04 : 0.96))), SON.instr, v * sonVol(n), nodos); });
   }
   function sonSegmento(res, lt, t0, pag) { sonSimul(lt); if (SON.solFa) sonSatb(lt); /* S/A/T/B en TODAS las páginas, no solo la visible */ const ns = lt.notas.filter(n => sonPeso(n) > 0).sort((a, b) => a.seg - b.seg); return { res: res, lt: lt, t0: t0, ini: t0, ns: ns, i: 0, pag: pag, fin: Math.max(Math.max.apply(null, ns.map(n => n.seg + n.durSeg).concat([0])), (lt.totalQ || 0) * lt.segQ - 0.001) }; }
   /* Calidad de lectura de una página: % de compases cuyo ritmo suma lo que dice el compás. Es la medida honesta de «qué tan fiable es lo que va a sonar». */
@@ -6046,6 +6047,16 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const tok = EST.tok, p = sonSiguiente(pag, 0).then(x => { if (tok === EST.tok) sonAvisoPagina(pag, x.lt); return x; }); SON.pre = { pag: pag, p: p, tok: tok }; return p;
   }
   async function sonSiguiente(pag, t0) { const r = await sonAnalizar(pag); const est = Object.assign({}, r.estado); if (SON.bpm) est.bpm = SON.bpm; return sonSegmento(r, window.SonoroMotor.lineaTiempo(r, est), t0, pag); }
+  /* Ligadura de prolongación que sale del último sistema de una página: la nota de igual altura con que empieza la página siguiente NO se vuelve a atacar;
+     la nota de la página anterior se alarga con su duración. Solo se toca lo que aún no se programó (índice >= A.i). */
+  function sonUnirSegs(A, B) {
+    if (!A || !B || B.pag !== A.pag + 1 || !A.lt || !B.lt) return 0;
+    const sA = Math.max.apply(null, A.lt.notas.map(n => n.sist)), sB = Math.min.apply(null, B.lt.notas.map(n => n.sist)); let n = 0;
+    for (let k = A.i || 0; k < A.ns.length; k++) { const a = A.ns[k]; if (!a.nota || !a.nota.tieSale || a.nota.tieA || a.sist !== sA || a._unida) continue;
+      const bi = B.ns.findIndex(b => b.sist === sB && b.midi === a.midi && b.compas === 0 && !b._unida); if (bi < 0) continue;
+      const b = B.ns[bi]; A.ns[k] = Object.assign({}, a, { durSeg: a.durSeg + b.durSeg }); A.ns[k]._unida = true; B.ns.splice(bi, 1); n++; }
+    return n;
+  }
   function sonQuedaMas() { const l = SON.segs[SON.segs.length - 1]; return !SON.completa && SON.cont === 'seguir' && !SON.sinSig && l && l.pag < EST.pdf.numPages; }
   function sonRodar() {                      // planifica por bloques de acordes, sin alterar la lectura ni la línea de tiempo
     if (!SON.tocando) return;
@@ -6060,7 +6071,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         acorde.forEach(n => {
           const peso = sonPeso(n); if (peso <= 0) return;
           sonNota(ctx, SON.master, n.midi, cuando,
-            Math.max(0.15, n.durSeg * (n.leg ? 1.04 : 0.96)),
+            Math.max(0.15, n.durSeg * (SON.pedal !== false ? 1.02 : (n.leg ? 1.04 : 0.96))),
             SON.instr, peso * sonVol(n), SON.nodos);
         });
       }
@@ -6071,7 +6082,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const l = SON.segs[SON.segs.length - 1];
     if (sonQuedaMas() && !SON.preparando) {
       const pp = sonPrever(l.pag + 1); if (pp && !SON.pre.cap) { SON.pre.cap = true; pp.catch(() => { SON.sinSig = true; }); }
-      if (l.t0 + l.fin - ctx.currentTime < 5 && SON.pre && SON.pre.pag === l.pag + 1) { SON.preparando = true; const pr = SON.pre; pr.p.then(x => { if (SON.tocando && pr.tok === EST.tok) { const t = l.t0 + l.fin; x.t0 = t; x.ini = t; SON.segs.push(x); } SON.preparando = false; SON.pre = null; }).catch(() => { SON.preparando = false; SON.sinSig = true; }); }
+      if (l.t0 + l.fin - ctx.currentTime < 5 && SON.pre && SON.pre.pag === l.pag + 1) { SON.preparando = true; const pr = SON.pre; pr.p.then(x => { if (SON.tocando && pr.tok === EST.tok) { const t = l.t0 + l.fin; x.t0 = t; x.ini = t; sonUnirSegs(l, x); SON.segs.push(x); } SON.preparando = false; SON.pre = null; }).catch(() => { SON.preparando = false; SON.sinSig = true; }); }
     }
   }
   function sonPaso() {
@@ -6170,7 +6181,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         if (!res || !Number.isFinite(s0) || !Number.isFinite(s1) || s1 <= s0) { rutaValida = false; break; }
         sonSimul(lt);
         const ns = lt.notas.filter(n => n.seg >= s0 - 1e-6 && n.seg < s1 - 1e-6 && sonPeso(n)>0).sort((a,b)=>a.seg-b.seg);
-        segs.push({res:res,lt:lt,t0:T-s0,ini:T,ns:ns,i:0,pag:ra.pag,fin:s1});
+        { const nuevo = {res:res,lt:lt,t0:T-s0,ini:T,ns:ns,i:0,pag:ra.pag,fin:s1}; if (segs.length) sonUnirSegs(segs[segs.length-1], nuevo); segs.push(nuevo); }
         T += s1-s0; k = k2+1;
       }
       if (!segs.some(s => s.ns.length)) rutaValida = false;
@@ -6272,12 +6283,12 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       '<label title="Si la partitura mezcla voces e instrumentos (p. ej. coro + piano) se reconocen por el rótulo del pentagrama">Partes <select id="son-parte"><option value="todo">todo (voces e instrumentos)</option><option value="voces">solo voces (coro)</option><option value="muj">solo mujeres (clave de sol del coro)</option><option value="hom">solo hombres (clave de fa del coro)</option><option value="inst">solo instrumentos</option></select></label>' +
       '<label>Resto <select id="son-resto"><option value="suave">suave</option><option value="mudo">en silencio</option></select></label>' +
       '<label>Al terminar la página <select id="son-cont"><option value="parar">se detiene</option><option value="seguir">sigue con la siguiente</option></select></label>' +
-      '<label><input type="checkbox" id="son-auto" checked> Ocultar controles al reproducir</label></div>' +
+      '<label title="Cada nota suena todo su valor escrito (o la suma de las ligadas), como con el pedal de resonancia del piano"><input type="checkbox" id="son-pedal" checked> Pedal: sostener cada nota todo su valor</label><label><input type="checkbox" id="son-auto" checked> Ocultar controles al reproducir</label></div>' +
       '<div class="son-f"><label><input type="checkbox" id="son-metro"> 🥁 Metrónomo</label><label title="Marcación anticipada: compases completos de clic antes de la primera nota (2 por defecto; se respetan aunque el metrónomo esté en silencio)">conteo <select id="son-conteo"><option value="0">sin</option><option value="1">1 compás</option><option value="2" selected>2 compases</option></select></label><label title="Subdivisión suave: corcheas en compases simples, tres por pulso en compuestos"><input type="checkbox" id="son-msub"> subdividir</label><span id="son-mtxt" class="son-tx" style="font-size:11px;opacity:.8"></span><label><input type="checkbox" id="son-cantar"> 🎤 Cantar con la nota (micrófono)</label><span id="son-canto" class="son-cant" aria-live="polite"></span></div>' +
       '<div class="son-f"><button type="button" id="son-estr" title="Lee repeticiones, casillas, D.C./D.S., Coda y secciones de toda la pieza">🧭 Estructura</button><label>Orden <select id="son-orden"><option value="impreso">como está impreso</option><option value="correcto">como se debe tocar (pieza completa)</option></select></label><label>Segno en compás <input id="son-segno" type="number" min="1" placeholder="auto" style="width:64px"></label><label><input type="checkbox" id="son-reptras"> repetir tras D.S./D.C.</label></div><div id="son-ruta"></div><div class="son-f"><button type="button" id="son-wav">⬇ Audio WAV</button><button type="button" id="son-xml">⬇ MusicXML</button><span id="son-info"></span></div>';
     $('est-lector').appendChild(p);
     $('son-metro').onchange = e => sonMetroSet(e.target.checked); $('son-conteo').onchange = e => { SON.conteo = +e.target.value; }; $('son-msub').onchange = e => { SON.msub = e.target.checked; SON.metroRe = true; sonMetroTxt(); }; $('son-cantar').onchange = e => { if (e.target.checked) sonCantoOn(); else sonCantoOff(); };
-    $('son-x').onclick = () => sonCerrar(); $('son-min').onclick = () => sonMin(!SON.min); $('son-estr').onclick = async () => { await sonEstructura(); }; $('son-orden').onchange = e => { SON.orden = e.target.value; if (SON.orden === 'correcto') sonEstructura(); }; $('son-segno').onchange = e => { SON.segnoN = parseInt(e.target.value, 10) || 0; sonReexpandir(); sonRepintar(); }; $('son-reptras').onchange = e => { SON.repTras = e.target.checked; sonReexpandir(); }; $('son-cont').onchange = e => { SON.cont = e.target.value; }; $('son-auto').onchange = e => { SON.auto = e.target.checked; }; $('son-play').onclick = sonReproducir; $('son-wav').onclick = sonExportarWav; $('son-xml').onclick = sonExportarXml;
+    $('son-x').onclick = () => sonCerrar(); $('son-min').onclick = () => sonMin(!SON.min); $('son-estr').onclick = async () => { await sonEstructura(); }; $('son-orden').onchange = e => { SON.orden = e.target.value; if (SON.orden === 'correcto') sonEstructura(); }; $('son-segno').onchange = e => { SON.segnoN = parseInt(e.target.value, 10) || 0; sonReexpandir(); sonRepintar(); }; $('son-reptras').onchange = e => { SON.repTras = e.target.checked; sonReexpandir(); }; $('son-cont').onchange = e => { SON.cont = e.target.value; }; $('son-auto').onchange = e => { SON.auto = e.target.checked; }; $('son-pedal').onchange = e => { SON.pedal = e.target.checked; }; $('son-play').onclick = sonReproducir; $('son-wav').onclick = sonExportarWav; $('son-xml').onclick = sonExportarXml;
     $('son-instr').onchange = e => { SON.instr = e.target.value; }; $('son-voz').onchange = e => { SON.voz = e.target.value; }; $('son-resto').onchange = e => { SON.resto = e.target.value; }; $('son-parte').onchange = e => { SON.parte = e.target.value; };
     $('son-bpm').onchange = async e => { SON.bpm = Math.max(30, Math.min(220, +e.target.value || 0)); if (SON.tocando) sonDetener(); await sonPrepararPagina(); };
     return p;
@@ -6541,6 +6552,14 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       st.letra = geo.textos.filter(t => t.y < bot - 0.3 * sp && t.y > bot - 8 * sp && t.x >= p.x0 - 2 && t.x <= p.x1 + 2 && !pent.some(q => t.y < q.ys[0] + 0.5 * sp && t.y > q.ys[4] - 0.5 * sp) && /[a-záéíóúñü]{2,}|^[a-záéíóúñü]{1,}[’'\-.,;!?]*$/.test(String(t.s).trim()) && !/^[A-G][#b♯♭]?(m|M|maj|min|sus|dim|aug|add|\d|\s|\/|[A-G#b♯♭+])*$/.test(String(t.s).trim()) && !/Copyright|Words|Music|rights|^\s*(cresc|decresc|dim|rit|molto|poco|a tempo|rall|accel|legato|stacc|pizz|arco|sempre|simile|tutti|tacet|solo|mp|mf|pp|ff|f|p|sfz|opt|claps|stop|half|tenors|sopranos|altos|basses|d\.?[cs]\.?|fine|coda|\*)\b/i.test(t.s)).length;
       res.pent.push(st); notasP.forEach(n => res.notas.push(n));
     });
+    // La armadura es la misma en todos los pentagramas de un sistema. Si un pentagrama la lee distinta del resto (p. ej. una alteración de la 1.ª nota tomada como armadura),
+    // se impone la mayoritaria y se recalculan sus alturas, para que coro y piano no suenen en tonalidades distintas.
+    { const porS = {}; res.pent.forEach(q => { if (q.arm) (porS[q.sist] = porS[q.sist] || []).push(q); });
+      Object.keys(porS).forEach(k => { const L = porS[k]; if (L.length < 3) return; const cuenta = {}; L.forEach(q => { const v = q.arm.sig * q.arm.n; cuenta[v] = (cuenta[v] || 0) + 1; });
+        const mejorV = Object.keys(cuenta).sort((x, y) => cuenta[y] - cuenta[x])[0]; if (cuenta[mejorV] < Math.ceil(L.length / 2) + (L.length % 2 === 0 ? 1 : 0) - 0 && cuenta[mejorV] <= L.length / 2) return;
+        const ref = L.find(q => String(q.arm.sig * q.arm.n) === mejorV);
+        L.forEach(q => { if (String(q.arm.sig * q.arm.n) === mejorV) return; q.arm = ref.arm; const mem = {};
+          q.notas.slice().sort((a, b) => a.x - b.x).forEach(n => { const clv = n.compas + '|' + n.d; if (n.alt !== null) mem[clv] = n.alt; const alt = mem[clv] !== undefined ? mem[clv] : (ref.arm.alt[((n.d % 7) + 7) % 7] || 0); n.altFinal = alt; n.midi = midiDe(n.d, alt); n.nombre = nombreNota(n.d, alt); }); }); }); }
     // Tipo de parte por sistema: los pentagramas se agrupan en pares sol+fa (llave). Un par con letra es VOCAL (coro); sin letra es INSTRUMENTAL (piano, cuerdas…).
     { const porSist = {}; res.pent.forEach(q => { (porSist[q.sist] = porSist[q.sist] || []).push(q); });
       Object.keys(porSist).forEach(k => { const L = porSist[k]; let i = 0;
@@ -6612,8 +6631,12 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       const bajo = nots.filter(n => n.x >= c.x0 - 1.5 * sp && n.x <= c.x1 + 1.5 * sp); if (bajo.length >= 2 && !hecho) { const ult = Math.max.apply(null, bajo.map(n => n.x)); bajo.forEach(n => { if (n.x < ult - 0.5) n.leg = true; }); slurs.push({ x0: c.x0, x1: c.x1, n: bajo.length }); }
     });
     // ties que salen del sistema → primera nota de igual altura en el pentagrama equivalente del sistema siguiente
-    ties.filter(t => t.sale && !t.b).forEach(t => { const pA = res.pent[t.a.st], idx = res.pent.filter(p => p.sist === pA.sist).indexOf(pA), sigs = res.pent.filter(p => p.sist === pA.sist + 1); const pB = sigs[idx]; if (!pB) return;
-      const B = res.notas.filter(n => n.st === pB.id && n.midi === t.a.midi).sort((a, b) => a.x - b.x)[0]; if (B && B.x < pB.x0 + 14 * pB.sp) { t.a.tieA = B; t.b = B; t.sale = false; } });
+    ties.filter(t => t.sale && !t.b).forEach(t => { const pA = res.pent[t.a.st], idx = res.pent.filter(p => p.sist === pA.sist).indexOf(pA), sigs = res.pent.filter(p => p.sist === pA.sist + 1); if (!sigs.length) return;
+      // el sistema siguiente puede tener otro número de pentagramas (p. ej. 2 de piano → 4 de coro + piano): se busca la misma altura en cualquiera de la misma clave,
+      // al inicio del sistema, prefiriendo el pentagrama equivalente por posición
+      const cands = res.notas.filter(n => sigs.some(q => q.id === n.st && q.clave === pA.clave) && n.midi === t.a.midi && n.x < res.pent[n.st].x0 + 14 * res.pent[n.st].sp && n.compas === 0 && !res.notas.some(o => o.tieA === n));
+      const pref = sigs[idx], B = cands.sort((a, b) => ((a.st === (pref && pref.id)) ? 0 : 1) - ((b.st === (pref && pref.id)) ? 0 : 1) || (a.x - res.pent[a.st].x0) - (b.x - res.pent[b.st].x0))[0];
+      if (B) { t.a.tieA = B; t.b = B; t.sale = false; } });
     return { ties: ties.filter(t => t.b), slurs: slurs, sueltas: ties.filter(t => !t.b).length, curvas: vistas.size };
   }
   /* ===== Fase A · ESTRUCTURA: compases, repeticiones, casillas, saltos y secciones ===== */
