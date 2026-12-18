@@ -6458,11 +6458,15 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
           || (geo.C || []).some(c => c.x1 <= p.x0 + 2 && c.x0 >= p.x0 - 16 * sp && c.y0 <= p.ys[4] + 1.2 * sp && c.y1 >= a.ys[0] - 1.2 * sp && (c.y1 - c.y0) > 0.7 * (a.ys[0] - p.ys[4]))
           || geo.glifos.some(g => g.c === '{' && g.x > p.x0 - 18 * sp && g.x < p.x0 + 2 && g.y >= p.ys[4] - 3 * sp && g.y <= a.ys[0] + 3 * sp);
         const alineadas = gap <= 10.3 && Math.abs(a.x0 - p.x0) < 2 && Math.abs(a.x1 - p.x1) < 2 && (() => { const A = BARRAS[i - 1].x.filter(x => x < a.x1 - 2 * a.sp), Bq = BARRAS[i].x.filter(x => x < p.x1 - 2 * sp); if (A.length < 2 || Bq.length < 2) return false; return A.filter(x => Bq.some(y => Math.abs(x - y) < 1.5 * sp)).length >= Math.max(2, 0.8 * Math.min(A.length, Bq.length)); })();
+        // llave «{» = un solo instrumento de teclado (piano): la dibuja una curva a la izquierda o el glifo «{». El corchete «[» o la línea simple agrupan voces/instrumentos distintos.
+        if (!geo.llaves) { const cs = (geo.C || []).filter(c => c.n >= 6).sort((u, v) => u.y0 - v.y0), out = [];      // una llave se dibuja como dos medias curvas que se tocan: se unen
+          cs.forEach(c => { const u = out[out.length - 1]; if (u && c.y0 <= u.y1 + 2 && Math.abs(c.x0 - u.x0) < 3 && Math.abs(c.x1 - u.x1) < 3) { u.y1 = Math.max(u.y1, c.y1); } else out.push({ x0: c.x0, x1: c.x1, y0: c.y0, y1: c.y1 }); }); geo.llaves = out; }
+        p.llave = geo.llaves.some(c => c.x1 <= p.x0 + 8 && c.x0 >= p.x0 - 16 * sp && c.y0 <= p.ys[4] + 1.5 * sp && c.y1 >= a.ys[0] - 1.5 * sp && (c.y1 - c.y0) > 0.7 * (a.ys[0] - p.ys[4])) || geo.glifos.some(g => g.c === '{' && g.x > p.x0 - 18 * sp && g.x < p.x0 + 2 && g.y >= p.ys[4] - 3 * sp && g.y <= a.ys[0] + 3 * sp);
         if (!(conecta || gap <= 6.5 || alineadas)) sid++; } p.sist = sid; }); }
     const stDe = g => { let mejor = -1, md = 1e9; pent.forEach((p, i) => { if (g.x < p.x0 - 2 || g.x > p.x1 + 2) return; const top = p.ys[0], bot = p.ys[4], d = g.y > top ? g.y - top : g.y < bot ? bot - g.y : 0; if (d < md) { md = d; mejor = i; } }); return md <= 6 * (pent[mejor] ? pent[mejor].sp : 5) ? mejor : -1; };
     geo.glifos.forEach(g => { g.st = stDe(g); }); geo.textos.forEach(t => { t.st = stDe(t); });
     pent.forEach((p, ip) => {
-      const sp = p.sp, top = p.ys[0], bot = p.ys[4], mid = p.ys[2], st = { id: ip, x0: p.x0, x1: p.x1, ys: p.ys, sp: sp, sist: p.sist };
+      const sp = p.sp, top = p.ys[0], bot = p.ys[4], mid = p.ys[2], st = { id: ip, x0: p.x0, x1: p.x1, ys: p.ys, sp: sp, sist: p.sist, llave: !!p.llave };
       const dentro = (x, y, mg) => x >= p.x0 - 2 && x <= p.x1 + 2 && y <= top + (mg || 6) * sp && y >= bot - (mg || 6) * sp;
       const gl = geo.glifos.filter(g => g.st === ip);
       // clave
@@ -6573,8 +6577,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         while (i < L.length) { const par = (L[i].clave === 'sol' && L[i + 1] && L[i + 1].clave === 'fa') ? [L[i], L[i + 1]] : [L[i]];
           const vocal = par.some(q => q.letra >= 3);
           // rol: pareja vocal sol+fa = coro a 4 voces (SATB) · pentagrama vocal suelto en sol = melodía al unísono (la cantan todas las voces) · suelto en fa = voces masculinas · sin letra = instrumento
-          par.forEach(q => { q.tipo = vocal ? 'v' : 'i'; q.par = par.length; q.rol = !vocal ? 'I' : par.length === 2 ? 'SATB' : (q.clave === 'fa' ? 'H' : 'U'); }); i += par.length; }
-        if (!L.some(q => q.tipo === 'v')) L.forEach(q => { q.tipo = '?'; q.rol = '?'; });   // ningún par con letra: no se puede afirmar nada (p. ej. solo piano)
+          const conLlave = par.length === 2 && !!par[1].llave; par.forEach(q => { q.conLlave = conLlave; q.tipo = vocal ? 'v' : 'i'; q.par = par.length; q.rol = !vocal ? 'I' : par.length === 2 ? 'SATB' : (q.clave === 'fa' ? 'H' : 'U'); }); i += par.length; }
+        if (!L.some(q => q.tipo === 'v')) L.forEach(q => { if (!q.conLlave) { q.tipo = '?'; q.rol = '?'; } });   // con llave «{» y sin letra es piano aunque no haya coro en la página   // ningún par con letra: no se puede afirmar nada (p. ej. solo piano)
       }); }
     res.estr = estructuraPagina(geo, res); res.ligaduras = ligaduras(geo, res); tempoDe(geo.textos, estado); res.estado = estado; if (estado.__dbg) res.dbgV = geo.V.map(v => ({ x: +v.x1.toFixed(1), y0: +v.y1.toFixed(1), y1: +v.y2.toFixed(1), lw: +v.lw.toFixed(2) })); return res;
   }
