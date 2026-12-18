@@ -1455,9 +1455,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbyTNWfBCRHaRuvPb-XvGuUFeLwrNcJenD0PwcX902kgqWsRL71H8xkzZxUw-7yXQNC_mQ/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxxcG1cmHhAxffQTFz1P1XYJhpcswbtNec-XSz2xZkpXI3tSLm578aOwUBOOhCwJRKZZg/exec';
 
   const VERSION_SERVIDOR_ESPERADA = 'v7.1.1';
+  const BUILD_PAGINA = 'página 2026-12-18 · 15:30';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -1787,7 +1788,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       mostrarPopupInicio(); revisarPendientes(); iniciarInicio(r);
       $('btn-salir').classList.remove('oculto');
       { const mv = /^v(\d+)\.(\d+)/.exec(String(r.version || '')); PRECARGA_OK = !!mv && (+mv[1] > 6 || (+mv[1] === 6 && +mv[2] >= 10)); SONORO_OK = !!r.estudioSonoro; const bs = document.getElementById('son-abrir'); if (bs) bs.classList.toggle('oculto', !SONORO_OK); }
-      log('Perfil verificado: ' + r.rol + (r.version ? ' · servidor ' + r.version : ''));
+      log('Perfil verificado: ' + r.rol + (r.version ? ' · servidor ' + r.version : '') + ' · ' + BUILD_PAGINA);
+      $('estado-sesion').innerHTML += '<br><small>Versión de la ' + esc(BUILD_PAGINA) + ' · servidor ' + esc(r.version || 'desconocido') + '</small>';
       if (!String(r.version || '').startsWith(VERSION_SERVIDOR_ESPERADA)) {
         $('estado-sesion').innerHTML += '<br><b style="color:var(--err)">⚠ El servidor está desactualizado (' + esc(r.version || 'desconocido') +
           '; se espera ' + esc(VERSION_SERVIDOR_ESPERADA) + '). En Apps Script: Implementar → Administrar implementaciones → lápiz → Nueva versión.</b>';
