@@ -1455,10 +1455,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxs4czUUfYHRHumES0IwOzdXXrWWI5maJOYOOEITwgUPDawcl7enxU4B1iZOrIjcpQunQ/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzpVK-XecX2jo-3P4-NcTT5K_A7P_yV2ItQFoI5X7Kbt-EaCOJ8gnRbpDQgBn83DzEGdw/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.1.1';
-  const BUILD_PAGINA = 'página 2026-12-18 · 16:30';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.1.2';
+  const BUILD_PAGINA = 'página 2026-12-18 · 17:00';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -2679,7 +2679,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       return { s, nombre, msgL, h, color: INF.servicios[i % INF.servicios.length], icono: i % 3 };
     });
     // ----- v7.1.0: ESPECIALES (actividades del Calendario de Google del mismo día) para audiovisuales -----
-    const ETQ = [['nombre', /^(agrupaci[oó]n|persona|grupo|nombre|organizaci[oó]n)s?(\s*(\/|o|y)\s*(persona|agrupaci[oó]n|grupo|organizaci[oó]n))*$/], ['Responsable', /^(responsable|encargad[oa]|contacto|l[ií]der)(\s*(\/|o)\s*(contacto|responsable))?$/],
+    const ETQ = [['nombre', /^(agrupaci[oó]n|persona|grupo|nombre|organizaci[oó]n|especiales? a cargo de|a cargo de)s?(\s*(\/|o|y)\s*(persona|agrupaci[oó]n|grupo|organizaci[oó]n))*$/], ['Responsable', /^(persona responsable|responsable|encargad[oa]|contacto|l[ií]der)(\s*(\/|o)\s*(contacto|responsable))?$/],
       ['Horario', /^(horario|hora|hora de (inicio|intervenci[oó]n)|inicio)$/], ['Participantes', /^(n[uú]mero de |no\.? de |cantidad de )?(personas|participantes|integrantes)$/],
       ['Temas a presentar', /^(n[uú]mero de |no\.? de |cantidad de )?(temas( a presentar)?|intervenciones|participaciones|presentaciones|n[uú]meros|canciones)$/], ['Acompañamiento', /^acompa(n|ñ)amientos?$/],
       ['Conexiones', /^(tipo de )?(conexi[oó]n|conexiones)$/], ['Instrumentos', /^instrumentos?$/], ['Adicional', /^(requerimientos?( t[eé]cnicos?)?|adicional(es)?|observaci[oó]n(es)?|notas?|otros?)$/]];
@@ -2692,16 +2692,16 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         l = l.trim(); if (!l) return; const m = /^([^:]{2,40}):\s*(.*)$/.exec(l);
         if (m) { const k = sinAc(m[1]).trim(), e = ETQ.filter(q => q[1].test(k))[0]; if (e) { campos[e[0]] = campos[e[0]] ? campos[e[0]] + ' · ' + m[2] : m[2]; return; } otros.push(m[1].trim() + ': ' + m[2]); return; }
         libres.push(l); });
-      if (!campos.Horario && !it.todoElDia && it.hora) campos.Horario = it.hora + (it.horaFin ? ' – ' + it.horaFin : '');
+      if (!it.todoElDia && it.hora) campos.Horario = it.hora + (it.horaFin ? ' – ' + it.horaFin : '');      // el horario del calendario manda sobre lo escrito en la descripción
       const lin = FIJOS.map(k => [k, (campos[k] || '').trim() || 'Por definir']);
       ['Conexiones', 'Instrumentos', 'Adicional'].forEach(k => { if (campos[k] && campos[k].trim()) lin.push([k, campos[k].trim()]); });
       otros.forEach(o => { const i = o.indexOf(': '); lin.push([o.slice(0, i), o.slice(i + 2)]); });
       if (libres.length) lin.push(['Detalle', libres.join(' ')]);
       if (it.lugar) lin.push(['Lugar', it.lugar]);
-      return { titulo: (campos.nombre || it.titulo || '').trim(), hora: '', ord: it.todoElDia ? '99:99' : (it.hora || '99:99'), lin: lin };
+      return { titulo: (campos.nombre || String(it.titulo || '').replace(/^\s*especiales?\s*\/\s*programaci[oó]n especial\s*[-–:]\s*/i, '')).trim(), hora: '', ord: it.todoElDia ? '99:99' : (it.hora || '99:99'), lin: lin };
     };
     const claveEv = sinAc(ev.nombre).trim();
-    const esp = (especiales || []).filter(it => sinAc(it.titulo).trim() !== claveEv).slice(0, 6).map(parsearEspecial).sort((a, b) => a.ord < b.ord ? -1 : a.ord > b.ord ? 1 : 0).map(e => {
+    const esp = (especiales || []).filter(it => /especial/.test(sinAc(it.titulo)) && sinAc(it.titulo).trim() !== claveEv).slice(0, 6).map(parsearEspecial).sort((a, b) => a.ord < b.ord ? -1 : a.ord > b.ord ? 1 : 0).map(e => {
       const filas = []; e.lin.forEach(l => envolver(l[0] + ': ' + l[1], 17, RW - 36, false).slice(0, 3).forEach((t, i) => filas.push({ t: t, lab: i === 0 ? l[0].length + 2 : 0, l0: l[0] })));
       return { e: e, filas: filas, h: 34 + filas.length * 22 + 8 }; });
     const altoEsp = esp.length ? CAB + esp.reduce((a, b) => a + b.h, 0) + 8 + GAP : 0;
