@@ -414,6 +414,7 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
           <button class="btn-secondary btn-small" id="cld-ant" type="button" aria-label="Anterior">‹</button>
           <button class="btn-secondary btn-small" id="cld-hoy" type="button">Hoy</button>
           <button class="btn-secondary btn-small" id="cld-sig" type="button" aria-label="Siguiente">›</button>
+          <button class="btn-accent btn-small" id="cld-act" type="button" title="Traer de Google Calendar la última actualización (hoy y los 7 días siguientes)">🔄 Actualizar</button>
           <b id="cld-rango"></b>
           <span class="cld-modos" role="group" aria-label="Vista"><button type="button" data-modo="dia" aria-pressed="true">Día</button><button type="button" data-modo="semana" aria-pressed="false">Semana</button><button type="button" data-modo="agenda" aria-pressed="false">15 días</button></span>
         </div>
@@ -1456,7 +1457,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbyTNWfBCRHaRuvPb-XvGuUFeLwrNcJenD0PwcX902kgqWsRL71H8xkzZxUw-7yXQNC_mQ/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.1.0';
+  const VERSION_SERVIDOR_ESPERADA = 'v7.1.1';
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -2638,7 +2639,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   }
   const INF_SERV = ['PROGRAMA DE SERVICIO', 'SEGUNDO SERVICIO', 'CULTO JOVEN'];
   const INF_ORDEN = ['soprano', 'contralto', 'tenor', 'bajo', 'l'];
-  async function dibujarInforme(ev, sets, part) {
+  async function dibujarInforme(ev, sets, part, especiales) {
     try { await Promise.all([document.fonts.load('400 20px CarlitoPM'), document.fonts.load('700 20px CarlitoPM')]); } catch (e) {}
     const logo = await cargarLogoInforme();
     const F = 'CarlitoPM, Calibri, Arial, sans-serif', DW = 1224, OUT = 2048, K = OUT / DW;
@@ -2675,8 +2676,31 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       const h = CAB + (msgL.length ? msgL.length * 22 + 8 : 0) + SUB + s.canciones.length * RH;
       return { s, nombre, msgL, h, color: INF.servicios[i % INF.servicios.length], icono: i % 3 };
     });
+    // ----- v7.1.0: ESPECIALES (actividades del Calendario de Google del mismo día) para audiovisuales -----
+    const ETQ = [['nombre', /^(agrupaci[oó]n|persona|grupo|nombre|participante)s?(\s+o\s+(persona|agrupaci[oó]n))?$/], ['Responsable', /^(responsable|encargad[oa]|contacto|l[ií]der)$/],
+      ['Intervenciones', /^(n[uú]mero de |no\.? de |cantidad de )?(intervenciones|participaciones|presentaciones|n[uú]meros|temas|canciones)$/], ['Personas', /^(n[uú]mero de |no\.? de |cantidad de )?(personas|participantes|integrantes)$/],
+      ['Conexiones', /^(tipo de )?(conexi[oó]n|conexiones)$/], ['Instrumentos', /^instrumentos?$/], ['Acompañamiento', /^acompa(n|ñ)amientos?$/], ['Adicional', /^(requerimientos?( t[eé]cnicos?)?|adicional(es)?|observaci[oó]n(es)?|notas?|otros?)$/]];
+    const sinAc = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const parsearEspecial = it => {
+      const campos = {}, otros = [], libres = [];
+      String(it.descripcion || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').split(/\n+/).forEach(l => {
+        l = l.trim(); if (!l) return; const m = /^([^:]{2,40}):\s*(.*)$/.exec(l);
+        if (m) { const k = sinAc(m[1]).trim(), e = ETQ.filter(q => q[1].test(k))[0]; if (e) { campos[e[0]] = campos[e[0]] ? campos[e[0]] + ' · ' + m[2] : m[2]; return; } otros.push(m[1].trim() + ': ' + m[2]); return; }
+        libres.push(l); });
+      const lin = [];
+      ['Responsable', 'Intervenciones', 'Personas', 'Acompañamiento', 'Conexiones', 'Instrumentos', 'Adicional'].forEach(k => { if (campos[k] && campos[k].trim()) lin.push([k, campos[k].trim()]); });
+      otros.forEach(o => { const i = o.indexOf(': '); lin.push([o.slice(0, i), o.slice(i + 2)]); });
+      if (libres.length) lin.push(['Detalle', libres.join(' ')]);
+      if (it.lugar) lin.push(['Lugar', it.lugar]);
+      return { titulo: (campos.nombre || it.titulo || '').trim(), hora: it.todoElDia ? '' : (it.hora || ''), lin: lin };
+    };
+    const claveEv = sinAc(ev.nombre).trim();
+    const esp = (especiales || []).filter(it => sinAc(it.titulo).trim() !== claveEv).slice(0, 6).map(parsearEspecial).map(e => {
+      const filas = []; e.lin.forEach(l => envolver(l[0] + ': ' + l[1], 17, RW - 36, false).slice(0, 3).forEach((t, i) => filas.push({ t: t, lab: i === 0 ? l[0].length + 2 : 0, l0: l[0] })));
+      return { e: e, filas: filas, h: 34 + filas.length * 22 + 8 }; });
+    const altoEsp = esp.length ? CAB + esp.reduce((a, b) => a + b.h, 0) + 8 + GAP : 0;
     const altoIzq = bloques.reduce((a, b) => a + b.h + GAP, 0);
-    const altoDer = (CAB + filasVoz.length * PR + GAP) + (CAB + filasIns.length * PR + GAP);
+    const altoDer = (CAB + filasVoz.length * PR + GAP) + (CAB + filasIns.length * PR + GAP) + altoEsp;
     const HH = 205, Y0 = HH + 14, YB = Y0 + Math.max(altoIzq, altoDer) + 6, BH = 142, FOOT = 92, H = YB + BH + 22 + FOOT;
     // ----- dibujo -----
     const cv = document.createElement('canvas'); cv.width = OUT; cv.height = Math.round(H * K);
@@ -2756,6 +2780,23 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       circulo(RX + 48, yr + CAB / 2, 30, '#12306e'); if (tipo === 'v') gente(RX + 48, yr + CAB / 2 + 1, 15, '#fff'); else { x.fillStyle = '#fff'; rr(RX + 30, yr + CAB / 2 - 15, 36, 30, 3); x.fill(); x.fillStyle = '#12306e'; for (let k = 0; k < 4; k++) x.fillRect(RX + 38 + k * 8, yr + CAB / 2 - 15, 3, 18); }
       yr += h + GAP; };
     panel('CANTANTES', filasVoz, 'v'); panel('INSTRUMENTOS', filasIns, 'i');
+    if (esp.length) {      // panel ESPECIALES: debajo de los instrumentistas
+      const h = altoEsp - GAP;
+      rr(RX, yr, RW, h, 14); x.fillStyle = '#fff'; x.fill();
+      x.save(); rr(RX, yr, RW, h, 14); x.clip(); x.fillStyle = '#7a4b00'; x.fillRect(RX, yr, RW, CAB); x.restore();
+      T('ESPECIALES', RX + 108, yr + CAB / 2 + 1, { size: 29, bold: true, color: '#fff', max: RW - 120 });
+      let ey = yr + CAB;
+      esp.forEach((b, i) => {
+        x.fillStyle = i % 2 ? '#fff8e8' : '#fffdf6'; x.fillRect(RX, ey, RW, b.h); x.fillStyle = '#ecd9a0'; x.fillRect(RX, ey, RW, 1);
+        T(b.e.titulo || 'Actividad', RX + 14, ey + 18, { size: 22, bold: true, color: '#7a4b00', max: RW - 28 - (b.e.hora ? 70 : 0) });
+        if (b.e.hora) T(b.e.hora, RX + RW - 14, ey + 18, { size: 18, bold: true, color: '#7a4b00', align: 'right', max: 64 });
+        b.filas.forEach((f, k) => { const fy = ey + 42 + k * 22;
+          if (f.lab) { const eti = f.l0 + ': '; T(eti, RX + 18, fy, { size: 17, bold: true, color: '#0f2a5e' }); x.font = '700 17px ' + F; T(f.t.slice(f.lab), RX + 18 + x.measureText(eti).width, fy, { size: 17, color: '#1c2747', max: RW - 40 - x.measureText(eti).width }); }
+          else T(f.t, RX + 18, fy, { size: 17, color: '#1c2747', max: RW - 36 }); });
+        ey += b.h; });
+      rr(RX, yr, RW, h, 14); x.lineWidth = 1.6; x.strokeStyle = '#7a4b00'; x.stroke();
+      circulo(RX + 48, yr + CAB / 2, 30, '#7a4b00'); T('★', RX + 48, yr + CAB / 2 + 2, { size: 28, bold: true, color: '#fff', align: 'center' });
+      yr += h + GAP; }
     // pie informativo
     rr(LX, YB, LW, BH, 16); const cr = x.createLinearGradient(0, YB, 0, YB + BH); cr.addColorStop(0, '#fffaf0'); cr.addColorStop(1, '#fbf0d4'); x.fillStyle = cr; x.fill(); x.lineWidth = 1.5; x.strokeStyle = '#ecd9a0'; x.stroke();
     gente(LX + 62, YB + BH / 2, 22, '#12306e');
@@ -2807,7 +2848,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     log('Generando el informe oficial…');
     let part = null;
     try { const p = await api('participacion_evento', { idEvento: r.evento.idEvento }); if (p && p.ok) part = p; } catch (e) {}
-    const cv = await dibujarInforme(r.evento, sets, part);
+    let esp = [];      // v7.1.0: actividades del Calendario de Google del día del evento (Especiales para audiovisuales)
+    try { const c = await api('calendario_listar', { desde: r.evento.fecha, hasta: r.evento.fecha, completo: true }); if (c && c.ok) esp = (c.items || []).filter(i => i.origen === 'calendario' && !i.personal); } catch (e) {}
+    const cv = await dibujarInforme(r.evento, sets, part, esp);
     const jpg = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.92)), png = await new Promise(res => cv.toBlob(res, 'image/png'));
     if (!jpg || !png) { log('No se pudo generar el informe.'); return; }
     bytesInforme = pdfDeJpeg(new Uint8Array(await jpg.arrayBuffer()), cv.width, cv.height);
@@ -3249,6 +3292,21 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   document.querySelectorAll('#cld .cld-modos button').forEach(b => { b.onclick = () => { calModo(b.dataset.modo); calendarioConsultar(); }; });
   $('cld-hoy').onclick = () => { CAL.ancla = hoyLocal(); calendarioConsultar(); };
   const calMover = n => { const paso = CAL.modo === 'dia' ? 1 : CAL.modo === 'semana' ? 7 : 15; CAL.ancla = sumaDias(CAL.ancla || hoyLocal(), n * paso); calendarioConsultar(); };
+  /* v7.1.2: «Actualizar» trae de Google Calendar lo último (vista actual + hoy y los 7 días siguientes), saltándose la memoria de 60 s */
+  $('cld-act').onclick = () => conOcupado(async () => {
+    const b = $('cld-act'); b.disabled = true; const txt = b.textContent; b.textContent = '⏳ Actualizando…';
+    try {
+      CAL.cache = {}; await calendarioConsultar();
+      const h = CAL.hoy || hoyLocal(), r7 = await api('calendario_listar', { desde: h, hasta: sumaDias(h, 7) });
+      const hora = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+      if (r7 && r7.ok) {
+        CAL.cache[h + '|' + sumaDias(h, 7)] = { t: Date.now(), r: r7 };
+        const g = r7.items.filter(i => i.origen === 'calendario' && !i.personal).length;
+        $('cld-aviso').insertAdjacentHTML('afterbegin', '<div class="aviso">✔ Actualizado a las ' + hora + '. Del ' + h + ' al ' + sumaDias(h, 7) + ': ' + g + ' actividad(es) del calendario de Google' + (r7.calendarioOk ? '.' : ' (no se pudo leer Google: ' + esc(r7.calendarioError) + ').') + '</div>');
+        log('Calendario actualizado a las ' + hora + ' (' + g + ' actividad(es) en 7 días).');
+      } else $('cld-aviso').insertAdjacentHTML('afterbegin', '<div class="aviso">✖ No se pudo actualizar: ' + esc(textoError(r7 && r7.error)) + '</div>');
+    } finally { b.disabled = false; b.textContent = txt; }
+  });
   $('cld-ant').onclick = () => calMover(-1); $('cld-sig').onclick = () => calMover(1);
   $('cld-lista').addEventListener('click', ev => {
     const b = ev.target.closest('[data-k]'); if (!b) return; const x = CAL.items[+b.dataset.k]; if (!x) return;
