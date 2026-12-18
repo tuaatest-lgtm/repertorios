@@ -424,7 +424,7 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
     </div>
     <div class="menu-tit oculto">Accesos</div>
     <div class="menu-grid oculto">
-      <button class="btn-accent" id="btn-biblioteca">🎧 Material de ensayo</button>
+      <button class="btn-accent" id="btn-biblioteca">🎧 Práctica personal</button>
       <button class="btn-primary" id="btn-eventos">📅 Eventos Programados y Repertorio</button>
       <button class="btn-primary oculto" id="btn-estudio" type="button">🎼 Estudio Musical</button>   <!-- v6.1.2: fuera de la superficie (su función vive en la pestaña Partituras de la barra inferior) -->
     </div>
@@ -628,7 +628,7 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
 
   <!-- Biblioteca -->
   <div class="card oculto" id="vista-biblioteca">
-    <h3>Ensayo</h3>
+    <h3>Práctica personal</h3>
     <div class="seg" id="ens-seg">
       <button type="button" data-ens-sec="calent" class="on">🎙 Calentamiento y técnica</button>
       <button type="button" data-ens-sec="rep">🎧 Estudio de repertorio</button>
@@ -1324,6 +1324,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       <div id="inf-correo" class="oculto" style="margin-top:8px;">
         <label for="inf-para">Para (separe con comas)</label>
         <textarea id="inf-para" rows="2" placeholder="correo1@ejemplo.com, correo2@ejemplo.com"></textarea>
+        <div id="inf-destinos" class="aviso" style="display:none;"></div>
         <label for="inf-asunto">Asunto</label><input type="text" id="inf-asunto" maxlength="150">
         <label for="inf-msg">Mensaje (opcional)</label><textarea id="inf-msg" rows="3" maxlength="2000"></textarea>
         <div class="aviso" id="inf-remitente"></div>
@@ -1432,7 +1433,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     <button class="tab on" data-tab="inicio" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
     <button class="tab" data-tab="eventos" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Eventos</span></button>
     <button class="tab oculto" data-tab="lectura" type="button" aria-label="Lectura de partituras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Partituras</span></button>
-    <button class="tab" data-tab="ensayo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg><span>Ensayo</span></button>
+    <button class="tab" data-tab="ensayo" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg><span>Práctica</span></button>
     <button class="tab" data-tab="calentar" type="button" aria-label="Calentamientos vocales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Calentar</span></button>
     <button class="tab" data-tab="mas" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg><span>Más</span></button>
   </div></nav>
@@ -1455,7 +1456,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbyTNWfBCRHaRuvPb-XvGuUFeLwrNcJenD0PwcX902kgqWsRL71H8xkzZxUw-7yXQNC_mQ/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.0.0';
+  const VERSION_SERVIDOR_ESPERADA = 'v7.1.0';
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -1534,6 +1535,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     SOLO_ADMIN: 'Solo un administrador puede hacer esto.',
     QR_NO_DISPONIBLE: 'El QR publicado ya no está disponible.',
     SOLO_IMAGENES: 'El archivo no es una imagen válida (JPG, PNG, WEBP o GIF).',
+    IMAGEN_NO_ENCONTRADA: 'Esa imagen ya no está en la carpeta (¿otra persona la movió?). Actualice la lista.',
     IMAGEN_MUY_GRANDE: 'La imagen pesa más de 3 MB.',
     CARPETA_NO_ACCESIBLE: 'El servidor no puede abrir la carpeta de publicidad en Drive.',
     SIN_PERMISO_CARPETA: 'El servidor no tiene permiso para guardar en la carpeta de publicidad. Comparta la carpeta con la cuenta propietaria del script como Editor.',
@@ -2306,14 +2308,15 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       pintarParticipacion();
     } catch (e) { part = null; }
   }
-  const marcaCondicion = (p) => p.condicion === 'Invitado' ? '<span class="ins reemplazo">Invitado</span>' : (p.worship === 'W1' || p.worship === 'W2') ? (p.condicion === 'Reemplazo' ? '<span class="ins reemplazo">Reemplazo' + (p.fueraAlcance ? ' · otro Worship' : '') + '</span>' : '<span class="ins ok">Titular</span>') : '';   // solo las voces de W1 y W2 llevan marca
+  const marcaCondicion = (p) => '';   // v6.2.0: la persona no lleva etiquetas (ni «Titular», ni «Reemplazo», ni «Invitado»)
   function filaPersona(p) {
     const editable = !!(permisos.reordenar && p.correo && !p.delElenco && part && part.funciones && part.funciones.length);
     const selFn = editable ? '<select class="sel-pers-fn" data-pers-fn="' + esc(p.correo) + '" data-actual="' + esc(p.funcion) + '" aria-label="Voz o función de ' + esc(p.nombre) + '" style="max-width:150px;font-size:13px;">' +
       (part.funciones.indexOf(p.funcion) < 0 ? [p.funcion].concat(part.funciones) : part.funciones).map(f => '<option' + (f === p.funcion ? ' selected' : '') + '>' + esc(f) + '</option>').join('') + '</select>' : '';
-    return '<div class="fila"><span class="nombre">' + esc(p.nombre) + '<span class="meta">' + (editable ? '' : esc(p.funcion)) + (esGrupo() ? '' : (editable ? '' : ' · ') + esc(p.worship || 'sin Worship')) + '</span>' + (editable ? selFn : '') + '</span>' +
+    return '<div class="fila"><span class="nombre">' + esc(p.nombre) + '<span class="meta">' + (editable ? '' : esc(p.funcion)) + (esGrupo() || !p.worship ? '' : (editable ? '' : ' · ') + esc(p.worship)) + (p.tambien ? ' · también: ' + esc(p.tambien.split(';').map(x => x.trim()).filter(Boolean).join(', ')) : '') + '</span>' + (editable ? selFn : '') + '</span>' +
       '<span>' + marcaCondicion(p) +
       (editable && !p.idReemplazo ? ' <button class="btn-secondary btn-small" data-pers-quitar="' + esc(p.correo) + '" type="button">Quitar</button>' : '') +
+      (programa() && p.delElenco ? ' <button class="btn-secondary btn-small" data-elenco-abrir="1" type="button">Editar</button>' : '') +
       (permisos.reordenar && p.idReemplazo && !p.delElenco ? ' <button class="btn-secondary btn-small" data-rem-retirar="' + esc(p.idReemplazo) + '" type="button">Retirar</button>' : '') + '</span></div>';
   }
   function pintarParticipacion() {
@@ -2336,7 +2339,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
           ? '<button class="btn-danger btn-small" data-part="cancelar" type="button">Cancelar</button>'
           : '<button class="btn-accent btn-small" data-part="confirmar" type="button">✔ Confirmar mi participación</button>') + '</div>';
     } else if (p.motivoNoConfirmar) h += '<div class="aviso">' + esc(MOTIVOS[p.motivoNoConfirmar] || p.motivoNoConfirmar) + '</div>';
-    h += '<div class="aviso">Habilitados: <b>' + p.resumen.habilitados + '</b> · Confirmados: <b>' + p.resumen.confirmados + '</b> · Asignados: <b>' + (p.resumen.asignados || 0) + '</b> · Reemplazos (otro Worship): <b>' + p.resumen.reemplazos + '</b> · Sin confirmar: <b>' + p.resumen.pendientes + '</b></div>';
+    h += '<div class="aviso">Habilitados: <b>' + p.resumen.habilitados + '</b> · Confirmados: <b>' + p.resumen.confirmados + '</b> · Asignados: <b>' + (p.resumen.asignados || 0) + '</b> · Sin confirmar: <b>' + p.resumen.pendientes + '</b></div>';
     h += '<div class="set-titulo">Cantantes (' + p.cantantes.length + ')</div>' + (p.cantantes.map(filaPersona).join('') || '<div class="aviso">Nadie ha confirmado todavía.</div>');
     h += '<div class="set-titulo">Instrumentistas (' + p.instrumentistas.length + ')</div>' + (p.instrumentistas.map(filaPersona).join('') || '<div class="aviso">Nadie ha confirmado todavía.</div>');
     if (p.otros.length) h += '<div class="set-titulo">Dirección y otros</div>' + p.otros.map(filaPersona).join('');
@@ -2640,6 +2643,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const logo = await cargarLogoInforme();
     const F = 'CarlitoPM, Calibri, Arial, sans-serif', DW = 1224, OUT = 2048, K = OUT / DW;
     const LX = 35, LW = 735, RX = 792, RW = 410;
+    const GR = esGrupo(), NM = GR ? String(NOMBRES_MOD[MODULO] || MODULO) : '';
     const cv0 = document.createElement('canvas'), x0 = cv0.getContext('2d');
     const medir = (t, sz, bold) => { x0.font = (bold ? '700 ' : '400 ') + sz + 'px ' + F; return x0.measureText(t).width; };
     const envolver = (t, sz, ancho, bold) => { const out = [];
@@ -2655,8 +2659,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const filaDe = p => ({ rol: String(p.funcion || ''), nombre: p.nombre, reemplazo: p.condicion === 'Reemplazo', invitado: p.condicion === 'Invitado' });
     const pendDe = v => Array.from({ length: v.pendientes }, () => ({ rol: String(v.funcion), pend: true }));
     const vacVoz = vac.filter(v => esVoz(v.funcion)), vacIns = vac.filter(v => !esVoz(v.funcion));
-    let filasVoz = ((part && part.cantantes) || []).map(filaDe).concat([].concat.apply([], vacVoz.map(pendDe)));
-    let filasIns = ((part && part.instrumentistas) || []).map(filaDe).concat([].concat.apply([], vacIns.map(pendDe)));
+    // v6.2.0: una persona con funciones adicionales («también») aparece además en el grupo de cada una
+    const extrasDe = [].concat((part && part.cantantes) || [], (part && part.instrumentistas) || [], (part && part.otros) || []).reduce((a, p) => a.concat(String(p.tambien || '').split(';').map(x => x.trim()).filter(Boolean).map(x => ({ rol: x, nombre: p.nombre }))), []);
+    let filasVoz = ((part && part.cantantes) || []).map(filaDe).concat(extrasDe.filter(x => esVoz(x.rol)), [].concat.apply([], vacVoz.map(pendDe)));
+    let filasIns = ((part && part.instrumentistas) || []).map(filaDe).concat(extrasDe.filter(x => !esVoz(x.rol)), [].concat.apply([], vacIns.map(pendDe)));
     filasVoz.sort((a, b) => clave(a.rol) - clave(b.rol));
     if (!filasVoz.length) filasVoz = ['Soprano', 'Soprano', 'Contralto', 'Contralto', 'Tenor', 'Tenor', 'Bajo', 'Bajo', 'Líder', 'Líder'].map(r => ({ rol: r, vacio: true }));
     if (!filasIns.length) filasIns = ['Piano', 'Violín I', 'Violín II', 'Guitarra', 'Percusión'].map(r => ({ rol: r, vacio: true }));
@@ -2696,7 +2702,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (logo) { const lh = 150, lw = Math.min(205, lh * logo.naturalWidth / logo.naturalHeight); x.save(); x.globalCompositeOperation = 'lighten'; x.drawImage(logo, 28, (HH - lh) / 2 - 4, lw, lh); x.restore(); }
     else { T('PALERMO', 35, 90, { size: 44, bold: true, color: '#fff' }); T('CENTRO DE INFLUENCIA', 35, 126, { size: 17, color: '#e8b830' }); T('IGLESIA ADVENTISTA DEL SÉPTIMO DÍA', 35, 150, { size: 11, color: '#fff' }); }
     x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(236, 38, 2, 140);
-    T('SERVICIO DE ADORACIÓN', 275, 68, { size: 64, bold: true, color: '#fff', max: 660 });
+    T(GR ? 'PROGRAMA · ' + NM.toUpperCase() : 'SERVICIO DE ADORACIÓN', 275, 68, { size: 64, bold: true, color: '#fff', max: 660 });
     T('Adoramos juntos a Dios que transforma y nos llama.', 275, 124, { size: 30, color: '#fff', max: 640 });
     x.beginPath(); x.moveTo(330, 186); x.quadraticCurveTo(600, 140, 860, 170); x.lineWidth = 4; x.strokeStyle = INF.oro; x.stroke();
     const dm = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(ev.fecha || '')); const DIAS = ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'], MES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
@@ -2745,7 +2751,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         x.fillStyle = '#eaf0fb'; x.fillRect(RX, ry, lc, PR); x.fillStyle = '#c3d0ea'; x.fillRect(RX + lc, ry, 1, PR);
         T(f.rol, RX + 14, ry + PR / 2 + 1, { size: 22, bold: true, color: '#0f2a5e', max: lc - 20 });
         if (f.pend) T('Por confirmar', RX + lc + 12, ry + PR / 2 + 1, { size: 18, italic: true, color: '#8a93ad', max: RW - lc - 20 });
-        else if (!f.vacio) T(f.nombre + (f.reemplazo ? ' (reemp.)' : '') + (f.invitado ? ' (inv.)' : ''), RX + lc + 12, ry + PR / 2 + 1, { size: 21, bold: true, color: col(f.nombre), max: RW - lc - 20 }); });
+        else if (!f.vacio) T(f.nombre, RX + lc + 12, ry + PR / 2 + 1, { size: 21, bold: true, color: col(f.nombre), max: RW - lc - 20 }); });
       rr(RX, yr, RW, h, 14); x.lineWidth = 1.6; x.strokeStyle = '#12306e'; x.stroke();
       circulo(RX + 48, yr + CAB / 2, 30, '#12306e'); if (tipo === 'v') gente(RX + 48, yr + CAB / 2 + 1, 15, '#fff'); else { x.fillStyle = '#fff'; rr(RX + 30, yr + CAB / 2 - 15, 36, 30, 3); x.fill(); x.fillStyle = '#12306e'; for (let k = 0; k < 4; k++) x.fillRect(RX + 38 + k * 8, yr + CAB / 2 - 15, 3, 18); }
       yr += h + GAP; };
@@ -2753,8 +2759,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     // pie informativo
     rr(LX, YB, LW, BH, 16); const cr = x.createLinearGradient(0, YB, 0, YB + BH); cr.addColorStop(0, '#fffaf0'); cr.addColorStop(1, '#fbf0d4'); x.fillStyle = cr; x.fill(); x.lineWidth = 1.5; x.strokeStyle = '#ecd9a0'; x.stroke();
     gente(LX + 62, YB + BH / 2, 22, '#12306e');
-    T('EQUIPO DE WORSHIP', LX + 118, YB + 34, { size: 24, bold: true, color: '#0f2a5e', max: 230 }); T('Dirigido a:', LX + 118, YB + 66, { size: 20, color: '#33415f' });
-    T(ev.alcance && ev.alcance !== 'Todos' ? String(ev.alcance) : 'Todos los equipos', LX + 118, YB + 98, { size: 26, bold: true, color: '#12306e', max: 240 });
+    T(GR ? NM.toUpperCase() : 'EQUIPO DE WORSHIP', LX + 118, YB + 34, { size: 24, bold: true, color: '#0f2a5e', max: 230 }); T('Dirigido a:', LX + 118, YB + 66, { size: 20, color: '#33415f' });
+    T(GR ? 'Todos los integrantes' : (ev.alcance && ev.alcance !== 'Todos' ? String(ev.alcance) : 'Todos los equipos'), LX + 118, YB + 98, { size: 26, bold: true, color: '#12306e', max: 240 });
     x.fillStyle = '#e1c985'; x.fillRect(LX + 378, YB + 18, 2, BH - 36);
     x.fillStyle = '#12306e'; rr(LX + 408, YB + 30, 40, 52, 5); x.fill(); x.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { x.fillRect(LX + 416, YB + 42 + k * 12, 5, 4); x.fillRect(LX + 425, YB + 43 + k * 12, 16, 2.5); }
     T('TIPO DE SERVICIO', LX + 464, YB + 34, { size: 24, bold: true, color: '#0f2a5e', max: 260 }); T('Servicio:', LX + 464, YB + 66, { size: 20, color: '#33415f' });
@@ -2811,7 +2817,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     im.src = URL.createObjectURL(png); im.dataset.url = im.src;
     $('inf-correo').classList.add('oculto'); $('inf-aviso').textContent = '';
     $('btn-inf-correo').classList.toggle('oculto', !permisos.reordenar);      // v6.1.4: guardar y compartir para todos; enviar por correo solo con permiso (el servidor lo vuelve a exigir)
-    $('inf-asunto').value = 'Programa Worship · ' + r.evento.nombre + ' · ' + r.evento.fecha;
+    $('inf-asunto').value = 'Programa ' + (esGrupo() ? (NOMBRES_MOD[MODULO] || MODULO) : 'Worship') + ' · ' + r.evento.nombre + ' · ' + r.evento.fecha;
     $('vista-informe').classList.remove('oculto'); $('vista-informe').scrollTop = 0;
     log('Informe listo.');
   }
@@ -2825,8 +2831,20 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       $('inf-remitente').textContent = 'Consultando remitente…';
       const r = await api('correo_remitente', {});
       $('inf-remitente').textContent = r && r.ok ? 'Se enviará desde: ' + r.remitente : 'No se pudo consultar el remitente: ' + textoError(r && r.error);
+      api('correo_destinos', {}).then(d => { if (d && d.ok) pintarDestinos(d.destinos); }).catch(() => {});
     }
   };
+  /* v6.2.0: correos usados antes (memorizados en el servidor): un toque los agrega; la × los olvida */
+  function pintarDestinos(l) {
+    const c = $('inf-destinos'); if (!c) return; l = l || [];
+    c.style.display = l.length ? '' : 'none';
+    c.innerHTML = l.length ? 'Usados antes: ' + l.map(x => '<span style="display:inline-flex;gap:2px;margin:2px 4px 2px 0;"><button type="button" class="btn-secondary btn-small" data-dest-add="' + esc(x.c) + '">' + esc(x.c) + '</button><button type="button" class="btn-secondary btn-small" data-dest-del="' + esc(x.c) + '" aria-label="Olvidar ' + esc(x.c) + '" title="Olvidar este correo">×</button></span>').join('') : '';
+  }
+  $('inf-destinos').addEventListener('click', async e => {
+    const a = e.target.closest('[data-dest-add]'), d = e.target.closest('[data-dest-del]');
+    if (a) { const v = a.dataset.destAdd, t = $('inf-para'), ya = t.value.split(/[\s,;]+/).filter(Boolean).map(x => x.toLowerCase()); if (ya.indexOf(v) < 0) t.value = (t.value.trim() ? t.value.trim().replace(/[,;]\s*$/, '') + ', ' : '') + v; }
+    if (d && confirm('¿Olvidar ' + d.dataset.destDel + '? Solo se quita de esta lista de sugerencias.')) { const r = await api('correo_destino_quitar', { correo: d.dataset.destDel }); if (r && r.ok) pintarDestinos(r.destinos); }
+  });
   async function enviarInformeUI() {
     if (!archivoInforme || !bytesInforme) return;
     const dest = $('inf-para').value.trim();
@@ -2841,7 +2859,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         if (confirm('Estos correos NO pertenecen a usuarios activos de la app:\n\n' + r.externos.join('\n') + '\n\n¿Enviar de todos modos?')) r = await api('informe_enviar', Object.assign({ confirmarExternos: true }, base));
         else { $('inf-aviso').textContent = 'Envío cancelado.'; return; }
       }
-      if (r && r.ok) { $('inf-aviso').textContent = '✔ ' + r.aviso + ' Remitente: ' + r.remitente + '. Destinatarios: ' + r.destinatarios.join(', ') + '.'; log('Informe aceptado para envío a ' + r.destinatarios.length + ' destinatario(s).'); }
+      if (r && r.ok) { if (r.destinos) pintarDestinos(r.destinos); $('inf-aviso').textContent = '✔ ' + r.aviso + ' Remitente: ' + r.remitente + '. Destinatarios: ' + r.destinatarios.join(', ') + '.'; log('Informe aceptado para envío a ' + r.destinatarios.length + ' destinatario(s).'); }
       else $('inf-aviso').textContent = '✖ No se envió. ' + textoError(r && r.error) + (r && r.invalidos ? ' (' + r.invalidos.join(', ') + ')' : '') + (r && r.detalle ? ' Detalle: ' + r.detalle : '');
     } catch (e) { $('inf-aviso').textContent = '✖ No se envió: ' + e.message; }
     finally { $('btn-inf-enviar').disabled = false; }
@@ -2856,10 +2874,11 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     $('cm-cuerpo').innerHTML = '<div class="aviso">Remitente actual: <b>' + esc(c.remitenteActual || '—') + '</b></div>' +
       op('propietario', '<b>Cuenta propietaria</b> del sistema' + (c.propietario ? ' (' + esc(c.propietario) + ')' : '') + '. Es la opción por defecto.') +
       op('conectada', '<b>Otra cuenta de Google</b> que usted autoriza' + (c.conectada ? ' (conectada: ' + esc(c.conectada) + ')' : ' (aún no conectada)') + '.') +
-      '<label for="cm-cuenta"><b>Correo de la cuenta remitente</b></label><input type="email" id="cm-cuenta" placeholder="nombre@gmail.com" autocomplete="off" value="' + esc(c.conectada || '') + '">' +
+      '<label for="cm-cuenta"><b>Correo de la cuenta remitente</b></label><input type="email" id="cm-cuenta" placeholder="nombre@gmail.com" autocomplete="off" value="' + esc(c.conectada || c.remitenteSugerido || '') + '">' +
+      (c.remitenteSugerido ? '<div class="aviso">Remitente deseado: <b>' + esc(c.remitenteSugerido) + '</b> — ' + (c.remitenteCumple ? '✔ es el remitente actual.' : '✖ todavía NO es el remitente actual: pulse «Conectar / cambiar cuenta» y autorice con esa cuenta.') + '</div>' : '') +
       '<div class="aviso">Escriba la cuenta de Google que enviará los informes. Google le pedirá a esa cuenta que autorice el envío (sin eso no se puede enviar desde ella). Si en Google elige otra cuenta, no se guarda nada.</div>' +
       '<div class="botones"><button class="btn-primary btn-small" id="cm-conectar" type="button">🔗 Conectar / cambiar cuenta</button>' +
-      (c.conectada ? '<button class="btn-secondary btn-small" id="cm-desconectar" type="button">Desconectar</button>' : '') + '</div>' +
+      (c.conectada ? '<button class="btn-secondary btn-small" id="cm-desconectar" type="button">Desconectar</button>' : '') + '<button class="btn-secondary btn-small" id="cm-probar" type="button">✉ Enviarme un correo de prueba</button></div>' +
       (c.secretoOauthListo ? '' : '<div class="aviso">Para conectar otra cuenta falta guardar el «secreto de cliente» OAuth en las propiedades del script (propiedad <b>OAUTH_CLIENT_SECRET</b>) y autorizar esta dirección de retorno en Google Cloud: <b>' + esc(c.urlRedireccion) + '</b>. Vea las instrucciones de entrega.</div>') +
       '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="cm-guardar" type="button">💾 Guardar remitente</button></div><div class="aviso" id="cm-aviso"></div>';
   }
@@ -2883,6 +2902,11 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       if (r && r.ok) {
         $('cm-aviso').innerHTML = 'Pulse para abrir Google con <b>' + esc(cuenta) + '</b> y autorizar el envío: <a class="btn-accent btn-small" id="cm-abrir" href="' + esc(r.url) + '" target="_blank" rel="noopener" style="display:inline-block;margin:4px 0;">Abrir Google</a><br>Al terminar, vuelva aquí y pulse <button class="btn-secondary btn-small" id="cm-recargar" type="button">Recargar</button>';
       } else $('cm-aviso').textContent = '✖ ' + textoError(r && r.error);
+    });
+    if (b.id === 'cm-probar') conOcupado(async () => {
+      $('cm-aviso').textContent = 'Enviando prueba…';
+      const r = await api('correo_probar', {});
+      $('cm-aviso').textContent = r && r.ok ? '✔ Prueba aceptada para envío a ' + r.destino + ' desde ' + r.remitente + (r.cumple ? '' : ' (no es la cuenta deseada).') + ' Revise su bandeja (y spam): ese es el comprobante real.' : '✖ No se envió. ' + textoError(r && r.error) + (r && r.detalle ? ' Detalle: ' + r.detalle : '');
     });
     if (b.id === 'cm-recargar') conOcupado(cargarCorreo);
     if (b.id === 'cm-desconectar' && confirm('¿Desconectar la cuenta de correo? Los envíos volverán a la cuenta propietaria.')) conOcupado(async () => {
@@ -4124,9 +4148,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   const EL = { idEvento: '', nombre: '', sel: {}, inv: [], orig: '', miembros: [], posiciones: [], confirmados: [], seq: 0, fn: 'Todos' };
   const EL_FUNCIONES = ['Cantante', 'Instrumentista', 'Otro'];
   const elOpts = v => EL_FUNCIONES.map(x => '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>').join('');
-  const elNuevoInv = o => Object.assign({ k: ++EL.seq, idFila: '', nombre: '', funcion: 'Cantante', posicion: '', observacion: '' }, o || {});
-  const elSnap = () => JSON.stringify({ s: Object.keys(EL.sel).sort().map(c => [c, EL.sel[c].idFila, EL.sel[c].funcion, EL.sel[c].posicion.trim(), EL.sel[c].observacion.trim()]),
-    i: EL.inv.filter(g => g.nombre.trim()).map(g => [g.idFila, g.nombre.trim(), g.funcion, g.posicion.trim(), g.observacion.trim()]) });
+  const elNuevoInv = o => Object.assign({ k: ++EL.seq, idFila: '', nombre: '', funcion: 'Cantante', posicion: '', observacion: '', otras: '' }, o || {});
+  const elSnap = () => JSON.stringify({ s: Object.keys(EL.sel).sort().map(c => [c, EL.sel[c].idFila, EL.sel[c].funcion, EL.sel[c].posicion.trim(), EL.sel[c].observacion.trim(), (EL.sel[c].otras || '').trim()]),
+    i: EL.inv.filter(g => g.nombre.trim()).map(g => [g.idFila, g.nombre.trim(), g.funcion, g.posicion.trim(), g.observacion.trim(), (g.otras || '').trim()]) });
   function elBarra() {
     const sucio = elSnap() !== EL.orig; $('el-guardar').disabled = !sucio; $('el-cambios').textContent = sucio ? 'Cambios sin guardar' : '';
     const filas = Object.keys(EL.sel).map(c => EL.sel[c]).concat(EL.inv.filter(g => g.nombre.trim())), c = fn => filas.filter(f => f.funcion === fn).length;
@@ -4138,12 +4162,12 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     $('el-lista').innerHTML = l.length ? l.map(m => {
       const s = EL.sel[m.correo];
       return '<div class="el-m' + (s ? ' on' : '') + '"><label class="el-chk"><input type="checkbox" data-mc="' + esc(m.correo) + '"' + (s ? ' checked' : '') + '><span class="n">' + esc(m.nombre) + '</span><small>' + esc(m.funcion + (m.posicion ? ' · ' + m.posicion : '')) + '</small></label>' +
-        (s ? '<div class="el-ed"><select data-mf="funcion" data-mc="' + esc(m.correo) + '" aria-label="Función en este evento">' + elOpts(s.funcion) + '</select><input data-mf="posicion" data-mc="' + esc(m.correo) + '" list="el-dl-pos" value="' + esc(s.posicion) + '" placeholder="Posición" aria-label="Posición en este evento" maxlength="60" autocomplete="off"><input data-mf="observacion" data-mc="' + esc(m.correo) + '" value="' + esc(s.observacion) + '" placeholder="Observación" aria-label="Observación" maxlength="120"></div>' : '') + '</div>';
+        (s ? '<div class="el-ed"><select data-mf="funcion" data-mc="' + esc(m.correo) + '" aria-label="Función en este evento">' + elOpts(s.funcion) + '</select><input data-mf="posicion" data-mc="' + esc(m.correo) + '" list="el-dl-pos" value="' + esc(s.posicion) + '" placeholder="Posición" aria-label="Posición en este evento" maxlength="60" autocomplete="off"><input data-mf="observacion" data-mc="' + esc(m.correo) + '" value="' + esc(s.observacion) + '" placeholder="Observación" aria-label="Observación" maxlength="120"><input data-mf="otras" data-mc="' + esc(m.correo) + '" list="el-dl-pos" value="' + esc(s.otras || '') + '" placeholder="También (otras funciones, separadas por ;)" aria-label="Otras funciones de esta persona" maxlength="100" autocomplete="off"></div>' : '') + '</div>';
     }).join('') : '<i class="el-vacio">Ningún integrante coincide.</i>';
     $('el-lista').scrollTop = arriba; elBarra();
   }
   function elPintarInv() {
-    $('el-inv').innerHTML = EL.inv.map(g => '<div class="el-g" data-k="' + g.k + '"><input data-gf="nombre" value="' + esc(g.nombre) + '" placeholder="Nombre del invitado" aria-label="Nombre del invitado" maxlength="80" autocomplete="off"><select data-gf="funcion" aria-label="Función">' + elOpts(g.funcion) + '</select><input data-gf="posicion" list="el-dl-pos" value="' + esc(g.posicion) + '" placeholder="Posición (voz o instrumento)" aria-label="Posición" maxlength="60" autocomplete="off"><input data-gf="observacion" value="' + esc(g.observacion) + '" placeholder="Observación" aria-label="Observación" maxlength="120"><button type="button" data-g-del="' + g.k + '" aria-label="Quitar invitado" title="Quitar invitado">🗑</button></div>').join('') || '<i class="el-vacio">Sin invitados.</i>';
+    $('el-inv').innerHTML = EL.inv.map(g => '<div class="el-g" data-k="' + g.k + '"><input data-gf="nombre" value="' + esc(g.nombre) + '" placeholder="Nombre del invitado" aria-label="Nombre del invitado" maxlength="80" autocomplete="off"><select data-gf="funcion" aria-label="Función">' + elOpts(g.funcion) + '</select><input data-gf="posicion" list="el-dl-pos" value="' + esc(g.posicion) + '" placeholder="Posición (voz o instrumento)" aria-label="Posición" maxlength="60" autocomplete="off"><input data-gf="observacion" value="' + esc(g.observacion) + '" placeholder="Observación" aria-label="Observación" maxlength="120"><input data-gf="otras" value="' + esc(g.otras || '') + '" placeholder="También (otras funciones)" aria-label="Otras funciones" maxlength="100"><button type="button" data-g-del="' + g.k + '" aria-label="Quitar invitado" title="Quitar invitado">🗑</button></div>').join('') || '<i class="el-vacio">Sin invitados.</i>';
     elBarra();
   }
   async function abrirElenco(idEvento, nombre) {
@@ -4151,7 +4175,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (!r || !r.ok) { alert('No se pudo abrir el elenco: ' + textoError(r && r.error)); return; }
     EL.idEvento = idEvento; EL.nombre = r.evento.nombre || nombre || ''; EL.miembros = r.miembros; EL.posiciones = r.posiciones; EL.confirmados = r.confirmados; EL.sel = {}; EL.inv = []; EL.fn = 'Todos';
     const porCorreo = {}; EL.miembros.forEach(m => { porCorreo[m.correo] = m; });
-    r.filas.forEach(f => { if (f.correo && porCorreo[f.correo]) EL.sel[f.correo] = { idFila: f.idFila, funcion: f.funcion, posicion: f.posicion, observacion: f.observacion }; else EL.inv.push(elNuevoInv(f)); });
+    r.filas.forEach(f => { if (f.correo && porCorreo[f.correo]) EL.sel[f.correo] = { idFila: f.idFila, funcion: f.funcion, posicion: f.posicion, observacion: f.observacion, otras: f.otras || '' }; else EL.inv.push(elNuevoInv(f)); });
     EL.orig = elSnap();
     $('el-titulo').textContent = '📋 Elenco · ' + EL.nombre; $('el-sub').textContent = (r.evento.clase === 'Ensayo' ? 'Ensayo' : 'Evento') + ' del ' + fmtFechaHora(r.evento.fecha) + (r.filas.length ? '' : ' · aún sin listado: el programa usa lo confirmado');
     $('el-dl-pos').innerHTML = EL.posiciones.map(p => '<option value="' + esc(p) + '">').join('');
@@ -4162,18 +4186,18 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const invs = EL.inv.filter(g => g.nombre.trim()), nombresMiembros = {}; EL.miembros.forEach(m => { nombresMiembros[estNorm(m.nombre).trim()] = true; });
     const dupM = invs.filter(g => nombresMiembros[estNorm(g.nombre).trim()]); if (dupM.length) { alert('«' + dupM[0].nombre.trim() + '» ya está en la lista de integrantes: márquelo allí en vez de escribirlo como invitado.'); return; }
     const vistos = {}, dupI = invs.filter(g => { const k = estNorm(g.nombre).trim(); if (vistos[k]) return true; vistos[k] = true; return false; }); if (dupI.length) { alert('El invitado «' + dupI[0].nombre.trim() + '» está repetido.'); return; }
-    const filas = EL.miembros.filter(m => EL.sel[m.correo]).map(m => { const s = EL.sel[m.correo]; return { idFila: s.idFila, nombre: m.nombre, correo: m.correo, funcion: s.funcion, posicion: s.posicion.trim(), observacion: s.observacion.trim() }; })
-      .concat(invs.map(g => ({ idFila: g.idFila, nombre: g.nombre.trim(), correo: '', funcion: g.funcion, posicion: g.posicion.trim(), observacion: g.observacion.trim() })));
+    const filas = EL.miembros.filter(m => EL.sel[m.correo]).map(m => { const s = EL.sel[m.correo]; return { idFila: s.idFila, nombre: m.nombre, correo: m.correo, funcion: s.funcion, posicion: s.posicion.trim(), observacion: s.observacion.trim(), otras: (s.otras || '').trim() }; })
+      .concat(invs.map(g => ({ idFila: g.idFila, nombre: g.nombre.trim(), correo: '', funcion: g.funcion, posicion: g.posicion.trim(), observacion: g.observacion.trim(), otras: (g.otras || '').trim() })));
     const r = await api('elenco_guardar', { idEvento: EL.idEvento, filas: filas });
     if (!r || !r.ok) { alert('No se pudo guardar el elenco: ' + textoError(r && r.error)); return; }
     log('Elenco guardado: ' + r.guardados + ' persona(s)' + (r.usaListado ? '. El programa usa este listado.' : '. Listado vacío: el programa vuelve a usar lo confirmado.'));
     await abrirElenco(EL.idEvento, EL.nombre);
   }
   const elOcupado = async fn => { await conOcupado(fn); elBarra(); };
-  const elMarcar = (m, on) => { if (!on) { delete EL.sel[m.correo]; return; } if (!EL.sel[m.correo]) EL.sel[m.correo] = { idFila: '', funcion: m.funcion, posicion: m.posicion || '', observacion: '' }; };
+  const elMarcar = (m, on) => { if (!on) { delete EL.sel[m.correo]; return; } if (!EL.sel[m.correo]) EL.sel[m.correo] = { idFila: '', funcion: m.funcion, posicion: m.posicion || '', observacion: '', otras: '' }; };
   $('el-guardar').onclick = () => elOcupado(elGuardar);
   $('el-volver').onclick = () => { if (elSnap() !== EL.orig && !confirm('Hay cambios sin guardar en el elenco. ¿Salir sin guardar?')) return; conOcupado(() => verEvento(EL.idEvento, EL.nombre)); };
-  $('el-traer').onclick = () => { let n = 0; EL.confirmados.forEach(c => { const m = EL.miembros.filter(x => x.correo === c.correo)[0]; if (m && !EL.sel[m.correo]) { EL.sel[m.correo] = { idFila: '', funcion: c.funcion, posicion: c.posicion || m.posicion || '', observacion: '' }; n++; } }); elPintarLista(); log(n ? n + ' integrante(s) marcados desde lo confirmado.' : 'No hay confirmados nuevos para marcar.'); };
+  $('el-traer').onclick = () => { let n = 0; EL.confirmados.forEach(c => { const m = EL.miembros.filter(x => x.correo === c.correo)[0]; if (m && !EL.sel[m.correo]) { EL.sel[m.correo] = { idFila: '', funcion: c.funcion, posicion: c.posicion || m.posicion || '', observacion: '', otras: '' }; n++; } }); elPintarLista(); log(n ? n + ' integrante(s) marcados desde lo confirmado.' : 'No hay confirmados nuevos para marcar.'); };
   $('el-vis-si').onclick = () => { elVisibles().forEach(m => elMarcar(m, true)); elPintarLista(); };
   $('el-vis-no').onclick = () => { elVisibles().forEach(m => elMarcar(m, false)); elPintarLista(); };
   $('el-buscar').addEventListener('input', elPintarLista);
@@ -4513,8 +4537,11 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     $('pub-total').textContent = '(' + (r.total || 0) + ')';
     $('pub-lista').innerHTML = (r.imagenes || []).length ? r.imagenes.map(i =>
       '<div class="fila"><span class="nombre">' + esc(i.nombre) + '<span class="meta">' + esc(new Date(i.fecha).toLocaleString('es-CO')) + ' · ' + kb(i.tamano) + '</span></span>' +
-      (i.enPopup ? '<span class="pub-popup">En el mensaje de bienvenida</span>' : '') + '</div>').join('')
+      (i.enPopup ? '<span class="pub-popup">En el mensaje de bienvenida</span>' : '') +
+      '<button class="btn-danger btn-small" type="button" data-pub-desc="' + esc(i.id) + '" data-nombre="' + esc(i.nombre) + '">Descartar</button></div>').join('')
       : '<p class="aviso">La carpeta no tiene imágenes todavía.</p>';
+    if ((r.descartadas || []).length) $('pub-lista').insertAdjacentHTML('beforeend', '<div class="set-titulo">Descartadas (no se muestran)</div>' + r.descartadas.map(i =>
+      '<div class="fila"><span class="nombre">' + esc(i.nombre) + '<span class="meta">' + esc(new Date(i.fecha).toLocaleString('es-CO')) + ' · ' + kb(i.tamano) + '</span></span><button class="btn-secondary btn-small" type="button" data-pub-rest="' + esc(i.id) + '">Restaurar</button></div>').join(''));
   }
   async function cargarListaPublicidad() {
     const r = await api('publicidad_listar');
@@ -4533,6 +4560,15 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   $('btn-pub-subir').onclick = () => conOcupado(pubSubir);
   $('btn-pub-limpiar').onclick = () => { pubCola.forEach(pubLiberar); pubCola = []; pintarCola(); };
   $('btn-pub-actualizar').onclick = () => conOcupado(cargarListaPublicidad);
+  $('pub-lista').addEventListener('click', ev => {      // v6.2.0: descartar (reversible) una imagen de publicidad que ya no debe verse
+    const d = ev.target.closest('[data-pub-desc]'), r2 = ev.target.closest('[data-pub-rest]'); if (!d && !r2) return;
+    if (d && !confirm('¿Descartar la imagen «' + d.dataset.nombre + '»?\n\nDeja de mostrarse en el mensaje de bienvenida. No se borra: queda en «Descartadas» y puede restaurarla.')) return;
+    conOcupado(async () => {
+      const r = await api(d ? 'publicidad_descartar' : 'publicidad_restaurar', { id: d ? d.dataset.pubDesc : r2.dataset.pubRest });
+      if (r && r.ok) log(r.mensaje); else { alert('No se pudo: ' + textoError(r && r.error)); log('Publicidad: ' + textoError(r && r.error)); }
+      await cargarListaPublicidad();
+    });
+  });
   $('pub-cola').addEventListener('click', ev => {
     const b = ev.target.closest('[data-pub-quitar]'); if (!b) return;
     const k = pubCola.findIndex(i => String(i.id) === b.dataset.pubQuitar); if (k >= 0) { pubLiberar(pubCola[k]); pubCola.splice(k, 1); pintarCola(); }
