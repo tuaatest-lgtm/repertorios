@@ -1455,7 +1455,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxxcG1cmHhAxffQTFz1P1XYJhpcswbtNec-XSz2xZkpXI3tSLm578aOwUBOOhCwJRKZZg/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxw-8Mi6XglMFUIofnBW245tpEyvGOtAYPUu_3ut6Sr687svAw8L6o3SDIuS_E2PUeD6A/exec';
 
   const VERSION_SERVIDOR_ESPERADA = 'v7.1.1';
   const BUILD_PAGINA = 'página 2026-12-18 · 15:30';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
