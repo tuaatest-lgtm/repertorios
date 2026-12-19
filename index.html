@@ -1472,10 +1472,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwPIciAfL465fx_9Uu-RbZBvp_7fFzqImXVggedUo1MrCz2AHdNhgXD1KKl0s6GTER85Q/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwUq2y0qXgDsKwFuhB1RiGUKRHjno-wCFrJ8rZqmnI-vldPqygApLRwzyxK3cx5ydGL_A/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.2.4';
-  const BUILD_PAGINA = 'página 2026-12-18 · 22:00';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.2.5';
+  const BUILD_PAGINA = 'página 2026-12-18 · 22:15';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -4650,7 +4650,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   const espPanel = h => { $('esp-panel').innerHTML = h; $('esp-panel').classList.toggle('oculto', !h); if (h) $('esp-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   async function espCargar() {
     const r = await api('esp_listar', {});
-    if (!r || !r.ok) { $('esp-lista').innerHTML = '<p class="aviso">No se pudo cargar: ' + esc(textoError(r && r.error)) + '. Si dice ACCION_DESCONOCIDA, publique el nuevo Código.gs.</p>'; return false; }
+    if (!r || !r.ok) { $('esp-lista').innerHTML = '<p class="aviso">No se pudo cargar el módulo: ' + esc(r ? textoError(r.error) : (ERR_API || 'sin respuesta del servidor')) + '<br>Causas habituales: (1) el Código.gs nuevo no está publicado como NUEVA VERSIÓN; (2) falta autorizar permisos: en Apps Script ejecute la función <b>autorizarEspeciales</b> y luego publique otra versión.</p>'; return false; }
     ESPS.cand = r.candidatos; ESPS.inv = r.invitaciones; ESPS.clases = r.clases || ESPS.clases; ESPS.acomp = r.acompanamientos || []; espPintar(); return true;
   }
   function espPintar() {
@@ -4691,14 +4691,14 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       '<label style="display:block;margin-top:8px;"><b>Mensaje adicional (opcional)</b></label><textarea data-ef="mensaje" rows="3" maxlength="600"></textarea>' +
       '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="esp-env" data-id="' + esc(c.id) + '" type="button">✉ Enviar invitación</button><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div><div class="aviso" id="esp-res"></div>');
   }
-  $('btn-especiales').onclick = () => conOcupado(async () => { cerrarPanel(); mostrarVista('vista-especiales'); $('esp-aviso').textContent = ''; espPanel(''); await espCargar(); espFormCargar().then(() => { if (ESPS.tab === 'form') espPintar(); }); });
+  $('btn-especiales').onclick = () => conOcupado(async () => { cerrarPanel(); mostrarVista('vista-especiales'); $('esp-aviso').textContent = ''; espPanel(''); ESPS.tab = 'form'; $('esp-lista').innerHTML = '<p class="aviso">Cargando inscritos…</p>'; if (await espCargar()) { await espFormCargar(); espPintar(); } });
   $('esp-tabs').addEventListener('click', e => { const b = e.target.closest('[data-et]'); if (!b) return; ESPS.tab = b.dataset.et; if (ESPS.tab === 'form' && !ESPF.length) { conOcupado(async () => { await espFormCargar(); espPintar(); }); return; } espPintar(); });
   $('esp-clases').addEventListener('click', e => { const b = e.target.closest('[data-ec]'); if (!b) return; ESPS.clase = b.dataset.ec; espPintar(); });
   $('esp-buscar').addEventListener('input', () => { ESPS.q = $('esp-buscar').value; espPintar(); });
   let ESPF = [];
   async function espFormCargar() {
     const r = await api('esp_formulario', {});
-    if (!r || !r.ok) { ESPF = []; $('esp-aviso').textContent = '✖ Formulario: ' + textoError(r && r.error) + (r && r.detalle ? ' — ' + r.detalle : ''); return false; }
+    if (!r || !r.ok) { ESPF = []; $('esp-aviso').textContent = '✖ Inscritos: ' + (r ? textoError(r.error) + (r.detalle ? ' — ' + r.detalle : '') : (ERR_API || 'sin respuesta del servidor (¿falta autorizar permisos? ejecute autorizarEspeciales en Apps Script)')); return false; }
     ESPF = r.filas; ESPS.hojaForm = r.hoja; return true;
   }
   function espFormPintar() {
@@ -4712,7 +4712,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         (f.yaImportado ? '' : '<div class="botones" style="margin-top:6px;"><button class="btn-primary btn-small" data-fi="' + o.k + '" type="button">⬇ Importar este candidato</button></div>') + '</div>'; }).join('');
     const b2 = $('esp-buscar2'); if (b2) b2.oninput = () => { $('esp-buscar').value = b2.value; const pos = b2.selectionStart; espFormPintar(); const n = $('esp-buscar2'); n.focus(); n.setSelectionRange(pos, pos); };
   }
-  $('esp-sync').onclick = () => conOcupado(async () => { $('esp-aviso').textContent = 'Leyendo la hoja del formulario…'; if (await espFormCargar()) { $('esp-aviso').textContent = ''; ESPS.tab = 'form'; espPintar(); } });
+  $('esp-sync').onclick = () => conOcupado(async () => { $('esp-lista').innerHTML = '<p class="aviso">Cargando inscritos…</p>'; ESPS.tab = 'form'; if (await espFormCargar()) $('esp-aviso').textContent = ''; espPintar(); });
   const espImportar = (claves) => conOcupado(async () => { const r = await api('esp_importar', { origenes: claves }); if (r && r.ok) { $('esp-aviso').textContent = '✔ Importados ' + r.nuevos + ' registro(s) con todos sus campos' + (r.omitidos ? ' (' + r.omitidos + ' ya estaban)' : '') + '.'; await espCargar(); await espFormCargar(); espPintar(); } else alert('No se pudo importar: ' + textoError(r && r.error)); });
   $('esp-lista').addEventListener('click', e => {
     const one = e.target.closest('[data-fi]'), b = e.target.closest('button'), del = e.target.closest('[data-ec-del]');
