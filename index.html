@@ -1472,7 +1472,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbyTNWfBCRHaRuvPb-XvGuUFeLwrNcJenD0PwcX902kgqWsRL71H8xkzZxUw-7yXQNC_mQ/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbx2StTHI7sl0VQ9y0tsbS9bNs1KVpgYwFkVJoOeYLR92HDRYY-kG-Y59QncxceE62b3jQ/exec';
 
   const VERSION_SERVIDOR_ESPERADA = 'v7.3.0';
   const BUILD_PAGINA = 'página 2026-12-18 · 22:15';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
@@ -4645,7 +4645,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   /* ---------------- v7.2.0: Especiales (candidatos, depuración, invitaciones) ---------------- */
   const ESPS = { cand: [], inv: [], clases: ['Grupo', 'Instrumentista', 'Solicitado'], acomp: [], tab: 'cand', clase: 'Todos', q: '' };
   const espIn = (n, et, v, extra) => '<label style="display:block;margin-top:8px;"><b>' + et + '</b></label><input data-ef="' + n + '" value="' + esc(v || '') + '" ' + (extra || '') + '>';
-  const espSyncAviso = () => { const s = ESPS.sync || {}; return s.cod ? '<div class="aviso">⚠ No se pudo sincronizar con el formulario (se muestran los ya copiados): ' + esc(textoError(s.cod)) + (s.det ? ' — ' + esc(s.det) : '') + '</div>' : (s.copiados ? '<div class="aviso">✔ Se copiaron <b>' + s.copiados + '</b> inscrito(s) nuevo(s) a la base de datos.</div>' : ''); };
+  const espSyncAviso = () => { const s = ESPS.sync || {}; let h = s.cod ? '<div class="aviso">⚠ No se pudo sincronizar con el formulario (se muestran los ya copiados): ' + esc(textoError(s.cod)) + (s.det ? ' — ' + esc(s.det) : '') + '</div>' : (s.copiados ? '<div class="aviso">✔ Se copiaron <b>' + s.copiados + '</b> inscrito(s) nuevo(s) a la base de datos.</div>' : '');
+    if (ESPS.dupN) h += '<div class="aviso"><b>' + ESPS.dupN + '</b> registro(s) repetido(s) (mismo correo, teléfono o agrupación) no se muestran; se conservan en la base. <button class="btn-secondary btn-small" id="esp-f-vdup" type="button">' + (ESPS.verDup ? 'Ocultar' : 'Ver') + ' repetidos</button></div>';
+    if (ESPS.verDup) h += (ESPS.dup || []).map(f => '<div class="fila" style="display:block;padding:6px 0;"><span class="nombre" style="display:block;">' + esc(f.agrupacion || f.nombre) + '</span><span class="meta">' + esc(f.nombre) + ' · ' + esc(f.telefono || 'sin teléfono') + ' · ' + esc(f.correo || 'sin correo') + ' · repetido de ' + esc(f.motivo) + '</span><div class="botones" style="margin-top:4px;"><button class="btn-secondary btn-small" data-fdup="' + esc(f.origen) + '" type="button">No es repetido: incluir</button></div></div>').join('');
+    return h; };
   const espOpc = (l, v) => l.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
   const espDato = () => { const d = {}; $('esp-panel').querySelectorAll('[data-ef]').forEach(i => { d[i.dataset.ef] = i.value; }); return d; };
   const espPanel = h => { $('esp-panel').innerHTML = h; $('esp-panel').classList.toggle('oculto', !h); if (h) $('esp-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -4700,7 +4703,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   async function espFormCargar() {
     const r = await api('esp_formulario', {});
     if (!r || !r.ok) { ESPF = []; $('esp-aviso').textContent = '✖ Inscritos: ' + (r ? textoError(r.error) + (r.detalle ? ' — ' + r.detalle : '') : (ERR_API || 'sin respuesta del servidor (¿falta autorizar permisos? ejecute autorizarEspeciales en Apps Script)')); return false; }
-    ESPF = r.filas; ESPS.hojaForm = r.hoja; ESPS.sync = { copiados: r.copiados || 0, cod: r.avisoCodigo || '', det: r.avisoDetalle || '' }; return true;
+    ESPF = r.filas; ESPS.hojaForm = r.hoja; ESPS.sync = { copiados: r.copiados || 0, cod: r.avisoCodigo || '', det: r.avisoDetalle || '' }; ESPS.dupN = r.duplicados || 0; ESPS.dup = r.dupLista || []; return true;
   }
   function espFormPintar() {
     const q = estNorm($('esp-buscar').value || '').trim(), nuevos = ESPF.filter(f => !f.yaImportado).length;
@@ -4727,6 +4730,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (b.id === 'esp-f-imp') { const sel = cks().filter(c => c.checked).map(c => ESPF[+c.dataset.fk].origen); if (!sel.length) { alert('Marque al menos un inscrito.'); return; } espImportar(sel); }
   });
   $('esp-nuevo').onclick = () => espEditor();
+  $('esp-lista').addEventListener('click', e => { const v = e.target.closest('#esp-f-vdup'), k = e.target.closest('[data-fdup]'); if (v) { ESPS.verDup = !ESPS.verDup; espPintar(); return; }
+    if (k) conOcupado(async () => { const r = await api('esp_inscrito_estado', { origen: k.dataset.fdup, estado: 'Activo' }); if (r && r.ok) { $('esp-aviso').textContent = '✔ Incluido en la lista de inscritos.'; await espFormCargar(); espPintar(); } else alert('No se pudo: ' + textoError(r && r.error)); }); });
   $('esp-dup').onclick = () => conOcupado(async () => { const r = await api('esp_duplicados', {}); if (!r || !r.ok) { $('esp-aviso').textContent = '✖ ' + textoError(r && r.error); return; }
     if (!r.grupos.length) { espPanel(''); $('esp-aviso').textContent = '✔ No se encontraron duplicados (se comparan correo, teléfono y nombre/agrupación).'; return; }
     espPanel('<b>Posibles duplicados (' + r.grupos.length + ' grupo/s)</b><div class="aviso">Elija el registro que se conserva; los demás se marcan como «Duplicado» (no se borran) y sus datos faltantes se pasan al que se conserva.</div>' + r.grupos.map((g, k) => '<div class="grupo" data-dg="' + k + '">' + g.map((c, i) =>
