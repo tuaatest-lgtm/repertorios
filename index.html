@@ -460,6 +460,7 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
         <button class="btn-secondary oculto" id="btn-sync-previa" data-rol="sync">🔎 Vista previa de la sincronización (no cambia nada)</button>
         <button class="btn-secondary oculto" id="btn-sync-diag" data-rol="sync">🩺 Diagnóstico del catálogo (pestañas, columnas y carpeta de Drive)</button>
         <button class="btn-secondary oculto" id="btn-publicidad" data-rol="publicidad">🖼️ Subir publicidad</button>
+        <button class="btn-secondary oculto" id="btn-especiales" data-rol="programa">🎤 Especiales (candidatos e invitaciones)</button>
         <button class="btn-primary oculto" id="btn-usuarios" data-rol="gestionar">👥 Usuarios</button>
         <button class="btn-primary oculto" id="btn-seguimiento" data-rol="gestionar">📋 Seguimiento de participación (W1 / W2)</button>
         <button class="btn-secondary oculto" id="btn-rendimiento" data-rol="gestionar" type="button">⏱ Rendimiento de esta sesión</button>
@@ -1241,6 +1242,22 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     <div class="aviso">El mensaje de bienvenida muestra la imagen <b>más reciente</b> de esta carpeta (hasta 3 MB). Las fotos grandes se reducen automáticamente en su dispositivo antes de subirlas. Formatos: JPG, PNG, WEBP y GIF.</div>
   </div>
 
+  <div class="card oculto" id="vista-especiales">
+    <h3>🎤 Especiales: candidatos e invitaciones</h3>
+    <div class="botones">
+      <button class="btn-accent btn-small" id="esp-sync" type="button">⬇ Traer registros del formulario</button>
+      <button class="btn-secondary btn-small" id="esp-dup" type="button">🧹 Depurar duplicados</button>
+      <button class="btn-secondary btn-small" id="esp-nuevo" type="button">＋ Agregar a mano</button>
+      <a class="btn-secondary btn-small" id="esp-form" href="https://tuaatest-lgtm.github.io/palermo-worship-formulario/" target="_blank" rel="noopener" style="display:inline-block;">📝 Abrir formulario</a>
+    </div>
+    <div class="aviso" id="esp-aviso"></div>
+    <div class="botones" id="esp-tabs"><button class="btn-primary btn-small" data-et="cand" type="button">Candidatos</button><button class="btn-secondary btn-small" data-et="inv" type="button">Invitaciones</button></div>
+    <div id="esp-filtros"><input id="esp-buscar" type="search" placeholder="Buscar nombre, agrupación, correo, teléfono…" autocomplete="off">
+      <div class="botones" id="esp-clases"></div></div>
+    <div id="esp-lista"></div>
+    <div id="esp-panel" class="grupo oculto"></div>
+  </div>
+
   <!-- Panel de ensayo (único; lo usan la biblioteca y los eventos) -->
   <div class="card oculto" id="panel-ensayo">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -1455,10 +1472,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbzpVK-XecX2jo-3P4-NcTT5K_A7P_yV2ItQFoI5X7Kbt-EaCOJ8gnRbpDQgBn83DzEGdw/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxjLZyLZ6hztqTEHbEW32BDJj938ONfUW6-f6jV6ta3TVdMN6xdWcFs8fVZ0aiW6QPRpw/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.1.2';
-  const BUILD_PAGINA = 'página 2026-12-18 · 17:00';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.2.0';
+  const BUILD_PAGINA = 'página 2026-12-18 · 19:00';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -1537,6 +1554,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     SOLO_ADMIN: 'Solo un administrador puede hacer esto.',
     QR_NO_DISPONIBLE: 'El QR publicado ya no está disponible.',
     SOLO_IMAGENES: 'El archivo no es una imagen válida (JPG, PNG, WEBP o GIF).',
+    FALTA_NOMBRE: 'Escriba el nombre.', CANDIDATO_NO_ENCONTRADO: 'No se encontró el registro.', CANDIDATO_SIN_CORREO: 'Esta persona no tiene un correo válido: edítela primero.', FECHA_INVALIDA: 'Elija la fecha.', HORARIO_INVALIDO: 'Revise las horas (la final debe ser posterior a la inicial).',
+    FECHA_PASADA: 'La fecha ya pasó.', INVITACION_YA_EXISTE: 'Ya hay una invitación vigente para esa persona en esa fecha.', INVITACION_NO_ENCONTRADA: 'No se encontró la invitación.', INVITACION_NO_PENDIENTE: 'La invitación ya no está pendiente.',
+    FALTA_MOTIVO: 'Escriba el motivo.', FUSION_INVALIDA: 'Selección de fusión no válida.', SIN_URL_WEBAPP: 'La aplicación web no tiene URL publicada.', CALENDARIO_FALLO: 'No se pudo crear el evento en el calendario (¿permiso de edición del calendario?).', HOJA_FORMULARIO_SIN_COLUMNAS: 'No se reconocieron las columnas de la hoja del formulario.', DEMASIADOS_REGISTROS: 'Demasiados registros.',
     IMAGEN_NO_ENCONTRADA: 'Esa imagen ya no está en la carpeta (¿otra persona la movió?). Actualice la lista.',
     IMAGEN_MUY_GRANDE: 'La imagen pesa más de 3 MB.',
     CARPETA_NO_ACCESIBLE: 'El servidor no puede abrir la carpeta de publicidad en Drive.',
@@ -1688,7 +1708,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     }
   }
 
-  const VISTAS = ['vista-estudio', 'vista-biblioteca', 'vista-eventos', 'vista-repertorio', 'vista-formulario', 'vista-usuarios', 'vista-gestion', 'vista-tablero', 'vista-actividad', 'vista-publicidad', 'vista-correo', 'vista-ensambles', 'vista-frecuencia', 'vista-calent', 'vista-stats', 'vista-asistencia', 'vista-asist-informe', 'vista-calent-lib', 'vista-reportes', 'vista-qr', 'vista-tabgrupo', 'vista-gestor-act', 'vista-clasif', 'vista-lista-asist', 'vista-elenco', 'vista-guia', 'vista-seguimiento', 'vista-rendimiento'];
+  const VISTAS = ['vista-estudio', 'vista-biblioteca', 'vista-eventos', 'vista-repertorio', 'vista-formulario', 'vista-usuarios', 'vista-gestion', 'vista-tablero', 'vista-actividad', 'vista-publicidad', 'vista-especiales', 'vista-correo', 'vista-ensambles', 'vista-frecuencia', 'vista-calent', 'vista-stats', 'vista-asistencia', 'vista-asist-informe', 'vista-calent-lib', 'vista-reportes', 'vista-qr', 'vista-tabgrupo', 'vista-gestor-act', 'vista-clasif', 'vista-lista-asist', 'vista-elenco', 'vista-guia', 'vista-seguimiento', 'vista-rendimiento'];
   function mostrarVista(id) {
     const estabaOculta = $(id).classList.contains('oculto');
     VISTAS.forEach(v =>
@@ -4621,6 +4641,88 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   zonaPub.addEventListener('drop', ev => { pubAgregar(ev.dataTransfer && ev.dataTransfer.files); });
   // si se suelta una imagen fuera del recuadro, el navegador no debe abrirla y sacar al usuario de la página
   ['dragover', 'drop'].forEach(n => window.addEventListener(n, ev => { if (!$('vista-publicidad').classList.contains('oculto') && !zonaPub.contains(ev.target)) ev.preventDefault(); }));
+
+  /* ---------------- v7.2.0: Especiales (candidatos, depuración, invitaciones) ---------------- */
+  const ESPS = { cand: [], inv: [], clases: ['Grupo', 'Instrumentista', 'Solicitado'], acomp: [], tab: 'cand', clase: 'Todos', q: '' };
+  const espIn = (n, et, v, extra) => '<label style="display:block;margin-top:8px;"><b>' + et + '</b></label><input data-ef="' + n + '" value="' + esc(v || '') + '" ' + (extra || '') + '>';
+  const espOpc = (l, v) => l.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+  const espDato = () => { const d = {}; $('esp-panel').querySelectorAll('[data-ef]').forEach(i => { d[i.dataset.ef] = i.value; }); return d; };
+  const espPanel = h => { $('esp-panel').innerHTML = h; $('esp-panel').classList.toggle('oculto', !h); if (h) $('esp-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  async function espCargar() {
+    const r = await api('esp_listar', {});
+    if (!r || !r.ok) { $('esp-lista').innerHTML = '<p class="aviso">No se pudo cargar: ' + esc(textoError(r && r.error)) + '. Si dice ACCION_DESCONOCIDA, publique el nuevo Código.gs.</p>'; return false; }
+    ESPS.cand = r.candidatos; ESPS.inv = r.invitaciones; ESPS.clases = r.clases || ESPS.clases; ESPS.acomp = r.acompanamientos || []; espPintar(); return true;
+  }
+  function espPintar() {
+    document.querySelectorAll('#esp-tabs [data-et]').forEach(b => { const on = b.dataset.et === ESPS.tab; b.className = (on ? 'btn-primary' : 'btn-secondary') + ' btn-small'; });
+    $('esp-filtros').classList.toggle('oculto', ESPS.tab !== 'cand');
+    const n = c => ESPS.cand.filter(x => x.estado === 'Activo' && (c === 'Todos' || x.clase === c)).length;
+    $('esp-clases').innerHTML = ['Todos'].concat(ESPS.clases).map(c => '<button type="button" class="' + (ESPS.clase === c ? 'btn-primary' : 'btn-secondary') + ' btn-small" data-ec="' + esc(c) + '">' + esc(c) + ' (' + n(c) + ')</button>').join('') +
+      '<button type="button" class="' + (ESPS.clase === 'Duplicado' ? 'btn-primary' : 'btn-secondary') + ' btn-small" data-ec="Duplicado">Duplicados/archivados</button>';
+    if (ESPS.tab === 'inv') {
+      $('esp-lista').innerHTML = ESPS.inv.length ? ESPS.inv.slice().sort((a, b) => a.fecha < b.fecha ? 1 : -1).map(i => '<div class="fila" style="display:block;padding:8px 0;"><span class="nombre" style="display:block;">' + esc(i.agrupacion || i.nombre) + ' · <b>' + esc(i.estado) + '</b></span>' +
+        '<span class="meta">' + esc(i.fecha) + ' · ' + esc(i.horaIni) + '–' + esc(i.horaFin) + ' · ' + esc(i.personas || '?') + ' pers. · ' + esc(i.acompanamiento || '—') + (i.enCalendario ? ' · 📅 en el calendario' : '') + (i.nota ? ' · ' + esc(i.nota) : '') + '</span>' +
+        '<div class="botones" style="margin-top:6px;">' + (i.estado === 'Enviada' ? '<button class="btn-secondary btn-small" data-ei-re="' + esc(i.id) + '" type="button">Reenviar correo</button><button class="btn-secondary btn-small" data-ei-ok="' + esc(i.id) + '" type="button">Registrar «acepta»</button><button class="btn-secondary btn-small" data-ei-no="' + esc(i.id) + '" type="button">Registrar «no puede»</button>' : '') +
+        (i.estado !== 'Cancelada' && i.estado !== 'Rechazada' ? '<button class="btn-danger btn-small" data-ei-ca="' + esc(i.id) + '" type="button">Cancelar</button>' : '') + (i.wa ? '<a class="btn-secondary btn-small" href="' + esc(i.wa) + '" target="_blank" rel="noopener" style="display:inline-block;">WhatsApp</a>' : '') + '</div></div>').join('') : '<p class="aviso">Aún no hay invitaciones.</p>';
+      return;
+    }
+    const q = estNorm(ESPS.q).trim(), dup = ESPS.clase === 'Duplicado';
+    const l = ESPS.cand.filter(c => (dup ? c.estado !== 'Activo' : c.estado === 'Activo' && (ESPS.clase === 'Todos' || c.clase === ESPS.clase)) && (!q || estNorm([c.nombre, c.agrupacion, c.correo, c.telefono, c.ciudad].join(' ')).indexOf(q) >= 0))
+      .sort((a, b) => String(a.agrupacion || a.nombre).localeCompare(String(b.agrupacion || b.nombre), 'es', { sensitivity: 'base' }));
+    $('esp-lista').innerHTML = l.length ? l.map(c => '<div class="fila" style="display:block;padding:8px 0;"><span class="nombre" style="display:block;">' + esc(c.agrupacion || c.nombre) + ' <small>· ' + esc(c.clase) + (c.estado !== 'Activo' ? ' · ' + esc(c.estado) : '') + '</small></span>' +
+      '<span class="meta">' + esc(c.agrupacion ? c.nombre + ' · ' : '') + esc(c.telefono || 'sin teléfono') + (c.alterno ? ' / ' + esc(c.alterno) : '') + ' · ' + esc(c.correo || 'sin correo') + (c.ciudad ? ' · ' + esc(c.ciudad) : '') + (c.integrantes ? ' · ' + esc(c.integrantes) + ' integrantes' : '') + '</span>' +
+      (c.fechas ? '<span class="meta" style="display:block;">Fechas: ' + esc(c.fechas) + '</span>' : '') +
+      '<div class="botones" style="margin-top:6px;"><button class="btn-primary btn-small" data-ec-inv="' + esc(c.id) + '" type="button">✉ Invitar a una fecha</button><button class="btn-secondary btn-small" data-ec-ed="' + esc(c.id) + '" type="button">Editar</button></div></div>').join('') : '<p class="aviso">Sin registros en esta vista.</p>';
+  }
+  function espEditor(c) {
+    c = c || { clase: 'Solicitado', estado: 'Activo' };
+    espPanel('<b>' + (c.id ? 'Editar' : 'Agregar') + ' candidato</b>' + espIn('nombre', 'Nombre', c.nombre, 'maxlength="80"') + espIn('agrupacion', 'Agrupación o cantante', c.agrupacion, 'maxlength="100"') + espIn('telefono', 'Teléfono / celular', c.telefono, 'maxlength="30"') + espIn('alterno', 'Teléfono alterno', c.alterno, 'maxlength="30"') +
+      espIn('correo', 'Correo electrónico', c.correo, 'type="email" maxlength="120"') + espIn('ciudad', 'Ciudad', c.ciudad, 'maxlength="60"') + espIn('integrantes', 'Número de integrantes', c.integrantes, 'inputmode="numeric" maxlength="6"') + espIn('fechas', 'Fechas en que podría participar', c.fechas, 'maxlength="400"') + espIn('notas', 'Notas', c.notas, 'maxlength="400"') +
+      '<label style="display:block;margin-top:8px;"><b>Clasificación</b></label><select data-ef="clase">' + espOpc(ESPS.clases, c.clase) + '</select><label style="display:block;margin-top:8px;"><b>Estado</b></label><select data-ef="estado">' + espOpc(['Activo', 'Duplicado', 'Archivado'], c.estado) + '</select>' +
+      '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="esp-g" data-id="' + esc(c.id || '') + '" type="button">💾 Guardar</button><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div>');
+  }
+  function espInvitarForm(c) {
+    espPanel('<b>Invitar a ' + esc(c.agrupacion || c.nombre) + '</b><div class="aviso">Se enviará un correo a <b>' + esc(c.correo || '(sin correo)') + '</b> con la ficha PDF y dos enlaces: aceptar o no poder. La persona podrá ajustar los datos al aceptar.</div>' +
+      espIn('fecha', 'Fecha (sábado u otro día)', '', 'type="date"') + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + espIn('horaIni', 'Hora inicio', '', 'type="time"') + '</div><div style="flex:1;">' + espIn('horaFin', 'Hora final', '', 'type="time"') + '</div></div>' +
+      espIn('personas', 'Número de personas', c.integrantes, 'inputmode="numeric" maxlength="6"') + espIn('microfonos', 'Micrófonos', '', 'maxlength="40"') +
+      '<label style="display:block;margin-top:8px;"><b>Acompañamiento</b></label><select data-ef="acompanamiento"><option value="">Por confirmar</option>' + espOpc(ESPS.acomp, '') + '</select>' + espIn('instrumentos', 'Instrumentos (si aplica)', '', 'maxlength="120"') + espIn('temas', 'Número de temas', '', 'inputmode="numeric" maxlength="4"') +
+      '<label style="display:block;margin-top:8px;"><b>Mensaje adicional (opcional)</b></label><textarea data-ef="mensaje" rows="3" maxlength="600"></textarea>' +
+      '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="esp-env" data-id="' + esc(c.id) + '" type="button">✉ Enviar invitación</button><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div><div class="aviso" id="esp-res"></div>');
+  }
+  $('btn-especiales').onclick = () => conOcupado(async () => { cerrarPanel(); mostrarVista('vista-especiales'); $('esp-aviso').textContent = ''; espPanel(''); await espCargar(); });
+  $('esp-tabs').addEventListener('click', e => { const b = e.target.closest('[data-et]'); if (!b) return; ESPS.tab = b.dataset.et; espPintar(); });
+  $('esp-clases').addEventListener('click', e => { const b = e.target.closest('[data-ec]'); if (!b) return; ESPS.clase = b.dataset.ec; espPintar(); });
+  $('esp-buscar').addEventListener('input', () => { ESPS.q = $('esp-buscar').value; espPintar(); });
+  $('esp-sync').onclick = () => conOcupado(async () => { $('esp-aviso').textContent = 'Leyendo la hoja del formulario…'; const r = await api('esp_sincronizar', {});
+    $('esp-aviso').textContent = r && r.ok ? '✔ ' + r.nuevos + ' registro(s) nuevo(s) de ' + r.enFormulario + ' en el formulario (pestaña «' + r.hoja + '»). La hoja original no se modifica.' : '✖ ' + textoError(r && r.error) + (r && r.error === 'HOJA_FORMULARIO_SIN_COLUMNAS' ? ' (no se hallaron las columnas Nombre y Correo en la hoja del formulario)' : ''); if (r && r.ok) await espCargar(); });
+  $('esp-nuevo').onclick = () => espEditor();
+  $('esp-dup').onclick = () => conOcupado(async () => { const r = await api('esp_duplicados', {}); if (!r || !r.ok) { $('esp-aviso').textContent = '✖ ' + textoError(r && r.error); return; }
+    if (!r.grupos.length) { espPanel(''); $('esp-aviso').textContent = '✔ No se encontraron duplicados (se comparan correo, teléfono y nombre/agrupación).'; return; }
+    espPanel('<b>Posibles duplicados (' + r.grupos.length + ' grupo/s)</b><div class="aviso">Elija el registro que se conserva; los demás se marcan como «Duplicado» (no se borran) y sus datos faltantes se pasan al que se conserva.</div>' + r.grupos.map((g, k) => '<div class="grupo" data-dg="' + k + '">' + g.map((c, i) =>
+      '<label style="display:block;padding:4px 0;"><input type="radio" name="dg' + k + '" value="' + esc(c.id) + '"' + (i === 0 ? ' checked' : '') + ' style="width:auto;"> <b>' + esc(c.agrupacion || c.nombre) + '</b> · ' + esc(c.nombre) + ' · ' + esc(c.telefono || '—') + ' · ' + esc(c.correo || '—') + '</label>').join('') +
+      '<button class="btn-accent btn-small" type="button" data-fus="' + k + '" data-ids="' + esc(g.map(c => c.id).join(',')) + '">Fusionar este grupo</button></div>').join('') + '<div class="botones"><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div>'); });
+  $('esp-lista').addEventListener('click', e => {
+    const ed = e.target.closest('[data-ec-ed]'), iv = e.target.closest('[data-ec-inv]');
+    if (ed) { espEditor(ESPS.cand.filter(c => c.id === ed.dataset.ecEd)[0]); return; }
+    if (iv) { const c = ESPS.cand.filter(x => x.id === iv.dataset.ecInv)[0]; if (c) espInvitarForm(c); return; }
+    const re = e.target.closest('[data-ei-re]'), ok = e.target.closest('[data-ei-ok]'), no = e.target.closest('[data-ei-no]'), ca = e.target.closest('[data-ei-ca]');
+    const hacer = (acc, dat, msg) => conOcupado(async () => { const r = await api(acc, dat); if (r && r.ok) { $('esp-aviso').textContent = '✔ ' + msg + (r.correoEnviado === false ? ' (el correo no pudo enviarse: avise por WhatsApp)' : ''); if (r.wa) window.open(r.wa, '_blank', 'noopener'); await espCargar(); } else alert('No se pudo: ' + textoError(r && r.error) + (r && r.detalle ? ' · ' + r.detalle : '')); });
+    if (re) hacer('esp_reenviar', { id: re.dataset.eiRe }, 'Correo reenviado.');
+    if (ok && confirm('¿Registrar que la persona ACEPTÓ (por WhatsApp o llamada)? Se programará en el calendario y se le enviará la confirmación.')) hacer('esp_responder_manual', { id: ok.dataset.eiOk, acepta: true }, 'Aceptación registrada y programada en el calendario.');
+    if (no) { const m = prompt('Motivo (opcional):', ''); if (m !== null) hacer('esp_responder_manual', { id: no.dataset.eiNo, acepta: false, motivo: m }, 'Respuesta registrada.'); }
+    if (ca) { const m = prompt('Motivo de la cancelación (se le explicará a la persona en el correo de excusas):', ''); if (m && m.trim()) hacer('esp_cancelar', { id: ca.dataset.eiCa, motivo: m }, 'Cancelada. Se envió el correo de excusas (se abre WhatsApp con el mensaje listo).'); }
+  });
+  $('esp-panel').addEventListener('click', e => {
+    if (e.target.id === 'esp-x') { espPanel(''); return; }
+    const g = e.target.closest('#esp-g'), env = e.target.closest('#esp-env'), fu = e.target.closest('[data-fus]');
+    if (g) conOcupado(async () => { const d = espDato(); d.id = g.dataset.id; const r = await api('esp_guardar', d); if (r && r.ok) { espPanel(''); $('esp-aviso').textContent = '✔ Guardado.'; await espCargar(); } else alert('No se pudo guardar: ' + textoError(r && r.error)); });
+    if (env) conOcupado(async () => { const d = espDato(); d.idCand = env.dataset.id; $('esp-res').textContent = 'Enviando…'; const r = await api('esp_invitar', d);
+      if (r && r.ok) { $('esp-res').innerHTML = '✔ Invitación enviada desde ' + esc(r.remitente) + '. ' + esc(r.aviso) + (r.wa ? ' <a class="btn-secondary btn-small" href="' + esc(r.wa) + '" target="_blank" rel="noopener" style="display:inline-block;">Avisar también por WhatsApp</a>' : ''); await espCargar(); }
+      else $('esp-res').textContent = '✖ No se envió: ' + textoError(r && r.error) + (r && r.detalle ? ' · ' + r.detalle : ''); });
+    if (fu) conOcupado(async () => { const k = fu.dataset.fus, m = document.querySelector('input[name="dg' + k + '"]:checked'); if (!m) return; const ids = fu.dataset.ids.split(',').filter(x => x !== m.value);
+      if (!confirm('Se conservará el registro elegido y ' + ids.length + ' se marcará(n) como duplicado(s). ¿Continuar?')) return; const r = await api('esp_fusionar', { mantener: m.value, otros: ids });
+      if (r && r.ok) { fu.closest('[data-dg]').remove(); $('esp-aviso').textContent = '✔ Fusionado.'; await espCargar(); } else alert('No se pudo: ' + textoError(r && r.error)); });
+  });
   $('btn-pub-subir').onclick = () => conOcupado(pubSubir);
   $('btn-pub-limpiar').onclick = () => { pubCola.forEach(pubLiberar); pubCola = []; pintarCola(); };
   $('btn-pub-actualizar').onclick = () => conOcupado(cargarListaPublicidad);
