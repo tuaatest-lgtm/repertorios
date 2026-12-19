@@ -1245,7 +1245,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   <div class="card oculto" id="vista-especiales">
     <h3>🎤 Especiales: candidatos e invitaciones</h3>
     <div class="botones">
-      <button class="btn-accent btn-small" id="esp-sync" type="button">↻ Releer el formulario</button>
+      <button class="btn-accent btn-small" id="esp-sync" type="button">↻ Sincronizar con el formulario</button>
       <button class="btn-secondary btn-small" id="esp-dup" type="button">🧹 Depurar duplicados</button>
       <button class="btn-secondary btn-small" id="esp-nuevo" type="button">＋ Agregar a mano</button>
       <a class="btn-secondary btn-small" id="esp-form" href="https://tuaatest-lgtm.github.io/palermo-worship-formulario/" target="_blank" rel="noopener" style="display:inline-block;">📝 Abrir formulario</a>
@@ -1472,9 +1472,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwUq2y0qXgDsKwFuhB1RiGUKRHjno-wCFrJ8rZqmnI-vldPqygApLRwzyxK3cx5ydGL_A/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyTNWfBCRHaRuvPb-XvGuUFeLwrNcJenD0PwcX902kgqWsRL71H8xkzZxUw-7yXQNC_mQ/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.2.5';
+  const VERSION_SERVIDOR_ESPERADA = 'v7.3.0';
   const BUILD_PAGINA = 'página 2026-12-18 · 22:15';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
@@ -1555,7 +1555,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     QR_NO_DISPONIBLE: 'El QR publicado ya no está disponible.',
     SOLO_IMAGENES: 'El archivo no es una imagen válida (JPG, PNG, WEBP o GIF).',
     TIENE_INVITACIONES: 'Esa persona tiene invitaciones vigentes: cancélelas primero.', HOJA_FORMULARIO_NO_ACCESIBLE: 'El script no puede abrir la hoja del formulario (comparta la hoja con la cuenta dueña del Apps Script).', NADA_SELECCIONADO: 'Marque al menos un inscrito.', FALTA_NOMBRE: 'Escriba el nombre.', CANDIDATO_NO_ENCONTRADO: 'No se encontró el registro.', CANDIDATO_SIN_CORREO: 'Esta persona no tiene un correo válido: edítela primero.', FECHA_INVALIDA: 'Elija la fecha.', HORARIO_INVALIDO: 'Revise las horas (la final debe ser posterior a la inicial).',
-    FECHA_PASADA: 'La fecha ya pasó.', INVITACION_YA_EXISTE: 'Ya hay una invitación vigente para esa persona en esa fecha.', INVITACION_NO_ENCONTRADA: 'No se encontró la invitación.', INVITACION_NO_PENDIENTE: 'La invitación ya no está pendiente.',
+    FECHA_PASADA: 'La fecha ya pasó.', INVITACION_YA_EXISTE: 'Ya hay una invitación vigente para esa persona en esa fecha.', INVITACION_NO_ENCONTRADA: 'No se encontró la invitación.', INVITACION_NO_PENDIENTE: 'La invitación ya no está pendiente.', INVITACION_NO_ACEPTADA: 'Solo se puede recordar una invitación ya aceptada.', BASE_PUBLICA: 'La hoja base está compartida con «cualquier persona con el enlace»: cámbiela a «Restringido» y sincronice de nuevo.', ESP_DB_NO_ACCESIBLE: 'No se puede abrir la hoja base de especiales (revise el ID y que la cuenta del script tenga acceso).',
     FALTA_MOTIVO: 'Escriba el motivo.', FUSION_INVALIDA: 'Selección de fusión no válida.', SIN_URL_WEBAPP: 'La aplicación web no tiene URL publicada.', CALENDARIO_FALLO: 'No se pudo crear el evento en el calendario (¿permiso de edición del calendario?).', HOJA_FORMULARIO_SIN_COLUMNAS: 'No se reconocieron las columnas de la hoja del formulario.', DEMASIADOS_REGISTROS: 'Demasiados registros.',
     IMAGEN_NO_ENCONTRADA: 'Esa imagen ya no está en la carpeta (¿otra persona la movió?). Actualice la lista.',
     IMAGEN_MUY_GRANDE: 'La imagen pesa más de 3 MB.',
@@ -4645,6 +4645,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   /* ---------------- v7.2.0: Especiales (candidatos, depuración, invitaciones) ---------------- */
   const ESPS = { cand: [], inv: [], clases: ['Grupo', 'Instrumentista', 'Solicitado'], acomp: [], tab: 'cand', clase: 'Todos', q: '' };
   const espIn = (n, et, v, extra) => '<label style="display:block;margin-top:8px;"><b>' + et + '</b></label><input data-ef="' + n + '" value="' + esc(v || '') + '" ' + (extra || '') + '>';
+  const espSyncAviso = () => { const s = ESPS.sync || {}; return s.cod ? '<div class="aviso">⚠ No se pudo sincronizar con el formulario (se muestran los ya copiados): ' + esc(textoError(s.cod)) + (s.det ? ' — ' + esc(s.det) : '') + '</div>' : (s.copiados ? '<div class="aviso">✔ Se copiaron <b>' + s.copiados + '</b> inscrito(s) nuevo(s) a la base de datos.</div>' : ''); };
   const espOpc = (l, v) => l.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
   const espDato = () => { const d = {}; $('esp-panel').querySelectorAll('[data-ef]').forEach(i => { d[i.dataset.ef] = i.value; }); return d; };
   const espPanel = h => { $('esp-panel').innerHTML = h; $('esp-panel').classList.toggle('oculto', !h); if (h) $('esp-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -4663,8 +4664,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       '<button type="button" class="' + (ESPS.clase === 'Duplicado' ? 'btn-primary' : 'btn-secondary') + ' btn-small" data-ec="Duplicado">Duplicados/archivados</button>';
     if (ESPS.tab === 'inv') {
       $('esp-lista').innerHTML = ESPS.inv.length ? ESPS.inv.slice().sort((a, b) => a.fecha < b.fecha ? 1 : -1).map(i => '<div class="fila" style="display:block;padding:8px 0;"><span class="nombre" style="display:block;">' + esc(i.agrupacion || i.nombre) + ' · <b>' + esc(i.estado) + '</b></span>' +
-        '<span class="meta">' + esc(i.fecha) + ' · ' + esc(i.horaIni) + '–' + esc(i.horaFin) + ' · ' + esc(i.personas || '?') + ' pers. · ' + esc(i.acompanamiento || '—') + (i.enCalendario ? ' · 📅 en el calendario' : '') + (i.nota ? ' · ' + esc(i.nota) : '') + '</span>' +
-        '<div class="botones" style="margin-top:6px;">' + (i.estado === 'Enviada' ? '<button class="btn-secondary btn-small" data-ei-re="' + esc(i.id) + '" type="button">Reenviar correo</button><button class="btn-secondary btn-small" data-ei-ok="' + esc(i.id) + '" type="button">Registrar «acepta»</button><button class="btn-secondary btn-small" data-ei-no="' + esc(i.id) + '" type="button">Registrar «no puede»</button>' : '') +
+        '<span class="meta">' + esc(i.fecha) + ' · ' + esc(i.horaIni) + '–' + esc(i.horaFin) + ' · ' + esc(i.personas || '?') + ' pers. · ' + esc(i.acompanamiento || '—') + (i.enCalendario ? ' · 📅 en el calendario' : '') + (i.estado === 'Aceptada' ? (i.titulos && i.enlacePistas ? ' · 🎵 información completa' : ' · ⚠ falta ' + [!i.titulos ? 'títulos' : '', !i.enlacePistas ? 'pistas' : ''].filter(Boolean).join(' y ')) : '') + (i.nota ? ' · ' + esc(i.nota) : '') + '</span>' +
+        '<div class="botones" style="margin-top:6px;">' + (i.estado === 'Aceptada' ? '<button class="btn-secondary btn-small" data-ei-rec="' + esc(i.id) + '" type="button">✉ Recordar</button>' : '') + (i.estado === 'Enviada' ? '<button class="btn-secondary btn-small" data-ei-re="' + esc(i.id) + '" type="button">Reenviar correo</button><button class="btn-secondary btn-small" data-ei-ok="' + esc(i.id) + '" type="button">Registrar «acepta»</button><button class="btn-secondary btn-small" data-ei-no="' + esc(i.id) + '" type="button">Registrar «no puede»</button>' : '') +
         (i.estado !== 'Cancelada' && i.estado !== 'Rechazada' ? '<button class="btn-danger btn-small" data-ei-ca="' + esc(i.id) + '" type="button">Cancelar</button>' : '') + (i.wa ? '<a class="btn-secondary btn-small" href="' + esc(i.wa) + '" target="_blank" rel="noopener" style="display:inline-block;">WhatsApp</a>' : '') + '</div></div>').join('') : '<p class="aviso">Aún no hay invitaciones.</p>';
       return;
     }
@@ -4684,7 +4685,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       (c.extra ? '<div class="aviso">Otros datos del formulario: ' + esc((function () { try { const o = JSON.parse(c.extra); return Object.keys(o).map(k => k + ': ' + o[k]).join(' · '); } catch (e) { return c.extra; } })()) + '</div>' : '') + '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="esp-g" data-id="' + esc(c.id || '') + '" type="button">💾 Guardar</button><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div>');
   }
   function espInvitarForm(c) {
-    espPanel('<b>Invitar a ' + esc(c.agrupacion || c.nombre) + '</b><div class="aviso">Se enviará un correo a <b>' + esc(c.correo || '(sin correo)') + '</b> con la ficha PDF y dos enlaces: aceptar o no poder. La persona podrá ajustar los datos al aceptar.</div>' +
+    espPanel('<b>Invitar a ' + esc(c.agrupacion || c.nombre) + '</b><div class="aviso">Se enviará un correo a <b>' + esc(c.correo || '(sin correo)') + '</b> con la ficha PDF y dos enlaces (aceptar o no poder) y otro para agregar la cita a su calendario. La persona podrá ajustar los datos al aceptar.</div>' +
       espIn('fecha', 'Fecha (sábado u otro día)', '', 'type="date"') + '<div style="display:flex;gap:8px;"><div style="flex:1;">' + espIn('horaIni', 'Hora inicio', '', 'type="time"') + '</div><div style="flex:1;">' + espIn('horaFin', 'Hora final', '', 'type="time"') + '</div></div>' +
       espIn('personas', 'Número de personas', c.integrantes, 'inputmode="numeric" maxlength="6"') + espIn('microfonos', 'Micrófonos', '', 'maxlength="40"') +
       '<label style="display:block;margin-top:8px;"><b>Acompañamiento</b></label><select data-ef="acompanamiento"><option value="">Por confirmar</option>' + espOpc(ESPS.acomp, '') + '</select>' + espIn('instrumentos', 'Instrumentos (si aplica)', '', 'maxlength="120"') + espIn('temas', 'Número de temas', '', 'inputmode="numeric" maxlength="4"') +
@@ -4699,11 +4700,11 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   async function espFormCargar() {
     const r = await api('esp_formulario', {});
     if (!r || !r.ok) { ESPF = []; $('esp-aviso').textContent = '✖ Inscritos: ' + (r ? textoError(r.error) + (r.detalle ? ' — ' + r.detalle : '') : (ERR_API || 'sin respuesta del servidor (¿falta autorizar permisos? ejecute autorizarEspeciales en Apps Script)')); return false; }
-    ESPF = r.filas; ESPS.hojaForm = r.hoja; return true;
+    ESPF = r.filas; ESPS.hojaForm = r.hoja; ESPS.sync = { copiados: r.copiados || 0, cod: r.avisoCodigo || '', det: r.avisoDetalle || '' }; return true;
   }
   function espFormPintar() {
     const q = estNorm($('esp-buscar').value || '').trim(), nuevos = ESPF.filter(f => !f.yaImportado).length;
-    $('esp-lista').innerHTML = '<div class="aviso">Hoja «' + esc(ESPS.hojaForm || '') + '»: <b>' + ESPF.length + '</b> inscrito(s), <b>' + nuevos + '</b> sin importar. Use «Importar» en cada uno, o marque varios. La hoja original no se modifica.</div>' +
+    $('esp-lista').innerHTML = '<div class="aviso">Hoja «' + esc(ESPS.hojaForm || '') + '»: <b>' + ESPF.length + '</b> inscrito(s), <b>' + nuevos + '</b> sin importar. Use «Importar» en cada uno, o marque varios. La hoja del formulario no se modifica: lo nuevo se copia solo a la base de datos.</div>' + espSyncAviso() +
       '<input id="esp-buscar2" type="search" placeholder="Buscar inscrito…" value="' + esc($('esp-buscar').value || '') + '" autocomplete="off"><div class="botones"><button class="btn-secondary btn-small" id="esp-f-nuevos" type="button">Marcar los no importados</button><button class="btn-secondary btn-small" id="esp-f-nada" type="button">Quitar marcas</button><button class="btn-accent btn-small" id="esp-f-imp" type="button">⬇ Importar marcados</button></div>' +
       ESPF.map((f, k) => ({ f: f, k: k })).filter(o => !q || estNorm([o.f.nombre, o.f.agrupacion, o.f.correo, o.f.telefono, o.f.ciudad].join(' ')).indexOf(q) >= 0).map(o => { const f = o.f; return '<div class="fila" style="display:block;padding:8px 0;"><label style="cursor:pointer;"><input type="checkbox" data-fk="' + o.k + '"' + (f.yaImportado ? ' disabled' : '') + ' style="width:auto;margin-right:6px;"><b>' + esc(f.agrupacion || f.nombre) + '</b></label>' +
         (f.yaImportado ? ' <span class="ins ok">Ya importado</span>' : '') + (f.posibleDuplicado ? ' <span class="ins reemplazo">Posible duplicado</span>' : '') + '<span class="meta" style="display:block;">' + esc(f.nombre) + ' · ' + esc(f.telefono || 'sin teléfono') + (f.alterno ? ' / ' + esc(f.alterno) : '') + ' · ' + esc(f.correo || 'sin correo') + (f.ciudad ? ' · ' + esc(f.ciudad) : '') + (f.integrantes ? ' · ' + esc(f.integrantes) + ' integrantes' : '') + ' · sugerido: ' + esc(f.claseSugerida) + '</span>' +
@@ -4738,6 +4739,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const re = e.target.closest('[data-ei-re]'), ok = e.target.closest('[data-ei-ok]'), no = e.target.closest('[data-ei-no]'), ca = e.target.closest('[data-ei-ca]');
     const hacer = (acc, dat, msg) => conOcupado(async () => { const r = await api(acc, dat); if (r && r.ok) { $('esp-aviso').textContent = '✔ ' + msg + (r.correoEnviado === false ? ' (el correo no pudo enviarse: avise por WhatsApp)' : ''); if (r.wa) window.open(r.wa, '_blank', 'noopener'); await espCargar(); } else alert('No se pudo: ' + textoError(r && r.error) + (r && r.detalle ? ' · ' + r.detalle : '')); });
     if (re) hacer('esp_reenviar', { id: re.dataset.eiRe }, 'Correo reenviado.');
+    const rc = e.target.closest('[data-ei-rec]'); if (rc) hacer('esp_recordar', { id: rc.dataset.eiRec }, 'Recordatorio enviado por correo (se abre WhatsApp para avisar también por ahí).');
     if (ok && confirm('¿Registrar que la persona ACEPTÓ (por WhatsApp o llamada)? Se programará en el calendario y se le enviará la confirmación.')) hacer('esp_responder_manual', { id: ok.dataset.eiOk, acepta: true }, 'Aceptación registrada y programada en el calendario.');
     if (no) { const m = prompt('Motivo (opcional):', ''); if (m !== null) hacer('esp_responder_manual', { id: no.dataset.eiNo, acepta: false, motivo: m }, 'Respuesta registrada.'); }
     if (ca) { const m = prompt('Motivo de la cancelación (se le explicará a la persona en el correo de excusas):', ''); if (m && m.trim()) hacer('esp_cancelar', { id: ca.dataset.eiCa, motivo: m }, 'Cancelada. Se envió el correo de excusas (se abre WhatsApp con el mensaje listo).'); }
