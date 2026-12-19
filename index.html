@@ -443,6 +443,7 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
       </div>
       <div class="menu-tit">Programación</div>
       <div class="menu-grid" id="grid-prog">
+        <button class="btn-accent oculto" id="btn-especiales" data-rol="programa">🎤 Especiales (candidatos e invitaciones)</button>
         <button class="btn-secondary oculto" id="btn-nuevo-evento" data-rol="programa">🗓 Eventos: crear, modificar y eliminar</button>
         <button class="btn-secondary oculto" id="btn-nuevo-ensayo" data-rol="programa">🗓 Ensayos: crear, modificar y eliminar</button>
         <button class="btn-secondary oculto" id="btn-ensambles" data-rol="montaje">🎼 Ensambles (esquemas de montaje)</button>
@@ -460,7 +461,6 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
         <button class="btn-secondary oculto" id="btn-sync-previa" data-rol="sync">🔎 Vista previa de la sincronización (no cambia nada)</button>
         <button class="btn-secondary oculto" id="btn-sync-diag" data-rol="sync">🩺 Diagnóstico del catálogo (pestañas, columnas y carpeta de Drive)</button>
         <button class="btn-secondary oculto" id="btn-publicidad" data-rol="publicidad">🖼️ Subir publicidad</button>
-        <button class="btn-secondary oculto" id="btn-especiales" data-rol="programa">🎤 Especiales (candidatos e invitaciones)</button>
         <button class="btn-primary oculto" id="btn-usuarios" data-rol="gestionar">👥 Usuarios</button>
         <button class="btn-primary oculto" id="btn-seguimiento" data-rol="gestionar">📋 Seguimiento de participación (W1 / W2)</button>
         <button class="btn-secondary oculto" id="btn-rendimiento" data-rol="gestionar" type="button">⏱ Rendimiento de esta sesión</button>
@@ -1472,10 +1472,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxjLZyLZ6hztqTEHbEW32BDJj938ONfUW6-f6jV6ta3TVdMN6xdWcFs8fVZ0aiW6QPRpw/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyTNWfBCRHaRuvPb-XvGuUFeLwrNcJenD0PwcX902kgqWsRL71H8xkzZxUw-7yXQNC_mQ/exec';
 
   const VERSION_SERVIDOR_ESPERADA = 'v7.2.0';
-  const BUILD_PAGINA = 'página 2026-12-18 · 19:00';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const BUILD_PAGINA = 'página 2026-12-18 · 20:30';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -7102,3 +7102,4 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 </script>
 </body>
 </html>
+
