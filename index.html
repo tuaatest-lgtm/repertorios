@@ -1472,10 +1472,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwNRJG0DkiW1-cpcOapCmYfPeZA_1JP7b752XzgYmGjlyib21BRQMLBgV5BvsDRBHvltg/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyHZnmcEPt1GtSQNDczVKzl2RKLp9mJ0tp6jYfkKwJ_SXxyGKhyR4bgNUjpz3QY9ayBjQ/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.2.2';
-  const BUILD_PAGINA = 'página 2026-12-18 · 21:30';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.2.3';
+  const BUILD_PAGINA = 'página 2026-12-18 · 21:45';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -1554,7 +1554,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     SOLO_ADMIN: 'Solo un administrador puede hacer esto.',
     QR_NO_DISPONIBLE: 'El QR publicado ya no está disponible.',
     SOLO_IMAGENES: 'El archivo no es una imagen válida (JPG, PNG, WEBP o GIF).',
-    TIENE_INVITACIONES: 'Esa persona tiene invitaciones vigentes: cancélelas primero.', NADA_SELECCIONADO: 'Marque al menos un inscrito.', FALTA_NOMBRE: 'Escriba el nombre.', CANDIDATO_NO_ENCONTRADO: 'No se encontró el registro.', CANDIDATO_SIN_CORREO: 'Esta persona no tiene un correo válido: edítela primero.', FECHA_INVALIDA: 'Elija la fecha.', HORARIO_INVALIDO: 'Revise las horas (la final debe ser posterior a la inicial).',
+    TIENE_INVITACIONES: 'Esa persona tiene invitaciones vigentes: cancélelas primero.', HOJA_FORMULARIO_NO_ACCESIBLE: 'El script no puede abrir la hoja del formulario (comparta la hoja con la cuenta dueña del Apps Script).', NADA_SELECCIONADO: 'Marque al menos un inscrito.', FALTA_NOMBRE: 'Escriba el nombre.', CANDIDATO_NO_ENCONTRADO: 'No se encontró el registro.', CANDIDATO_SIN_CORREO: 'Esta persona no tiene un correo válido: edítela primero.', FECHA_INVALIDA: 'Elija la fecha.', HORARIO_INVALIDO: 'Revise las horas (la final debe ser posterior a la inicial).',
     FECHA_PASADA: 'La fecha ya pasó.', INVITACION_YA_EXISTE: 'Ya hay una invitación vigente para esa persona en esa fecha.', INVITACION_NO_ENCONTRADA: 'No se encontró la invitación.', INVITACION_NO_PENDIENTE: 'La invitación ya no está pendiente.',
     FALTA_MOTIVO: 'Escriba el motivo.', FUSION_INVALIDA: 'Selección de fusión no válida.', SIN_URL_WEBAPP: 'La aplicación web no tiene URL publicada.', CALENDARIO_FALLO: 'No se pudo crear el evento en el calendario (¿permiso de edición del calendario?).', HOJA_FORMULARIO_SIN_COLUMNAS: 'No se reconocieron las columnas de la hoja del formulario.', DEMASIADOS_REGISTROS: 'Demasiados registros.',
     IMAGEN_NO_ENCONTRADA: 'Esa imagen ya no está en la carpeta (¿otra persona la movió?). Actualice la lista.',
@@ -4698,7 +4698,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   let ESPF = [];
   async function espFormCargar() {
     const r = await api('esp_formulario', {});
-    if (!r || !r.ok) { ESPF = []; $('esp-aviso').textContent = '✖ Formulario: ' + textoError(r && r.error); return false; }
+    if (!r || !r.ok) { ESPF = []; $('esp-aviso').textContent = '✖ Formulario: ' + textoError(r && r.error) + (r && r.detalle ? ' — ' + r.detalle : ''); return false; }
     ESPF = r.filas; ESPS.hojaForm = r.hoja; return true;
   }
   function espFormPintar() {
