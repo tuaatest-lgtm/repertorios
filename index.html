@@ -1243,7 +1243,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   </div>
 
   <div class="card oculto" id="vista-especiales">
-    <h3>🎤 Especiales: candidatos e invitaciones</h3>
+    <h3>🎤 Especiales: programación, candidatos e invitaciones</h3>
     <div class="botones">
       <button class="btn-accent btn-small" id="esp-sync" type="button">↻ Sincronizar con el formulario</button>
       <button class="btn-secondary btn-small" id="esp-dup" type="button">🧹 Depurar duplicados</button>
@@ -1251,7 +1251,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       <a class="btn-secondary btn-small" id="esp-form" href="https://tuaatest-lgtm.github.io/palermo-worship-formulario/" target="_blank" rel="noopener" style="display:inline-block;">📝 Abrir formulario</a>
     </div>
     <div class="aviso" id="esp-aviso"></div>
-    <div class="botones" id="esp-tabs"><button class="btn-primary btn-small" data-et="cand" type="button">Candidatos</button><button class="btn-secondary btn-small" data-et="form" type="button">Inscritos del formulario</button><button class="btn-secondary btn-small" data-et="inv" type="button">Invitaciones</button></div>
+    <div class="botones" id="esp-tabs"><button class="btn-primary btn-small" data-et="sab" type="button">📅 Sábados</button><button class="btn-secondary btn-small" data-et="cand" type="button">Candidatos</button><button class="btn-secondary btn-small" data-et="form" type="button">Inscritos del formulario</button><button class="btn-secondary btn-small" data-et="inv" type="button">Invitaciones</button></div>
     <div id="esp-filtros"><input id="esp-buscar" type="search" placeholder="Buscar nombre, agrupación, correo, teléfono…" autocomplete="off">
       <div class="botones" id="esp-clases"></div></div>
     <div id="esp-lista"></div>
@@ -1472,9 +1472,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbzA5v0pg5X1T1TC95J-iBzJTEBPiovLuN4c68FqyqARbPVXoOSQd_cN2mSoTxsN7BTr/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzoOkfr8E231J4v8dZpbKhYxiTxSpyVDmKq2oOJA8lipRqK3qfOk9gYi8-jSvCiq78yOQ/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.3.0';
+  const VERSION_SERVIDOR_ESPERADA = 'v7.4.0';
   const BUILD_PAGINA = 'página 2026-12-18 · 22:15';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
@@ -1555,7 +1555,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     QR_NO_DISPONIBLE: 'El QR publicado ya no está disponible.',
     SOLO_IMAGENES: 'El archivo no es una imagen válida (JPG, PNG, WEBP o GIF).',
     TIENE_INVITACIONES: 'Esa persona tiene invitaciones vigentes: cancélelas primero.', HOJA_FORMULARIO_NO_ACCESIBLE: 'El script no puede abrir la hoja del formulario (comparta la hoja con la cuenta dueña del Apps Script).', NADA_SELECCIONADO: 'Marque al menos un inscrito.', FALTA_NOMBRE: 'Escriba el nombre.', CANDIDATO_NO_ENCONTRADO: 'No se encontró el registro.', CANDIDATO_SIN_CORREO: 'Esta persona no tiene un correo válido: edítela primero.', FECHA_INVALIDA: 'Elija la fecha.', HORARIO_INVALIDO: 'Revise las horas (la final debe ser posterior a la inicial).',
-    FECHA_PASADA: 'La fecha ya pasó.', INVITACION_YA_EXISTE: 'Ya hay una invitación vigente para esa persona en esa fecha.', INVITACION_NO_ENCONTRADA: 'No se encontró la invitación.', INVITACION_NO_PENDIENTE: 'La invitación ya no está pendiente.', INVITACION_NO_ACEPTADA: 'Solo se puede recordar una invitación ya aceptada.', BASE_PUBLICA: 'La hoja base está compartida con «cualquier persona con el enlace»: cámbiela a «Restringido» y sincronice de nuevo.', ESP_DB_NO_ACCESIBLE: 'No se puede abrir la hoja base de especiales (revise el ID y que la cuenta del script tenga acceso).',
+    FECHA_PASADA: 'La fecha ya pasó.', INVITACION_YA_EXISTE: 'Ya hay una invitación vigente para esa persona en esa fecha.', INVITACION_NO_ENCONTRADA: 'No se encontró la invitación.', INVITACION_NO_PENDIENTE: 'La invitación ya no está pendiente.', INVITACION_NO_ACEPTADA: 'Solo se puede recordar una invitación ya aceptada.', BASE_PUBLICA: 'La hoja base está compartida con «cualquier persona con el enlace»: cámbiela a «Restringido» y sincronice de nuevo.', ESP_DB_NO_ACCESIBLE: 'No se puede abrir la hoja base de especiales (revise el ID y que la cuenta del script tenga acceso).', SEGMENTOS_INVALIDOS: 'La estructura del día no es válida.', DEMASIADOS_SEGMENTOS: 'Máximo 12 especiales por día o plantilla.', SEGMENTO_SIN_NOMBRE: 'Todos los especiales necesitan un nombre.', CANDIDATO_NO_VALIDO: 'Esa persona no está activa en la base de candidatos.', PLANTILLA_NO_ENCONTRADA: 'La plantilla ya no existe.', PLANTILLA_REPETIDA: 'Ya existe una plantilla con ese nombre.', DEMASIADAS_PLANTILLAS: 'Se alcanzó el máximo de plantillas.', SIN_FECHAS: 'Marque al menos una fecha.', DEMASIADAS_FECHAS: 'Máximo 60 fechas por vez.', SABADO_CON_ASIGNACIONES: 'Esa fecha tiene asignaciones; confirme para quitarla.', SABADO_NO_ENCONTRADO: 'Esa fecha no tiene estructura.', DEMASIADOS_SABADOS: 'Se alcanzó el máximo de fechas programadas.', NOMBRE_OBLIGATORIO: 'El nombre es obligatorio.',
     FALTA_MOTIVO: 'Escriba el motivo.', FUSION_INVALIDA: 'Selección de fusión no válida.', SIN_URL_WEBAPP: 'La aplicación web no tiene URL publicada.', CALENDARIO_FALLO: 'No se pudo crear el evento en el calendario (¿permiso de edición del calendario?).', HOJA_FORMULARIO_SIN_COLUMNAS: 'No se reconocieron las columnas de la hoja del formulario.', DEMASIADOS_REGISTROS: 'Demasiados registros.',
     IMAGEN_NO_ENCONTRADA: 'Esa imagen ya no está en la carpeta (¿otra persona la movió?). Actualice la lista.',
     IMAGEN_MUY_GRANDE: 'La imagen pesa más de 3 MB.',
@@ -4659,7 +4659,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   }
   function espPintar() {
     document.querySelectorAll('#esp-tabs [data-et]').forEach(b => { const on = b.dataset.et === ESPS.tab; b.className = (on ? 'btn-primary' : 'btn-secondary') + ' btn-small'; });
-    $('esp-filtros').classList.toggle('oculto', ESPS.tab === 'inv');
+    $('esp-filtros').classList.toggle('oculto', ESPS.tab === 'inv' || ESPS.tab === 'sab');
+    if (ESPS.tab === 'sab') { espSabPintar(); return; }
     if (ESPS.tab === 'form') { $('esp-clases').classList.add('oculto'); espFormPintar(); return; }
     $('esp-clases').classList.remove('oculto');
     const n = c => ESPS.cand.filter(x => x.estado === 'Activo' && (c === 'Todos' || x.clase === c)).length;
@@ -4695,8 +4696,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       '<label style="display:block;margin-top:8px;"><b>Mensaje adicional (opcional)</b></label><textarea data-ef="mensaje" rows="3" maxlength="600"></textarea>' +
       '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="esp-env" data-id="' + esc(c.id) + '" type="button">✉ Enviar invitación</button><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div><div class="aviso" id="esp-res"></div>');
   }
-  $('btn-especiales').onclick = () => conOcupado(async () => { cerrarPanel(); mostrarVista('vista-especiales'); $('esp-aviso').textContent = ''; espPanel(''); ESPS.tab = 'form'; $('esp-lista').innerHTML = '<p class="aviso">Cargando inscritos…</p>'; if (await espCargar()) { await espFormCargar(); espPintar(); } });
-  $('esp-tabs').addEventListener('click', e => { const b = e.target.closest('[data-et]'); if (!b) return; ESPS.tab = b.dataset.et; if (ESPS.tab === 'form' && !ESPF.length) { conOcupado(async () => { await espFormCargar(); espPintar(); }); return; } espPintar(); });
+  $('btn-especiales').onclick = () => conOcupado(async () => { cerrarPanel(); mostrarVista('vista-especiales'); $('esp-aviso').textContent = ''; espPanel(''); ESPS.tab = 'sab'; $('esp-lista').innerHTML = '<p class="aviso">Cargando programación…</p>'; if (await espCargar()) { await espSabCargar(); espPintar(); } });
+  $('esp-tabs').addEventListener('click', e => { const b = e.target.closest('[data-et]'); if (!b) return; ESPS.tab = b.dataset.et; if (ESPS.tab === 'sab' && !ESPB.data) { conOcupado(async () => { await espSabCargar(); espPintar(); }); return; } if (ESPS.tab === 'form' && !ESPF.length) { conOcupado(async () => { await espFormCargar(); espPintar(); }); return; } espPintar(); });
   $('esp-clases').addEventListener('click', e => { const b = e.target.closest('[data-ec]'); if (!b) return; ESPS.clase = b.dataset.ec; espPintar(); });
   $('esp-buscar').addEventListener('input', () => { ESPS.q = $('esp-buscar').value; espPintar(); });
   let ESPF = [];
@@ -4759,6 +4760,139 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (fu) conOcupado(async () => { const k = fu.dataset.fus, m = document.querySelector('input[name="dg' + k + '"]:checked'); if (!m) return; const ids = fu.dataset.ids.split(',').filter(x => x !== m.value);
       if (!confirm('Se conservará el registro elegido y ' + ids.length + ' se marcará(n) como duplicado(s). ¿Continuar?')) return; const r = await api('esp_fusionar', { mantener: m.value, otros: ids });
       if (r && r.ok) { fu.closest('[data-dg]').remove(); $('esp-aviso').textContent = '✔ Fusionado.'; await espCargar(); } else alert('No se pudo: ' + textoError(r && r.error)); });
+  });
+  /* ---------- v7.4.0 · Programación de sábados (etapa 1) ---------- */
+  const ESPB = { data: null, filtro: 'pend', semanas: 52, edit: null };
+  const SB_COL = { Completo: '#2e9e5b', Parcial: '#d9a21b', Vacio: '#d9534f', SinEstructura: '#7a8699' };
+  const SB_TXT = { Completo: '✅ Completo', Parcial: '🟡 Parcial', Vacio: '🔴 Sin asignar', SinEstructura: '⚪ Sin estructura' };
+  const SB_REGULAR = [{ nombre: 'Especial 1 · Escuela Sabática', parte: 'Escuela Sabática', horaIni: '09:20', horaFin: '09:35' }, { nombre: 'Especial 2 · Escuela Sabática', parte: 'Escuela Sabática', horaIni: '09:50', horaFin: '10:05' }, { nombre: 'Especial · Culto Divino', parte: 'Culto Divino', horaIni: '11:10', horaFin: '11:25' }];
+  const sbFechaTxt = f => new Date(f + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const sbCopiar = (segs, conAsig, limpiarIds) => (segs || []).map(s => ({ id: limpiarIds ? '' : (s.id || ''), nombre: s.nombre, parte: s.parte, horaIni: s.horaIni, horaFin: s.horaFin,
+    asig: conAsig && s.asig ? { id: s.asig.id, nombre: s.asig.nombre, agrupacion: s.asig.agrupacion } : null, piezas: conAsig ? (s.piezas || '') : '', posicion: conAsig ? (s.posicion || '') : '', cal: conAsig && !limpiarIds ? (s.cal || null) : null }));
+  async function espSabCargar() {
+    const r = await api('esp_sab_listar', { semanas: ESPB.semanas });
+    if (!r || !r.ok) { ESPB.data = null; $('esp-lista').innerHTML = '<p class="aviso">No se pudo cargar la programación: ' + esc(r ? textoError(r.error) : (ERR_API || 'sin respuesta del servidor')) + '<br>Si es la primera vez, publique el Código.gs como NUEVA VERSIÓN y ejecute <b>autorizarEspeciales</b>.</p>'; return false; }
+    ESPB.data = r; return true;
+  }
+  function espSabPintar() {
+    const d = ESPB.data; if (!d) return;
+    const r = d.resumen, fl = ESPB.filtro;
+    const pasa = x => fl === 'todos' || (fl === 'pend' && (x.estado === 'Parcial' || x.estado === 'Vacio')) || (fl === 'comp' && x.estado === 'Completo') || (fl === 'sin' && x.estado === 'SinEstructura');
+    const lista = d.fechas.filter(pasa);
+    const chip = (k, tx, c) => '<button type="button" class="' + (fl === k ? 'btn-primary' : 'btn-secondary') + ' btn-small" data-sbf="' + k + '">' + tx + ' (' + c + ')</button>';
+    let h = (d.calendarioOk ? '' : '<div class="aviso">⚠ No se pudo leer el calendario de música (' + esc(d.calendarioError) + '). Se muestran solo las asignaciones guardadas aquí.</div>') +
+      '<div class="aviso"><b>' + r.pendientes + '</b> especial(es) pendiente(s) de programar · ' + r.completos + ' fecha(s) completa(s), ' + r.parciales + ' parcial(es), ' + r.vacios + ' sin asignar, ' + r.sinEstructura + ' sin estructura. Del ' + esc(sbFechaTxt(d.desde)) + ' al ' + esc(sbFechaTxt(d.hasta)) + '.</div>' +
+      (d.plantillas.length ? '' : '<div class="aviso">Aún no hay plantillas. Entre a «🧩 Plantillas» y cree «Sábado regular» para empezar.</div>') +
+      '<div class="botones">' + chip('pend', 'Pendientes', r.parciales + r.vacios) + chip('comp', 'Completos', r.completos) + chip('sin', 'Sin estructura', r.sinEstructura) + chip('todos', 'Todos', d.fechas.length) + '</div>' +
+      '<div class="botones" style="margin-top:6px;"><button class="btn-secondary btn-small" id="sb-pla" type="button">🧩 Plantillas (' + d.plantillas.length + ')</button><button class="btn-secondary btn-small" id="sb-fecha" type="button">＋ Programar otra fecha</button></div>';
+    h += lista.length ? lista.map(x => '<div class="fila" style="display:block;padding:8px 8px;border-left:5px solid ' + SB_COL[x.estado] + ';margin:6px 0;">' +
+      '<label style="display:flex;gap:8px;align-items:flex-start;"><input type="checkbox" data-sbk="' + esc(x.fecha) + '" style="width:auto;margin-top:4px;"><span><span class="nombre" style="display:block;">' + esc(sbFechaTxt(x.fecha)) + (x.sabado ? '' : ' · (no es sábado)') + '</span>' +
+      '<span class="meta">' + SB_TXT[x.estado] + (x.estructura ? ' · ' + esc(x.plantilla || 'Personalizada') + ' · ' + x.llenos + '/' + x.total + ' especiales' : (x.extras.length ? ' · ' + x.extras.length + ' en el calendario' : '')) + '</span></span></label>' +
+      (x.nota ? '<div class="meta" style="padding-left:26px;">📝 ' + esc(x.nota) + '</div>' : '') +
+      x.segmentos.map(s => '<div class="meta" style="padding:2px 0 2px 26px;">' + esc(s.horaIni) + '–' + esc(s.horaFin) + ' · ' + (s.parte === 'Otro' ? '' : esc(s.parte) + ' · ') + esc(s.nombre) + ': ' +
+        (s.asig ? '<b>' + esc(s.asig.agrupacion || s.asig.nombre) + '</b>' + (s.piezas ? ' · ' + esc(s.piezas) : '') : s.cal ? '📅 <b>' + esc(s.cal.nombre) + '</b> (calendario ' + esc(s.cal.hora) + ')' : '<b style="color:#d9534f;">⚠ pendiente</b>') + '</div>').join('') +
+      x.extras.map(e => '<div class="meta" style="padding:2px 0 2px 26px;">📅 ' + esc(e.hora || 'todo el día') + ' · ' + esc(e.nombre) + ' <i>(en el calendario, fuera de la estructura)</i></div>').join('') +
+      '<div class="botones" style="margin-top:6px;padding-left:26px;"><button class="btn-secondary btn-small" data-sbe="' + esc(x.fecha) + '" type="button">' + (x.estructura ? '✏ Editar / asignar' : '＋ Programar') + '</button></div></div>').join('') : '<p class="aviso">No hay fechas con este filtro.</p>';
+    h += '<div class="grupo" style="margin-top:10px;"><b>Aplicar una plantilla a las fechas marcadas</b><div class="botones" style="margin-top:6px;"><select id="sb-aplpla">' + d.plantillas.map(p => '<option value="' + esc(p.id) + '">' + esc(p.nombre) + '</option>').join('') + '</select>' +
+      '<button class="btn-accent btn-small" id="sb-apl" type="button">Aplicar</button><button class="btn-secondary btn-small" id="sb-marcar" type="button">Marcar las visibles sin estructura</button></div></div>';
+    $('esp-lista').innerHTML = h;
+  }
+  function sbAbrirDia(fecha) {
+    const d = ESPB.data, x = d.fechas.filter(f => f.fecha === fecha)[0], p = d.plantillas[0];
+    ESPB.edit = x && x.estructura ? { tipo: 'dia', fecha: fecha, existente: true, plantillaId: x.plantillaId, plantilla: x.plantilla, nota: x.nota || '', segs: sbCopiar(x.segmentos, true, false) }
+      : { tipo: 'dia', fecha: fecha, existente: false, plantillaId: p ? p.id : '', plantilla: p ? p.nombre : 'Personalizada', nota: '', segs: p ? sbCopiar(p.segmentos, false, true) : [] };
+    sbPanelPintar();
+  }
+  function sbSegHtml(s, i, conAsig) {
+    const cands = ESPS.cand.filter(c => c.estado === 'Activo').sort((a, b) => String(a.agrupacion || a.nombre).localeCompare(String(b.agrupacion || b.nombre), 'es'));
+    const hay = s.asig && cands.some(c => c.id === s.asig.id);
+    return '<div class="grupo" data-sbs="' + i + '" style="margin:6px 0;"><label><b>Nombre del especial</b></label><input data-sf="nombre" value="' + esc(s.nombre) + '" maxlength="60">' +
+      '<div style="display:flex;gap:8px;"><div style="flex:1;"><label><b>Inicio</b></label><input data-sf="horaIni" type="time" value="' + esc(s.horaIni) + '"></div><div style="flex:1;"><label><b>Fin</b></label><input data-sf="horaFin" type="time" value="' + esc(s.horaFin) + '"></div></div>' +
+      '<label><b>Parte del programa</b></label><select data-sf="parte">' + espOpc(ESPB.data.partes, s.parte) + '</select>' +
+      (conAsig ? (s.cal ? '<div class="aviso">📅 Ya está en el calendario: <b>' + esc(s.cal.nombre) + '</b> (' + esc(s.cal.hora) + ')</div>' : '') +
+        '<label><b>Asignado a</b></label><select data-sf="asig"><option value="">— sin asignar —</option>' + (s.asig && !hay ? '<option value="' + esc(s.asig.id) + '" selected>' + esc(s.asig.agrupacion || s.asig.nombre) + ' (ya asignado)</option>' : '') +
+        cands.map(c => '<option value="' + esc(c.id) + '"' + (s.asig && s.asig.id === c.id ? ' selected' : '') + '>' + esc(c.agrupacion || c.nombre) + (c.agrupacion && c.nombre ? ' (' + esc(c.nombre) + ')' : '') + '</option>').join('') + '</select>' +
+        '<label><b>Piezas a interpretar</b></label><input data-sf="piezas" value="' + esc(s.piezas) + '" maxlength="300"><label><b>Ubicación en el programa</b></label><input data-sf="posicion" value="' + esc(s.posicion) + '" maxlength="80" placeholder="Ej.: después de la lección">' : '') +
+      '<div class="botones" style="margin-top:6px;"><button type="button" class="btn-secondary btn-small" data-sbq="' + i + '">🗑 Quitar este especial</button></div></div>';
+  }
+  function sbPanelPintar() {
+    const e = ESPB.edit, dia = e.tipo === 'dia', ps = ESPB.data.plantillas;
+    espPanel('<b>' + (dia ? (e.existente ? 'Editar ' : 'Programar ') + esc(sbFechaTxt(e.fecha)) : (e.id ? 'Editar plantilla' : 'Nueva plantilla')) + '</b>' +
+      (dia ? '<div class="aviso">Estructura: <b>' + esc(e.plantilla || 'Personalizada') + '</b>. Los cambios aquí solo afectan a esta fecha, no a la plantilla.' + (e.existente ? '' : ' Todavía no está guardada.') + '</div><label><b>Nota del día</b></label><input data-sf="nota" value="' + esc(e.nota) + '" maxlength="300">'
+        : (e.nuevaProvisional ? '<div class="aviso">Los horarios son provisionales: ajústelos a su programa real antes de guardar.</div>' : '') + '<label><b>Nombre de la plantilla</b></label><input data-sf="pnombre" value="' + esc(e.nombre) + '" maxlength="60"><label><b>Descripción (opcional)</b></label><input data-sf="pdesc" value="' + esc(e.descripcion) + '" maxlength="200">') +
+      e.segs.map((s, i) => sbSegHtml(s, i, dia)).join('') + '<div class="botones"><button class="btn-secondary btn-small" id="sb-addseg" type="button">＋ Agregar especial</button></div>' +
+      (dia ? '<label><b>Usar la estructura de otra plantilla en esta fecha</b></label><div class="botones"><select id="sb-cambpla">' + ps.map(p => '<option value="' + esc(p.id) + '">' + esc(p.nombre) + '</option>').join('') + '</select><button class="btn-secondary btn-small" id="sb-cambiar" type="button">Usar</button><button class="btn-secondary btn-small" id="sb-gplantilla" type="button">💾 Guardar esta estructura como plantilla</button></div>' : '') +
+      '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="sb-guardar" type="button">💾 Guardar</button>' + (dia && e.existente ? '<button class="btn-secondary" id="sb-quitar" type="button">Quitar estructura de esta fecha</button>' : '') + '<button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div><div class="aviso" id="sb-res"></div>');
+  }
+  function sbLeer() {
+    const e = ESPB.edit; if (!e) return; const P = $('esp-panel'), q = k => P.querySelector('[data-sf="' + k + '"]');
+    if (e.tipo === 'dia') { if (q('nota')) e.nota = q('nota').value; } else { if (q('pnombre')) e.nombre = q('pnombre').value; if (q('pdesc')) e.descripcion = q('pdesc').value; }
+    P.querySelectorAll('[data-sbs]').forEach(bl => { const s = e.segs[+bl.dataset.sbs]; if (!s) return; const g = k => { const el = bl.querySelector('[data-sf="' + k + '"]'); return el ? el.value : null; };
+      s.nombre = g('nombre'); s.horaIni = g('horaIni'); s.horaFin = g('horaFin'); s.parte = g('parte');
+      if (g('asig') !== null) { const a = g('asig'); s.asig = a ? { id: a } : null; s.piezas = g('piezas'); s.posicion = g('posicion'); } });
+  }
+  const sbPayload = (segs, conAsig) => segs.map(s => conAsig ? { id: s.id, nombre: s.nombre, parte: s.parte, horaIni: s.horaIni, horaFin: s.horaFin, asig: s.asig ? { id: s.asig.id } : null, piezas: s.piezas, posicion: s.posicion } : { id: s.id, nombre: s.nombre, parte: s.parte, horaIni: s.horaIni, horaFin: s.horaFin });
+  function sbPlaLista() {
+    const ps = ESPB.data.plantillas;
+    espPanel('<b>Plantillas de estructura</b><div class="aviso">Una plantilla define cuántos especiales tiene un tipo de sábado y a qué hora. Al aplicarla a una fecha se COPIA: cambiar la plantilla después no altera las fechas ya programadas.</div>' +
+      (ps.length ? ps.map(p => '<div class="fila" style="display:block;padding:6px 0;"><span class="nombre" style="display:block;">' + esc(p.nombre) + ' · ' + p.segmentos.length + ' especial(es)</span><span class="meta">' + (p.segmentos.map(s => esc(s.horaIni) + ' ' + esc(s.nombre)).join(' · ') || 'Sin especiales') + '</span>' +
+        '<div class="botones" style="margin-top:4px;"><button class="btn-secondary btn-small" data-sbpe="' + esc(p.id) + '" type="button">✏ Editar</button><button class="btn-secondary btn-small" data-sbpd="' + esc(p.id) + '" data-n="' + esc(p.nombre) + '" type="button">🗑 Archivar</button></div></div>').join('')
+        : '<p class="aviso">Aún no hay plantillas. Cree «Sábado regular» (2 especiales en Escuela Sabática y 1 en Culto Divino).</p>') +
+      '<div class="botones" style="margin-top:8px;"><button class="btn-accent btn-small" id="sb-pnueva" type="button">＋ Nueva plantilla</button><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div>');
+  }
+  function sbFechaPanel() {
+    const ps = ESPB.data.plantillas;
+    espPanel('<b>Programar otra fecha</b><div class="aviso">Puede ser un sábado o cualquier otro día dentro del rango mostrado (hasta el ' + esc(sbFechaTxt(ESPB.data.hasta)) + ').</div><label><b>Fecha</b></label><input id="sb-f-fecha" type="date" min="' + esc(ESPB.data.desde) + '" max="' + esc(ESPB.data.hasta) + '">' +
+      '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="sb-f-ok" type="button">Continuar</button><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div>' + (ps.length ? '' : '<div class="aviso">Aún no hay plantillas: la fecha se abrirá vacía.</div>'));
+  }
+  function sbAplicarMarcadas() {
+    const fechas = Array.from(document.querySelectorAll('#esp-lista [data-sbk]:checked')).map(c => c.dataset.sbk), pid = $('sb-aplpla') ? $('sb-aplpla').value : '';
+    if (!fechas.length) { alert('Marque al menos una fecha.'); return; } if (!pid) { alert('Primero cree una plantilla (botón «Plantillas»).'); return; }
+    conOcupado(async () => {
+      const r = await api('esp_sab_aplicar', { fechas: fechas, plantillaId: pid });
+      if (!r || !r.ok) { alert('No se pudo aplicar: ' + textoError(r && r.error)); return; }
+      let msg = '✔ Plantilla aplicada a ' + r.aplicados + ' fecha(s).';
+      if (r.omitidos.length) {
+        if (confirm(r.omitidos.length + ' fecha(s) ya tienen estructura. ¿Reemplazarlas con esta plantilla?\n\nSe perderán las asignaciones que tengan.')) {
+          const r2 = await api('esp_sab_aplicar', { fechas: r.omitidos, plantillaId: pid, reemplazar: true });
+          if (r2 && r2.ok) msg += ' Reemplazadas: ' + r2.aplicados + '.'; else alert('No se pudo reemplazar: ' + textoError(r2 && r2.error));
+        } else msg += ' Se conservaron ' + r.omitidos.length + ' que ya tenían estructura.';
+      }
+      $('esp-aviso').textContent = msg; await espSabCargar(); espPintar();
+    });
+  }
+  $('esp-lista').addEventListener('click', e => {
+    if (ESPS.tab !== 'sab') return;
+    const f = e.target.closest('[data-sbf]'), ed = e.target.closest('[data-sbe]'), b = e.target.closest('button');
+    if (f) { ESPB.filtro = f.dataset.sbf; espSabPintar(); return; }
+    if (ed) { sbAbrirDia(ed.dataset.sbe); return; }
+    if (!b) return;
+    if (b.id === 'sb-pla') sbPlaLista();
+    if (b.id === 'sb-fecha') sbFechaPanel();
+    if (b.id === 'sb-marcar') document.querySelectorAll('#esp-lista [data-sbk]').forEach(c => { const x = ESPB.data.fechas.filter(y => y.fecha === c.dataset.sbk)[0]; c.checked = !!x && !x.estructura; });
+    if (b.id === 'sb-apl') sbAplicarMarcadas();
+  });
+  $('esp-panel').addEventListener('click', e => {
+    const t = e.target, q = s => t.closest(s), res = m => { const r = $('sb-res'); if (r) r.textContent = m; };
+    if (q('#sb-pnueva')) { const vacio = !ESPB.data.plantillas.length; ESPB.edit = { tipo: 'pla', id: '', nombre: vacio ? 'Sábado regular' : '', descripcion: '', nuevaProvisional: vacio, segs: vacio ? sbCopiar(SB_REGULAR, false, true) : [{ id: '', nombre: 'Especial', parte: 'Otro', horaIni: '', horaFin: '' }] }; sbPanelPintar(); return; }
+    const pe = q('[data-sbpe]'); if (pe) { const p = ESPB.data.plantillas.filter(x => x.id === pe.dataset.sbpe)[0]; if (p) { ESPB.edit = { tipo: 'pla', id: p.id, nombre: p.nombre, descripcion: p.descripcion || '', segs: sbCopiar(p.segmentos, false, false) }; sbPanelPintar(); } return; }
+    const pd = q('[data-sbpd]'); if (pd) { if (!confirm('¿Archivar la plantilla «' + pd.dataset.n + '»?\n\nLas fechas ya programadas con ella se conservan.')) return;
+      conOcupado(async () => { const r = await api('esp_pla_borrar', { id: pd.dataset.sbpd }); if (r && r.ok) { $('esp-aviso').textContent = '✔ Plantilla archivada.'; await espSabCargar(); sbPlaLista(); espPintar(); } else alert('No se pudo: ' + textoError(r && r.error)); }); return; }
+    if (q('#sb-f-ok')) { const f = $('sb-f-fecha').value, d = ESPB.data; if (!f) { alert('Elija una fecha.'); return; } if (f < d.desde || f > d.hasta) { alert('La fecha debe estar entre ' + d.desde + ' y ' + d.hasta + '.'); return; } sbAbrirDia(f); return; }
+    if (!ESPB.edit) return;
+    if (q('#sb-addseg')) { sbLeer(); const u = ESPB.edit.segs[ESPB.edit.segs.length - 1]; ESPB.edit.segs.push({ id: '', nombre: 'Especial ' + (ESPB.edit.segs.length + 1), parte: u ? u.parte : 'Otro', horaIni: '', horaFin: '', asig: null, piezas: '', posicion: '', cal: null }); sbPanelPintar(); return; }
+    const qs = q('[data-sbq]'); if (qs) { sbLeer(); ESPB.edit.segs.splice(+qs.dataset.sbq, 1); sbPanelPintar(); return; }
+    if (q('#sb-cambiar')) { const p = ESPB.data.plantillas.filter(x => x.id === $('sb-cambpla').value)[0]; if (!p) { alert('Primero cree una plantilla.'); return; } sbLeer();
+      if (ESPB.edit.segs.some(s => s.asig) && !confirm('Esta fecha tiene personas asignadas. Si usa otra estructura se perderán esas asignaciones (hasta que guarde, puede cerrar sin cambios). ¿Continuar?')) return;
+      ESPB.edit.plantillaId = p.id; ESPB.edit.plantilla = p.nombre; ESPB.edit.segs = sbCopiar(p.segmentos, false, true); sbPanelPintar(); return; }
+    if (q('#sb-gplantilla')) { sbLeer(); const nom = prompt('Nombre de la nueva plantilla:', ''); if (!nom || !nom.trim()) return;
+      conOcupado(async () => { const r = await api('esp_pla_guardar', { nombre: nom, segmentos: sbPayload(ESPB.edit.segs.map(s => Object.assign({}, s, { id: '' })), false) }); if (r && r.ok) { res('✔ Plantilla «' + nom + '» creada.'); await espSabCargar(); } else res('✖ ' + textoError(r && r.error) + (r && r.detalle ? ' · ' + r.detalle : '')); }); return; }
+    if (q('#sb-quitar')) { if (!confirm('¿Quitar la estructura de ' + sbFechaTxt(ESPB.edit.fecha) + '?\n\nSe pierden las asignaciones guardadas en esa fecha. Los especiales del calendario no se tocan.')) return;
+      conOcupado(async () => { const r = await api('esp_sab_quitar', { fecha: ESPB.edit.fecha, forzar: true }); if (r && r.ok) { espPanel(''); ESPB.edit = null; $('esp-aviso').textContent = '✔ Estructura quitada.'; await espSabCargar(); espPintar(); } else res('✖ ' + textoError(r && r.error)); }); return; }
+    if (q('#sb-guardar')) { sbLeer(); const e2 = ESPB.edit;
+      conOcupado(async () => { const r = e2.tipo === 'dia' ? await api('esp_sab_guardar', { fecha: e2.fecha, plantillaId: e2.plantillaId, plantilla: e2.plantilla, nota: e2.nota, segmentos: sbPayload(e2.segs, true) })
+          : await api('esp_pla_guardar', { id: e2.id, nombre: e2.nombre, descripcion: e2.descripcion, segmentos: sbPayload(e2.segs, false) });
+        if (r && r.ok) { espPanel(''); ESPB.edit = null; $('esp-aviso').textContent = '✔ Guardado.'; await espSabCargar(); espPintar(); } else res('✖ No se guardó: ' + textoError(r && r.error) + (r && r.detalle ? ' · ' + r.detalle : '')); }); }
   });
   $('btn-pub-subir').onclick = () => conOcupado(pubSubir);
   $('btn-pub-limpiar').onclick = () => { pubCola.forEach(pubLiberar); pubCola = []; pintarCola(); };
