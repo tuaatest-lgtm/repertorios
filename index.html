@@ -1243,15 +1243,15 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   </div>
 
   <div class="card oculto" id="vista-especiales">
-    <h3>🎤 Especiales: programación, candidatos e invitaciones</h3>
-    <div class="botones">
+    <h3>🎤 Especiales: programación, base de datos e invitaciones</h3>
+    <div class="botones" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;">
       <button class="btn-accent btn-small" id="esp-sync" type="button">↻ Sincronizar con el formulario</button>
       <button class="btn-secondary btn-small" id="esp-dup" type="button">🧹 Depurar duplicados</button>
-      <button class="btn-secondary btn-small" id="esp-nuevo" type="button">＋ Agregar a mano</button>
-      <a class="btn-secondary btn-small" id="esp-form" href="https://tuaatest-lgtm.github.io/palermo-worship-formulario/" target="_blank" rel="noopener" style="display:inline-block;">📝 Abrir formulario</a>
+      <button class="btn-secondary btn-small" id="esp-nuevo" type="button">＋ Candidato manual</button>
+      <a class="btn-secondary btn-small" id="esp-form" href="https://tuaatest-lgtm.github.io/palermo-worship-formulario/" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-align:center;">📝 Abrir formulario</a>
     </div>
     <div class="aviso" id="esp-aviso"></div>
-    <div class="botones" id="esp-tabs"><button class="btn-primary btn-small" data-et="sab" type="button">📅 Sábados</button><button class="btn-secondary btn-small" data-et="cand" type="button">Candidatos</button><button class="btn-secondary btn-small" data-et="form" type="button">Inscritos del formulario</button><button class="btn-secondary btn-small" data-et="inv" type="button">Invitaciones</button></div>
+    <div class="botones" id="esp-tabs"><button class="btn-primary btn-small" data-et="sab" type="button">📅 Sábados</button><button class="btn-secondary btn-small" data-et="base" type="button">🗂 Base de datos</button><button class="btn-secondary btn-small" data-et="inv" type="button">✉ Invitaciones</button></div>
     <div id="esp-filtros"><input id="esp-buscar" type="search" placeholder="Buscar nombre, agrupación, correo, teléfono…" autocomplete="off">
       <div class="botones" id="esp-clases"></div></div>
     <div id="esp-lista"></div>
@@ -1472,9 +1472,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxNmIlEVmbM3Z27GGUU3tl4XfneH3ZGuRVWXqr9IAPcEv0_xgWw1-TlrjNoIuA5ldsiqw/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwiRvzSwZ_JiSldY8EzaGInQDyJpuKALXDo7vDPh8lv7hrmvHcwpnKKhbpYeMsc2vCG0w/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.7.0';
+  const VERSION_SERVIDOR_ESPERADA = 'v7.8.0';
   const BUILD_PAGINA = 'página 2026-12-18 · 22:15';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
@@ -4656,6 +4656,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   const espDato = () => { const d = {}; $('esp-panel').querySelectorAll('[data-ef]').forEach(i => { d[i.dataset.ef] = i.value; }); return d; };
   const espPanel = h => { $('esp-panel').innerHTML = h; $('esp-panel').classList.toggle('oculto', !h); if (h) $('esp-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   async function espCargar() {
+    if (ESPS.tab === 'base') return espBaseCargar();
     const r = await api('esp_listar', {});
     if (!r || !r.ok) { $('esp-lista').innerHTML = '<p class="aviso">No se pudo cargar el módulo: ' + esc(r ? textoError(r.error) : (ERR_API || 'sin respuesta del servidor')) + '<br>Causas habituales: (1) el Código.gs nuevo no está publicado como NUEVA VERSIÓN; (2) falta autorizar permisos: en Apps Script ejecute la función <b>autorizarEspeciales</b> y luego publique otra versión.</p>'; return false; }
     ESPS.cand = r.candidatos; ESPS.inv = r.invitaciones; ESPS.clases = r.clases || ESPS.clases; ESPS.acomp = r.acompanamientos || []; espPintar(); return true;
@@ -4664,6 +4665,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     document.querySelectorAll('#esp-tabs [data-et]').forEach(b => { const on = b.dataset.et === ESPS.tab; b.className = (on ? 'btn-primary' : 'btn-secondary') + ' btn-small'; });
     $('esp-filtros').classList.toggle('oculto', ESPS.tab === 'inv' || ESPS.tab === 'sab');
     if (ESPS.tab === 'sab') { espSabPintar(); return; }
+    if (ESPS.tab === 'base') { $('esp-clases').classList.add('oculto'); espBasePintar(); return; }
     if (ESPS.tab === 'form') { $('esp-clases').classList.add('oculto'); espFormPintar(); return; }
     $('esp-clases').classList.remove('oculto');
     const n = c => ESPS.cand.filter(x => x.estado === 'Activo' && (c === 'Todos' || x.clase === c)).length;
@@ -4701,7 +4703,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="esp-env" data-id="' + esc(c.id) + '" type="button">✉ Enviar invitación</button><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div><div class="aviso" id="esp-res"></div>');
   }
   $('btn-especiales').onclick = () => conOcupado(async () => { cerrarPanel(); mostrarVista('vista-especiales'); $('esp-aviso').textContent = ''; espPanel(''); ESPS.tab = 'sab'; $('esp-lista').innerHTML = '<p class="aviso">Cargando programación…</p>'; if (await espCargar()) { await espSabCargar(); espPintar(); } });
-  $('esp-tabs').addEventListener('click', e => { const b = e.target.closest('[data-et]'); if (!b) return; ESPS.tab = b.dataset.et; if (ESPS.tab === 'sab' && !ESPB.data) { conOcupado(async () => { await espSabCargar(); espPintar(); }); return; } if (ESPS.tab === 'form' && !ESPF.length) { conOcupado(async () => { await espFormCargar(); espPintar(); }); return; } espPintar(); });
+  $('esp-tabs').addEventListener('click', e => { const b = e.target.closest('[data-et]'); if (!b) return; ESPS.tab = b.dataset.et; if (ESPS.tab === 'base') { conOcupado(async () => { await espBaseCargar(); }); return; } if (ESPS.tab === 'inv') { conOcupado(async () => { await espCargar(); }); return; } if (ESPS.tab === 'sab' && !ESPB.data) { conOcupado(async () => { await espSabCargar(); espPintar(); }); return; } if (ESPS.tab === 'form' && !ESPF.length) { conOcupado(async () => { await espFormCargar(); espPintar(); }); return; } espPintar(); });
   $('esp-clases').addEventListener('click', e => { const ee = e.target.closest('[data-ee]'); if (ee) { ESPS.est = ee.dataset.ee; espPintar(); return; } const b = e.target.closest('[data-ec]'); if (!b) return; ESPS.clase = b.dataset.ec; espPintar(); });
   $('esp-buscar').addEventListener('input', () => { ESPS.q = $('esp-buscar').value; espPintar(); });
   let ESPF = [];
@@ -4721,7 +4723,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         (f.yaImportado ? '' : '<div class="botones" style="margin-top:6px;"><button class="btn-primary btn-small" data-fi="' + o.k + '" type="button">⬇ Importar este candidato</button></div>') + '</div>'; }).join('');
     const b2 = $('esp-buscar2'); if (b2) b2.oninput = () => { $('esp-buscar').value = b2.value; const pos = b2.selectionStart; espFormPintar(); const n = $('esp-buscar2'); n.focus(); n.setSelectionRange(pos, pos); };
   }
-  $('esp-sync').onclick = () => conOcupado(async () => { $('esp-lista').innerHTML = '<p class="aviso">Cargando inscritos…</p>'; ESPS.tab = 'form'; if (await espFormCargar()) $('esp-aviso').textContent = ''; espPintar(); });
+  $('esp-sync').onclick = () => conOcupado(async () => { ESPS.tab = 'base'; $('esp-aviso').textContent = ''; await espBaseCargar(); });
   const espImportar = (claves) => conOcupado(async () => { const r = await api('esp_importar', { origenes: claves }); if (r && r.ok) { $('esp-aviso').textContent = '✔ Importados ' + r.nuevos + ' registro(s) con todos sus campos' + (r.omitidos ? ' (' + r.omitidos + ' ya estaban)' : '') + '.'; await espCargar(); await espFormCargar(); espPintar(); } else alert('No se pudo importar: ' + textoError(r && r.error)); });
   $('esp-lista').addEventListener('click', e => {
     const one = e.target.closest('[data-fi]'), b = e.target.closest('button'), del = e.target.closest('[data-ec-del]');
@@ -4769,6 +4771,49 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     conOcupado(async () => { const d = espDato(); d.idCand = ok.dataset.id; if (ok.dataset.ev) d.idEvento = ok.dataset.ev; const r = await api('esp_inv_registrar', d);
       if (r && r.ok) { espPanel(''); $('esp-aviso').textContent = '✔ Invitación registrada' + (r.eventoEnlazado ? ' y enlazada al evento del calendario.' : ' (no se encontró un evento del calendario para enlazar).'); ESPS.verif = null; await espCargar(); }
       else $('esp-res').textContent = '✖ ' + textoError(r && r.error) + (r && r.detalle ? ' · ' + r.detalle : ''); });
+  });
+  /* ---------- v7.8.0 · Base de datos unificada ---------- */
+  let ESPBD = null;
+  Object.assign(ESP_COL_COM, { 'Inscrito': '#7c5cff', 'Duplicado': '#7a8699', 'Archivado': '#7a8699' });
+  const ESP_ROT = { 'Inscrito': 'Inscrito', 'Duplicado': 'Depurado (repetido)', 'Enviado para confirmación': 'Enviado para confirmación' };
+  const ESP_TILES = [['Todos', 'Todos'], ['Inscrito', 'Inscritos por pasar'], ['Sin invitar', 'Sin invitar'], ['Invitado', 'Invitados'], ['Enviado para confirmación', 'Enviado a confirmar'], ['Pendiente de confirmar', 'Pendientes'], ['Confirmado', 'Confirmados'], ['Rechazada', 'Rechazaron'], ['Duplicado', 'Depurados']];
+  async function espBaseCargar() {
+    $('esp-lista').innerHTML = '<p class="aviso">Sincronizando con el formulario y cargando la base de datos…</p>';
+    const r = await api('esp_base', {});
+    if (!r || !r.ok) { ESPBD = null; $('esp-lista').innerHTML = '<p class="aviso">No se pudo cargar la base de datos: ' + esc(r ? textoError(r.error) + (r.detalle ? ' — ' + r.detalle : '') : (ERR_API || 'sin respuesta del servidor')) + '<br>Publique el Código.gs como NUEVA VERSIÓN y ejecute <b>autorizarEspeciales</b> en Apps Script.</p>'; return false; }
+    ESPBD = r; ESPS.cand = r.candidatos; ESPS.inv = r.invitaciones; ESPS.clases = r.clases || ESPS.clases; ESPS.acomp = r.acompanamientos || []; espPintar(); return true;
+  }
+  function espBasePintar() {
+    const d = ESPBD; if (!d) return; const sy = d.sync || {}, fl = ESPS.bs || 'Todos', q = estNorm(ESPS.q).trim(), c = d.conteos || {};
+    let h = '<div class="aviso">' + (sy.ok ? '📄 Formulario: leídas <b>' + sy.leidas + '</b> fila(s) de la pestaña «' + esc(sy.hojaOrigen) + '»' + ((sy.pestanas || []).length > 1 ? ' (pestañas con encabezados: ' + esc(sy.pestanas.join(', ')) + ')' : '') + ' · copiadas ahora a la base: <b>' + sy.copiados + '</b>' + (sy.leidas ? '' : '<br>⚠ La hoja del formulario no devolvió registros: revise que la cuenta del script tenga acceso y que el formulario esté guardando.') :
+      '⚠ No se pudo leer el formulario: ' + esc(textoError(sy.error)) + (sy.detalle ? ' — ' + esc(sy.detalle) : '') + '. Se muestra la base ya guardada.') + '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin:8px 0;">' + ESP_TILES.map(k => '<button type="button" class="' + (fl === k[0] ? 'btn-primary' : 'btn-secondary') + ' btn-small" data-bs="' + esc(k[0]) + '" style="padding:8px 4px;text-align:center;line-height:1.2;"><b style="font-size:20px;display:block;">' + (c[k[0]] || 0) + '</b><span style="font-size:11px;">' + esc(k[1]) + '</span></button>').join('') + '</div>' +
+      '<div class="botones"><button class="btn-accent btn-small" id="esp-b-nuevo" type="button">＋ Agregar candidato manual</button>' + (c.Inscrito ? '<button class="btn-primary btn-small" id="esp-b-todos" type="button">⬇ Pasar a candidatos los ' + c.Inscrito + ' inscritos</button>' : '') + '</div>';
+    const l = d.filas.filter(f => (fl === 'Todos' || f.estado === fl) && (!q || estNorm([f.nombre, f.agrupacion, f.correo, f.telefono, f.ciudad].join(' ')).indexOf(q) >= 0));
+    h += '<div class="meta" style="margin:6px 0;">Mostrando <b>' + l.length + '</b> de ' + d.filas.length + ' registro(s)' + (q ? ' · búsqueda «' + esc(ESPS.q) + '»' : '') + '.</div>';
+    h += l.length ? l.map(f => {
+      const btn = [];
+      if (f.estado === 'Inscrito') btn.push('<button class="btn-primary btn-small" data-bi="' + esc(f.origen) + '" type="button">⬇ Pasar a candidatos</button>');
+      if (f.estado === 'Duplicado' && !f.idCand) btn.push('<button class="btn-secondary btn-small" data-bdup="' + esc(f.origen) + '" type="button">No es repetido</button>');
+      if (f.idCand) { if (f.estado !== 'Duplicado' && f.estado !== 'Archivado') btn.push('<button class="btn-primary btn-small" data-ec-inv="' + esc(f.idCand) + '" type="button">✉ Invitar a una fecha</button><button class="btn-secondary btn-small" data-ec-reg="' + esc(f.idCand) + '" type="button">📝 Registrar invitación ya hecha</button>');
+        btn.push('<button class="btn-secondary btn-small" data-ec-ed="' + esc(f.idCand) + '" type="button">Editar</button><button class="btn-danger btn-small" data-ec-del="' + esc(f.idCand) + '" data-n="' + esc(f.agrupacion || f.nombre) + '" type="button">🗑 Eliminar</button>'); }
+      return '<div class="fila" style="display:block;padding:10px 0;"><span class="nombre" style="display:block;">' + esc(f.agrupacion || f.nombre) + ' &nbsp;' + espEstadoChip(ESP_ROT[f.estado] || f.estado).replace(/^<b style="color:([^"]*)">● ([^<]*)<\/b>$/, '<b style="color:$1;">● $2</b>') + '</span>' +
+        '<span class="meta" style="display:block;">' + esc(f.agrupacion ? f.nombre + ' · ' : '') + esc(f.telefono || 'sin teléfono') + (f.alterno ? ' / ' + esc(f.alterno) : '') + ' · ' + esc(f.correo || 'sin correo') + (f.ciudad ? ' · ' + esc(f.ciudad) : '') + (f.integrantes ? ' · ' + esc(f.integrantes) + ' integrantes' : '') + '</span>' +
+        (f.fechas ? '<span class="meta" style="display:block;">Fechas disponibles: ' + esc(f.fechas) + '</span>' : '') +
+        '<span class="meta" style="display:block;">' + (f.tipo === 'manual' ? '✍ agregado a mano' : 'inscrito: ' + esc(String(f.inscrito || '').split(' ')[0])) + (f.idCand ? ' · invitaciones: ' + (f.invitaciones || 0) + ' · participaciones: ' + (f.participaciones || 0) + (f.fechasProgramadas ? ' · programado: ' + esc(f.fechasProgramadas) : '') : '') + (f.duplicadoDe ? ' · repetido de ' + esc(f.duplicadoDe) : '') + '</span>' +
+        (btn.length ? '<div class="botones" style="margin-top:6px;">' + btn.join('') + '</div>' : '') + '</div>'; }).join('') : '<p class="aviso">No hay registros con este filtro' + (q ? ' y esta búsqueda' : '') + '.</p>';
+    $('esp-lista').innerHTML = h;
+  }
+  const espBaseImportar = (claves) => conOcupado(async () => { const r = await api('esp_importar', { origenes: claves }); if (r && r.ok) { $('esp-aviso').textContent = '✔ Pasados a candidatos: ' + r.nuevos + (r.omitidos ? ' (' + r.omitidos + ' ya estaban)' : '') + '.'; await espBaseCargar(); } else alert('No se pudo: ' + textoError(r && r.error)); });
+  $('esp-lista').addEventListener('click', e => {
+    if (ESPS.tab !== 'base') return;
+    const bs = e.target.closest('[data-bs]'), bi = e.target.closest('[data-bi]'), bd = e.target.closest('[data-bdup]'), b = e.target.closest('button');
+    if (bs) { ESPS.bs = bs.dataset.bs; espBasePintar(); return; }
+    if (bi) { espBaseImportar([bi.dataset.bi]); return; }
+    if (bd) { conOcupado(async () => { const r = await api('esp_inscrito_estado', { origen: bd.dataset.bdup, estado: 'Activo' }); if (r && r.ok) { $('esp-aviso').textContent = '✔ Incluido de nuevo en la lista de inscritos.'; await espBaseCargar(); } else alert('No se pudo: ' + textoError(r && r.error)); }); return; }
+    if (!b) return;
+    if (b.id === 'esp-b-nuevo') espEditor();
+    if (b.id === 'esp-b-todos') { const o = ESPBD.filas.filter(f => f.estado === 'Inscrito').map(f => f.origen); if (o.length && confirm('¿Pasar a candidatos los ' + o.length + ' inscritos (sin los repetidos)?')) espBaseImportar(o.slice(0, 500)); }
   });
   $('esp-nuevo').onclick = () => espEditor();
   $('esp-lista').addEventListener('click', e => { const v = e.target.closest('#esp-f-vdup'), k = e.target.closest('[data-fdup]'); if (v) { ESPS.verDup = !ESPS.verDup; espPintar(); return; }
