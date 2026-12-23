@@ -169,6 +169,35 @@
     .menu-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .menu-grid button { margin:0; min-height:64px; text-align:left; display:flex; align-items:center; }
     .menu-grid .ancho { grid-column:1 / -1; }
+    /* v7.9.0 · menú «Más» por tareas */
+    .mn-busca{margin:4px 0 6px}.mn-busca input{width:100%;box-sizing:border-box;margin:0}
+    .mn-grupo.mn-no,.mn-grupo button.mn-no{display:none!important}
+    .menu-grid button .mn-i{font-size:22px;margin-right:10px;flex:0 0 auto}
+    .menu-grid button .mn-t{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
+    .menu-grid button .mn-t b{font-size:15px;line-height:1.2}
+    .menu-grid button .mn-t small{font-size:12px;font-weight:normal;opacity:.85;line-height:1.25}
+    .mn-det summary{cursor:pointer;font-weight:bold;font-size:13px;color:var(--mu);margin:16px 2px 8px;list-style:none}
+    .mn-det summary::-webkit-details-marker{display:none}
+
+    /* v7.9.0 · cuadrícula anual de fechas */
+    #esp-lista .sb-barra{display:flex!important;flex-wrap:wrap!important;gap:6px;align-items:center}#esp-lista .sb-barra button{width:auto!important;min-width:0!important;margin:0!important;flex:0 0 auto}.sb-anio{min-width:52px;text-align:center}
+    .sb-ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;margin:6px 0 10px}
+    .sb-ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+    .sb-meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+    .sb-mes{border:1px solid rgba(128,140,170,.35);border-radius:12px;padding:8px}
+    .sb-mes h4{margin:0 0 6px;font-size:14px;text-align:center;text-transform:capitalize}
+    .sb-sem,.sb-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+    .sb-sem span{font-size:11px;opacity:.7;font-weight:bold}
+    .sb-dias .sb-d{margin:0!important;padding:0!important;min-height:30px!important;width:auto!important;border-radius:6px;border:0!important;font-size:13px;background:transparent;color:inherit;box-shadow:none!important;cursor:pointer;display:block}
+    .sb-dias .sb-d.sb-Disponible{background:#2e9e5b;color:#fff}
+    .sb-dias .sb-d.sb-Programado{background:#e0b400;color:#1b1b1b}
+    .sb-dias .sb-d.sb-Confirmado{background:#d9534f;color:#fff}
+    .sb-dias .sb-d.sb-NoHabilitado{opacity:.6}
+    .sb-dias .sb-d.sb-sab{font-weight:bold}
+    .sb-dias .sb-d.sb-p{opacity:.45}
+    .sb-dias .sb-d.sb-hoy{outline:2px solid #4c8dff;outline-offset:1px}
+    .sb-pie{font-size:11px;margin-top:6px;text-align:center;opacity:.9}
+
     /* ---- Barra inferior ---- */
     #tabbar { position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; justify-content:center; background:var(--s); border-top:1px solid var(--bd); padding:6px 8px calc(6px + env(safe-area-inset-bottom)); }
     #tabbar .tabs { width:100%; max-width:720px; display:flex; gap:4px; }
@@ -430,46 +459,52 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
       <button class="btn-primary oculto" id="btn-estudio" type="button">🎼 Estudio Musical</button>   <!-- v6.1.2: fuera de la superficie (su función vive en la pestaña Partituras de la barra inferior) -->
     </div>
     <div id="bloque-mas">
-      <div class="menu-tit">Para ti</div>
-      <div class="menu-grid" id="grid-parati">
-        <button class="btn-primary" id="btn-stats" type="button">📈 Mi estadística personal</button>
-        <button class="btn-secondary" id="btn-frecuencia" type="button">📊 Frecuencia de cantos e histórico</button>
-        <button class="btn-secondary" id="btn-qr" type="button">📶 QR de la red Wi-Fi</button>
-        <button class="btn-secondary" id="btn-reportes" type="button">💬 Tu opinión <span id="ins-opinion" class="insignia oculto" aria-live="polite"></span></button>
-      </div>
-      <div class="menu-tit oculto">Entrenamiento vocal</div>
-      <div class="menu-grid oculto" id="grid-entren">
-        <button class="btn-accent" id="btn-calent-lib" type="button">🎙 Calentamientos</button>
-      </div>
-      <div class="menu-tit">Programación</div>
-      <div class="menu-grid" id="grid-prog">
-        <button class="btn-accent oculto" id="btn-especiales" data-rol="programa">🎤 Especiales (candidatos e invitaciones)</button>
-        <button class="btn-secondary oculto" id="btn-nuevo-evento" data-rol="programa">🗓 Eventos: crear, modificar y eliminar</button>
-        <button class="btn-secondary oculto" id="btn-nuevo-ensayo" data-rol="programa">🗓 Ensayos: crear, modificar y eliminar</button>
-        <button class="btn-secondary oculto" id="btn-ensambles" data-rol="montaje">🎼 Ensambles (esquemas de montaje)</button>
-        <button class="btn-secondary oculto" id="btn-calent" data-rol="programa">🎙 Gestionar calentamientos (cargar y archivar)</button>
-        <button class="btn-secondary oculto" id="btn-asistencia" data-rol="programa">✅ Informe de asistencia</button>
-        <button class="btn-secondary oculto" id="btn-lista-asist" data-rol="asistencia">📝 Lista de asistencia (marcar por fecha)</button>
-        <button class="btn-secondary oculto" id="btn-clasif" data-rol="programa">🏷️ Clasificar repertorio (propósito y energía)</button>
-        <button class="btn-secondary oculto" id="btn-tabgrupo" data-rol="programa">📊 Tablero de la agrupación y de cada integrante</button>
-      </div>
-      <div class="menu-tit">Administración</div>
-      <div class="menu-grid" id="grid-admin">
-        <button class="btn-dark oculto" id="btn-sync" data-rol="sync">🔄 Sincronizar Catálogo de Recursos</button>
-        <button class="btn-dark oculto" id="btn-actualizar" data-rol="programa">🔄 Actualizar contenido (Drive)</button>
-        <div id="actualizar-res" class="aviso oculto" style="text-align:left;"></div>
-        <button class="btn-secondary oculto" id="btn-sync-previa" data-rol="sync">🔎 Vista previa de la sincronización (no cambia nada)</button>
-        <button class="btn-secondary oculto" id="btn-sync-diag" data-rol="sync">🩺 Diagnóstico del catálogo (pestañas, columnas y carpeta de Drive)</button>
-        <button class="btn-secondary oculto" id="btn-publicidad" data-rol="publicidad">🖼️ Subir publicidad</button>
-        <button class="btn-primary oculto" id="btn-usuarios" data-rol="gestionar">👥 Usuarios</button>
-        <button class="btn-primary oculto" id="btn-seguimiento" data-rol="gestionar">📋 Seguimiento de participación (W1 / W2)</button>
-        <button class="btn-secondary oculto" id="btn-rendimiento" data-rol="gestionar" type="button">⏱ Rendimiento de esta sesión</button>
-        <button class="btn-secondary oculto" id="btn-guia-toggle" data-rol="admin" type="button">🧭 Guía de preparación</button>
-        <button class="btn-secondary oculto" id="btn-correo" data-rol="admin">✉️ Correo remitente</button>
-      </div>
+      <div class="mn-busca"><input id="mn-buscar" type="search" placeholder="🔎 Buscar una función…" aria-label="Buscar una función del menú" autocomplete="off" maxlength="40"><div id="mn-vacio" class="aviso oculto">No hay funciones con ese texto.</div></div>
+      <section class="mn-grupo" id="mn-parati"><div class="menu-tit">Para ti</div>
+      <div class="menu-grid">
+        <button class="btn-primary" id="btn-stats" type="button"><span class="mn-i" aria-hidden="true">📈</span><span class="mn-t"><b>Mi estadística</b><small>Tu avance y tu participación</small></span></button>
+        <button class="btn-secondary" id="btn-frecuencia" type="button"><span class="mn-i" aria-hidden="true">📊</span><span class="mn-t"><b>Cantos más usados</b><small>Frecuencia e histórico</small></span></button>
+        <button class="btn-secondary" id="btn-reportes" type="button"><span class="mn-i" aria-hidden="true">💬</span><span class="mn-t"><b>Tu opinión <span id="ins-opinion" class="insignia oculto" aria-live="polite"></span></b><small>Sugerencias y reportes</small></span></button>
+        <button class="btn-secondary" id="btn-qr" type="button"><span class="mn-i" aria-hidden="true">📶</span><span class="mn-t"><b>Wi-Fi de la iglesia</b><small>Código QR para conectarse</small></span></button>
+      </div></section>
+      <section class="mn-grupo" id="mn-prog"><div class="menu-tit">Programar</div>
+      <div class="menu-grid">
+        <button class="btn-accent oculto ancho" id="btn-especiales" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🎤</span><span class="mn-t"><b>Especiales</b><small>Inscritos, invitaciones y programación de sábados</small></span></button>
+        <button class="btn-secondary oculto" id="btn-nuevo-evento" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🗓</span><span class="mn-t"><b>Eventos</b><small>Crear, modificar y eliminar</small></span></button>
+        <button class="btn-secondary oculto" id="btn-nuevo-ensayo" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🕘</span><span class="mn-t"><b>Ensayos</b><small>Crear, modificar y eliminar</small></span></button>
+        <button class="btn-secondary oculto" id="btn-ensambles" data-rol="montaje" type="button"><span class="mn-i" aria-hidden="true">🎼</span><span class="mn-t"><b>Ensambles</b><small>Esquemas de montaje</small></span></button>
+      </div></section>
+      <section class="mn-grupo" id="mn-seg"><div class="menu-tit">Asistencia y seguimiento</div>
+      <div class="menu-grid">
+        <button class="btn-secondary oculto" id="btn-lista-asist" data-rol="asistencia" type="button"><span class="mn-i" aria-hidden="true">📝</span><span class="mn-t"><b>Pasar lista</b><small>Marcar asistencia por fecha</small></span></button>
+        <button class="btn-secondary oculto" id="btn-asistencia" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">✅</span><span class="mn-t"><b>Informe de asistencia</b><small>Por sesión y por persona</small></span></button>
+        <button class="btn-secondary oculto" id="btn-tabgrupo" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">📊</span><span class="mn-t"><b>Tablero del grupo</b><small>De la agrupación y de cada integrante</small></span></button>
+        <button class="btn-primary oculto" id="btn-seguimiento" data-rol="gestionar" type="button"><span class="mn-i" aria-hidden="true">📋</span><span class="mn-t"><b>Participación W1 / W2</b><small>Seguimiento por Worship</small></span></button>
+      </div></section>
+      <section class="mn-grupo" id="mn-cont"><div class="menu-tit">Repertorio y contenido</div>
+      <div id="actualizar-res" class="aviso oculto" style="text-align:left;"></div>
+      <div class="menu-grid">
+        <button class="btn-secondary oculto" id="btn-clasif" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🏷️</span><span class="mn-t"><b>Clasificar repertorio</b><small>Propósito y energía</small></span></button>
+        <button class="btn-secondary oculto" id="btn-calent" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🎙</span><span class="mn-t"><b>Calentamientos</b><small>Cargar y archivar</small></span></button>
+        <button class="btn-dark oculto" id="btn-actualizar" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🔄</span><span class="mn-t"><b>Actualizar contenido</b><small>Traer lo nuevo de Drive</small></span></button>
+        <button class="btn-dark oculto" id="btn-sync" data-rol="sync" type="button"><span class="mn-i" aria-hidden="true">🔄</span><span class="mn-t"><b>Sincronizar catálogo</b><small>Recursos y partituras</small></span></button>
+        <button class="btn-secondary oculto" id="btn-publicidad" data-rol="publicidad" type="button"><span class="mn-i" aria-hidden="true">🖼️</span><span class="mn-t"><b>Subir publicidad</b><small>Imágenes del inicio</small></span></button>
+      </div></section>
+      <section class="mn-grupo" id="mn-admin"><div class="menu-tit">Administración</div>
+      <div class="menu-grid">
+        <button class="btn-primary oculto" id="btn-usuarios" data-rol="gestionar" type="button"><span class="mn-i" aria-hidden="true">👥</span><span class="mn-t"><b>Usuarios</b><small>Integrantes, cargos y permisos</small></span></button>
+        <button class="btn-secondary oculto" id="btn-correo" data-rol="admin" type="button"><span class="mn-i" aria-hidden="true">✉️</span><span class="mn-t"><b>Correo remitente</b><small>Cuenta que envía los correos</small></span></button>
+        <button class="btn-secondary oculto" id="btn-guia-toggle" data-rol="admin" type="button"><span class="mn-i" aria-hidden="true">🧭</span><span class="mn-t"><b>Guía de preparación</b><small>Encender o apagar</small></span></button>
+      </div></section>
+      <section class="mn-grupo" id="mn-diag"><details class="mn-det"><summary>🩺 Diagnóstico y herramientas técnicas</summary>
+      <div class="menu-grid">
+        <button class="btn-secondary oculto" id="btn-sync-previa" data-rol="sync" type="button"><span class="mn-i" aria-hidden="true">🔎</span><span class="mn-t"><b>Vista previa de sincronización</b><small>No cambia nada</small></span></button>
+        <button class="btn-secondary oculto" id="btn-sync-diag" data-rol="sync" type="button"><span class="mn-i" aria-hidden="true">🩺</span><span class="mn-t"><b>Diagnóstico del catálogo</b><small>Pestañas, columnas y Drive</small></span></button>
+        <button class="btn-secondary oculto" id="btn-rendimiento" data-rol="gestionar" type="button"><span class="mn-i" aria-hidden="true">⏱</span><span class="mn-t"><b>Rendimiento</b><small>De esta sesión</small></span></button>
+      </div></details></section>
+      <div class="menu-tit oculto"></div><div class="menu-grid oculto" id="grid-entren"><button class="btn-accent" id="btn-calent-lib" type="button">🎙 Calentamientos</button></div>
     </div>
   </div>
-
   <!-- Calentamientos (gestión) -->
   <div class="card oculto" id="vista-calent">
     <h3>🎙 Calentamientos vocales</h3>
@@ -1472,10 +1507,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwiRvzSwZ_JiSldY8EzaGInQDyJpuKALXDo7vDPh8lv7hrmvHcwpnKKhbpYeMsc2vCG0w/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbx7d6acGzyFox00ZIgDJ7qNOiyGQoePfe12EeAdc9V8tZAo1NN71ZmuqrLs_VjzmQIHVw/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.8.0';
-  const BUILD_PAGINA = 'página 2026-12-18 · 22:15';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.9.0';
+  const BUILD_PAGINA = 'página 2026-12-22 · 21:40';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -1555,7 +1590,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     QR_NO_DISPONIBLE: 'El QR publicado ya no está disponible.',
     SOLO_IMAGENES: 'El archivo no es una imagen válida (JPG, PNG, WEBP o GIF).',
     TIENE_INVITACIONES: 'Esa persona tiene invitaciones vigentes: cancélelas primero.', HOJA_FORMULARIO_NO_ACCESIBLE: 'El script no puede abrir la hoja del formulario (comparta la hoja con la cuenta dueña del Apps Script).', NADA_SELECCIONADO: 'Marque al menos un inscrito.', FALTA_NOMBRE: 'Escriba el nombre.', CANDIDATO_NO_ENCONTRADO: 'No se encontró el registro.', CANDIDATO_SIN_CORREO: 'Esta persona no tiene un correo válido: edítela primero.', FECHA_INVALIDA: 'Elija la fecha.', HORARIO_INVALIDO: 'Revise las horas (la final debe ser posterior a la inicial).',
-    FECHA_PASADA: 'La fecha ya pasó.', INVITACION_YA_EXISTE: 'Ya hay una invitación vigente para esa persona en esa fecha.', INVITACION_NO_ENCONTRADA: 'No se encontró la invitación.', INVITACION_NO_PENDIENTE: 'La invitación ya no está pendiente.', INVITACION_NO_ACEPTADA: 'Solo se puede recordar una invitación ya aceptada.', BASE_PUBLICA: 'La hoja base está compartida con «cualquier persona con el enlace»: cámbiela a «Restringido» y sincronice de nuevo.', ESP_DB_NO_ACCESIBLE: 'No se puede abrir la hoja base de especiales (revise el ID y que la cuenta del script tenga acceso).', ESTADO_INVALIDO: 'Estado no válido.', CALENDARIO_NO_ACCESIBLE: 'La cuenta del script no puede abrir el calendario.', SEGMENTO_NO_ENCONTRADO: 'Ese especial ya no está en la fecha: recargue la programación.', SEGMENTO_SIN_PERSONA: 'Primero asigne y guarde una persona en ese especial.', URL_NO_DISPONIBLE: 'El servidor no conoce la URL de la aplicación web: publique la implementación y abra la app desde esa URL.', SIN_CONTACTO: 'La persona no tiene correo ni teléfono válidos.', SEGMENTOS_INVALIDOS: 'La estructura del día no es válida.', DEMASIADOS_SEGMENTOS: 'Máximo 12 especiales por día o plantilla.', SEGMENTO_SIN_NOMBRE: 'Todos los especiales necesitan un nombre.', CANDIDATO_NO_VALIDO: 'Esa persona no está activa en la base de candidatos.', PLANTILLA_NO_ENCONTRADA: 'La plantilla ya no existe.', PLANTILLA_REPETIDA: 'Ya existe una plantilla con ese nombre.', DEMASIADAS_PLANTILLAS: 'Se alcanzó el máximo de plantillas.', SIN_FECHAS: 'Marque al menos una fecha.', DEMASIADAS_FECHAS: 'Máximo 60 fechas por vez.', SABADO_CON_ASIGNACIONES: 'Esa fecha tiene asignaciones; confirme para quitarla.', SABADO_NO_ENCONTRADO: 'Esa fecha no tiene estructura.', DEMASIADOS_SABADOS: 'Se alcanzó el máximo de fechas programadas.', NOMBRE_OBLIGATORIO: 'El nombre es obligatorio.',
+    FECHA_PASADA: 'La fecha ya pasó.', MEDIO_INVALIDO: 'Elija cómo confirmó la persona (llamada, WhatsApp, en persona u otro).', INVITACION_YA_EXISTE: 'Ya hay una invitación vigente para esa persona en esa fecha.', INVITACION_NO_ENCONTRADA: 'No se encontró la invitación.', INVITACION_NO_PENDIENTE: 'La invitación ya no está pendiente.', INVITACION_NO_ACEPTADA: 'Solo se puede recordar una invitación ya aceptada.', BASE_PUBLICA: 'La hoja base está compartida con «cualquier persona con el enlace»: cámbiela a «Restringido» y sincronice de nuevo.', ESP_DB_NO_ACCESIBLE: 'No se puede abrir la hoja base de especiales (revise el ID y que la cuenta del script tenga acceso).', ESTADO_INVALIDO: 'Estado no válido.', CALENDARIO_NO_ACCESIBLE: 'La cuenta del script no puede abrir el calendario.', SEGMENTO_NO_ENCONTRADO: 'Ese especial ya no está en la fecha: recargue la programación.', SEGMENTO_SIN_PERSONA: 'Primero asigne y guarde una persona en ese especial.', URL_NO_DISPONIBLE: 'El servidor no conoce la URL de la aplicación web: publique la implementación y abra la app desde esa URL.', SIN_CONTACTO: 'La persona no tiene correo ni teléfono válidos.', SEGMENTOS_INVALIDOS: 'La estructura del día no es válida.', DEMASIADOS_SEGMENTOS: 'Máximo 12 especiales por día o plantilla.', SEGMENTO_SIN_NOMBRE: 'Todos los especiales necesitan un nombre.', CANDIDATO_NO_VALIDO: 'Esa persona no está activa en la base de candidatos.', PLANTILLA_NO_ENCONTRADA: 'La plantilla ya no existe.', PLANTILLA_REPETIDA: 'Ya existe una plantilla con ese nombre.', DEMASIADAS_PLANTILLAS: 'Se alcanzó el máximo de plantillas.', SIN_FECHAS: 'Marque al menos una fecha.', DEMASIADAS_FECHAS: 'Máximo 60 fechas por vez.', SABADO_CON_ASIGNACIONES: 'Esa fecha tiene asignaciones; confirme para quitarla.', SABADO_NO_ENCONTRADO: 'Esa fecha no tiene estructura.', DEMASIADOS_SABADOS: 'Se alcanzó el máximo de fechas programadas.', NOMBRE_OBLIGATORIO: 'El nombre es obligatorio.',
     FALTA_MOTIVO: 'Escriba el motivo.', FUSION_INVALIDA: 'Selección de fusión no válida.', SIN_URL_WEBAPP: 'La aplicación web no tiene URL publicada.', CALENDARIO_FALLO: 'No se pudo crear el evento en el calendario (¿permiso de edición del calendario?).', HOJA_FORMULARIO_SIN_COLUMNAS: 'No se reconocieron las columnas de la hoja del formulario.', DEMASIADOS_REGISTROS: 'Demasiados registros.',
     IMAGEN_NO_ENCONTRADA: 'Esa imagen ya no está en la carpeta (¿otra persona la movió?). Actualice la lista.',
     IMAGEN_MUY_GRANDE: 'La imagen pesa más de 3 MB.',
@@ -1801,6 +1836,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
           (need === 'montaje' && permisos.reordenar) || (need === 'asistencia' && permisos.asistencia) || (need === 'gestionar' && permisos.gestionar) || (need === 'publicidad' && permisos.publicidad);
         b.classList.toggle('oculto', !ok);
       });
+      if (typeof ajustarBloques === 'function') ajustarBloques();
       const sinCalent = !permisos.programar && r.clasificacion && r.clasificacion.tipo === 'instrumentista';     // el calentamiento vocal no aplica a instrumentistas
       document.querySelector('#tabbar .tab[data-tab="calentar"]').classList.toggle('oculto', !!sinCalent);
       GUIA_ACTIVA = r.guiaActiva !== false; pintarToggleGuia();
@@ -3178,12 +3214,23 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     }
   }));
   new MutationObserver(() => $('tabbar').classList.toggle('oculto', $('menu').classList.contains('oculto'))).observe($('menu'), { attributes: true, attributeFilter: ['class'] });
-  function ajustarBloques() {      // oculta los títulos de bloques sin botones visibles para este rol
-    ['grid-prog', 'grid-admin'].forEach(id => {
-      const g = $(id), vis = Array.prototype.some.call(g.children, b => !b.classList.contains('oculto'));
-      g.classList.toggle('oculto', !vis); g.previousElementSibling.classList.toggle('oculto', !vis);
+  function ajustarBloques() {      // v7.9.0: oculta los grupos sin botones visibles para este rol (o que no coinciden con la búsqueda)
+    const q = (($('mn-buscar') || {}).value || '').toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    let hay = false;
+    document.querySelectorAll('#bloque-mas .mn-grupo').forEach(sec => {
+      let vis = 0;
+      sec.querySelectorAll('button').forEach(bt => {
+        const coincide = !q || bt.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(q) >= 0;
+        bt.classList.toggle('mn-no', !coincide);
+        if (coincide && !bt.classList.contains('oculto')) vis++;
+      });
+      sec.classList.toggle('mn-no', !vis); if (vis) hay = true;
+      const d = sec.querySelector('details'); if (d && q && vis) d.setAttribute('open', '');
     });
+    $('mn-vacio').classList.toggle('oculto', hay || !q);
   }
+  $('mn-buscar').addEventListener('input', ajustarBloques);
+
 
   /* ---- Inicio ---- */
   let iniEvento = null;
@@ -3460,7 +3507,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   /* ---------------- v6.5.0: interruptor de la guía + seguimiento de participación ---------------- */
   function pintarToggleGuia() {
-    const b = $('btn-guia-toggle'); if (b) b.textContent = GUIA_ACTIVA ? '🧭 Guía de preparación: ENCENDIDA (pulse para apagarla)' : '🧭 Guía de preparación: APAGADA (pulse para encenderla)';
+    const b = $('btn-guia-toggle'); if (b) { const sm = b.querySelector('small'); if (sm) sm.textContent = GUIA_ACTIVA ? 'ENCENDIDA · pulse para apagarla' : 'APAGADA · pulse para encenderla'; }
     if (!GUIA_ACTIVA) { document.querySelectorAll('#ini-guia,[data-guia-abrir]').forEach(x => x.classList.add('oculto')); $('vista-guia').classList.add('oculto'); }
   }
   $('btn-guia-toggle').onclick = () => conOcupado(async () => {
@@ -4675,7 +4722,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (ESPS.tab === 'inv') {
       $('esp-lista').innerHTML = '<div class="botones"><button class="btn-accent btn-small" id="esp-verif" type="button">🔍 Verificar calendario (respuestas de los invitados)</button><button class="btn-secondary btn-small" id="esp-verifc" type="button">✉ Verificar correos (enviados / respuestas)</button></div><div id="esp-verif-res">' + espVerifHtml() + '</div>' + (ESPS.inv.length ? ESPS.inv.slice().sort((a, b) => a.fecha < b.fecha ? 1 : -1).map(i => '<div class="fila" style="display:block;padding:8px 0;"><span class="nombre" style="display:block;">' + esc(i.agrupacion || i.nombre) + ' · ' + espEstadoChip(i.estadoCom || i.estado) + (i.estado === 'Enviada' ? ' <small>(' + (i.diasSinRespuesta || 0) + ' día(s) sin respuesta)</small>' : '') + '</span>' +
         '<span class="meta">' + esc(i.fecha) + ' · ' + esc(i.horaIni) + '–' + esc(i.horaFin) + ' · ' + esc(i.personas || '?') + ' pers. · ' + esc(i.acompanamiento || '—') + (i.enCalendario ? ' · 📅 en el calendario' : '') + (i.estado === 'Aceptada' ? (i.titulos && i.enlacePistas ? ' · 🎵 información completa' : ' · ⚠ falta ' + [!i.titulos ? 'títulos' : '', !i.enlacePistas ? 'pistas' : ''].filter(Boolean).join(' y ')) : '') + (i.nota ? ' · ' + esc(i.nota) : '') + '</span>' +
-        '<div class="botones" style="margin-top:6px;">' + (i.estado === 'Aceptada' || i.estado === 'Enviada' ? '<button class="btn-secondary btn-small" data-ei-rec="' + esc(i.id) + '" type="button">✉ ' + (i.estado === 'Enviada' ? 'Recordar confirmación' : 'Recordar') + '</button>' : '') + (i.estado === 'Enviada' ? '<button class="btn-secondary btn-small" data-ei-re="' + esc(i.id) + '" type="button">Reenviar correo</button><button class="btn-secondary btn-small" data-ei-ok="' + esc(i.id) + '" type="button">Registrar «acepta»</button><button class="btn-secondary btn-small" data-ei-no="' + esc(i.id) + '" type="button">Registrar «no puede»</button>' : '') +
+        '<div class="botones" style="margin-top:6px;">' + (i.estado === 'Aceptada' || i.estado === 'Enviada' ? '<button class="btn-secondary btn-small" data-ei-rec="' + esc(i.id) + '" type="button">✉ ' + (i.estado === 'Enviada' ? 'Recordar confirmación' : 'Recordar') + '</button>' : '') + (i.estado === 'Enviada' ? '<button class="btn-secondary btn-small" data-ei-re="' + esc(i.id) + '" type="button">Reenviar correo</button><button class="btn-secondary btn-small" data-ei-ok="' + esc(i.id) + '" type="button">✔ Confirmar manualmente</button><button class="btn-secondary btn-small" data-ei-no="' + esc(i.id) + '" type="button">Registrar «no puede»</button>' : '') +
         (i.estado !== 'Cancelada' && i.estado !== 'Rechazada' ? '<button class="btn-danger btn-small" data-ei-ca="' + esc(i.id) + '" type="button">Cancelar</button>' : '') + (i.wa ? '<a class="btn-secondary btn-small" href="' + esc(i.wa) + '" target="_blank" rel="noopener" style="display:inline-block;">WhatsApp</a>' : '') + '</div></div>').join('') : '<p class="aviso">Aún no hay invitaciones.</p>');
       return;
     }
@@ -4831,7 +4878,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const hacer = (acc, dat, msg) => conOcupado(async () => { const r = await api(acc, dat); if (r && r.ok) { $('esp-aviso').textContent = '✔ ' + msg + (r.correoEnviado === false ? ' (el correo no pudo enviarse: avise por WhatsApp)' : ''); if (r.wa) window.open(r.wa, '_blank', 'noopener'); await espCargar(); } else alert('No se pudo: ' + textoError(r && r.error) + (r && r.detalle ? ' · ' + r.detalle : '')); });
     if (re) hacer('esp_reenviar', { id: re.dataset.eiRe }, 'Correo reenviado.');
     const rc = e.target.closest('[data-ei-rec]'); if (rc) hacer('esp_recordar', { id: rc.dataset.eiRec }, 'Recordatorio enviado por correo (se abre WhatsApp para avisar también por ahí).');
-    if (ok && confirm('¿Registrar que la persona ACEPTÓ (por WhatsApp o llamada)? Se programará en el calendario y se le enviará la confirmación.')) hacer('esp_responder_manual', { id: ok.dataset.eiOk, acepta: true }, 'Aceptación registrada y programada en el calendario.');
+    if (ok) { const iv0 = (ESPS.inv || []).filter(x => x.id === ok.dataset.eiOk)[0] || {}; espConfPanel({ idInv: ok.dataset.eiOk }, (iv0.agrupacion || iv0.nombre || '') + (iv0.fecha ? ' · ' + sbFechaTxt(iv0.fecha) : '')); return; }
     if (no) { const m = prompt('Motivo (opcional):', ''); if (m !== null) hacer('esp_responder_manual', { id: no.dataset.eiNo, acepta: false, motivo: m }, 'Respuesta registrada.'); }
     if (ca) { const m = prompt('Motivo de la cancelación (se le explicará a la persona en el correo de excusas):', ''); if (m && m.trim()) hacer('esp_cancelar', { id: ca.dataset.eiCa, motivo: m }, 'Cancelada. Se envió el correo de excusas (se abre WhatsApp con el mensaje listo).'); }
   });
@@ -4847,7 +4894,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       if (r && r.ok) { fu.closest('[data-dg]').remove(); $('esp-aviso').textContent = '✔ Fusionado.'; await espCargar(); } else alert('No se pudo: ' + textoError(r && r.error)); });
   });
   /* ---------- v7.5.0 · Programación de sábados: estructura por fecha, programación manual de cantantes y solicitud de piezas ---------- */
-  const ESPB = { data: null, filtro: 'inc', semanas: 52, edit: null, diaPrev: null };
+  const ESPB = { data: null, filtro: 'inc', semanas: 52, edit: null, diaPrev: null, vista: 'cuadricula', anio: new Date().getFullYear() };
   const SB_COL = { Completo: '#2e9e5b', Incompleto: '#d9a21b', Roja: '#d9534f', SinEstructura: '#7a8699' };
   const SB_TXT = { Completo: '✅ Completo', Incompleto: '🟡 Programado incompleto', SinEstructura: '⚪ Sin estructura' };
   const sbColor = x => x.estado === 'Incompleto' && x.llenos === 0 ? SB_COL.Roja : SB_COL[x.estado];
@@ -4860,9 +4907,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   const sbCopiar = (segs, conAsig, limpiarIds) => (segs || []).map(s => ({ id: limpiarIds ? '' : (s.id || ''), nombre: s.nombre, parte: s.parte, horaIni: s.horaIni, horaFin: s.horaFin,
     asig: conAsig && s.asig ? { id: s.asig.id, nombre: s.asig.nombre, agrupacion: s.asig.agrupacion, correo: s.asig.correo, telefono: s.asig.telefono } : null, asigOrig: conAsig && !limpiarIds && s.asig ? s.asig.id : '',
     piezas: conAsig ? (s.piezas || '') : '', posicion: conAsig ? (s.posicion || '') : '', cal: conAsig && !limpiarIds ? (s.cal || null) : null,
-    solicitadaEn: conAsig && !limpiarIds ? (s.solicitadaEn || '') : '', respondidaEn: conAsig && !limpiarIds ? (s.respondidaEn || '') : '' }));
+    solicitadaEn: conAsig && !limpiarIds ? (s.solicitadaEn || '') : '', respondidaEn: conAsig && !limpiarIds ? (s.respondidaEn || '') : '',
+    estadoSeg: conAsig && !limpiarIds ? (s.estadoSeg || '') : '', confirmada: conAsig && !limpiarIds ? !!s.confirmada : false, confirmado: conAsig && !limpiarIds ? (s.confirmado || null) : null }));
   async function espSabCargar() {
-    const r = await api('esp_sab_listar', { semanas: ESPB.semanas });
+    const r = await api('esp_sab_listar', ESPB.vista === 'cuadricula' ? { anio: ESPB.anio } : { semanas: ESPB.semanas });
     if (!r || !r.ok) { ESPB.data = null; $('esp-lista').innerHTML = '<p class="aviso">No se pudo cargar la programación: ' + esc(r ? textoError(r.error) : (ERR_API || 'sin respuesta del servidor')) + '<br>Si es la primera vez, publique el Código.gs como NUEVA VERSIÓN y ejecute <b>autorizarEspeciales</b>.</p>'; return false; }
     ESPB.data = r; return true;
   }
@@ -4872,13 +4920,13 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const piezas = s.llena ? (s.conPiezas ? ' · 🎵 ' + esc(s.piezas) : ' · <b style="color:#d9a21b;">⚠ faltan piezas</b>') : '';
     return '<div class="meta" style="padding:2px 0 2px 26px;">' + esc(s.horaIni) + '–' + esc(s.horaFin) + ' · ' + (s.parte === 'Otro' ? '' : esc(s.parte) + ' · ') + esc(s.nombre) + ': ' + quien + piezas + estado + '</div>';
   }
-  function espSabPintar() {
+  function espSabPintarLista() {
     const d = ESPB.data; if (!d) return;
     const r = d.resumen, fl = ESPB.filtro;
     const pasa = x => fl === 'todos' || (fl === 'inc' && x.estado === 'Incompleto') || (fl === 'comp' && x.estado === 'Completo') || (fl === 'sin' && x.estado === 'SinEstructura');
     const lista = d.fechas.filter(pasa);
     const chip = (k, tx, c) => '<button type="button" class="' + (fl === k ? 'btn-primary' : 'btn-secondary') + ' btn-small" data-sbf="' + k + '">' + tx + ' (' + c + ')</button>';
-    let h = (d.calendarioOk ? '' : '<div class="aviso">⚠ No se pudo leer el calendario de música (' + esc(d.calendarioError) + '). Se muestran solo las asignaciones guardadas aquí.</div>') +
+    let h = sbBarraVista() + (d.calendarioOk ? '' : '<div class="aviso">⚠ No se pudo leer el calendario de música (' + esc(d.calendarioError) + '). Se muestran solo las asignaciones guardadas aquí.</div>') +
       '<div class="aviso"><b>' + r.incompletos + '</b> fecha(s) programada(s) incompleta(s) · <b>' + r.completos + '</b> completa(s) · ' + r.sinEstructura + ' sin estructura. Faltan <b>' + r.sinPersona + '</b> persona(s) y <b>' + r.sinPiezas + '</b> lista(s) de piezas. «Completo» = persona asignada + piezas. Del ' + esc(sbFechaTxt(d.desde)) + ' al ' + esc(sbFechaTxt(d.hasta)) + '.</div>' +
       '<div class="botones">' + chip('inc', 'Programados incompletos', r.incompletos) + chip('comp', 'Completos', r.completos) + chip('sin', 'Sin estructura', r.sinEstructura) + chip('todos', 'Todos', d.fechas.length) + '</div>' +
       '<div class="botones" style="margin-top:6px;"><button class="btn-secondary btn-small" id="sb-fecha" type="button">📅 Ir a una fecha</button></div>';
@@ -4893,6 +4941,66 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       '<div class="botones" style="margin-top:6px;"><select id="sb-aplpla">' + ps.map(p => '<option value="' + esc(p.id) + '">' + esc(p.nombre) + '</option>').join('') + (ps.length ? '' : '<option value="__reg">Sábado regular (propuesta)</option>') + '</select>' +
       '<button class="btn-accent btn-small" id="sb-apl" type="button">Dar estructura</button><button class="btn-secondary btn-small" id="sb-marcar" type="button">Marcar las visibles sin estructura</button><button class="btn-secondary btn-small" id="sb-pla" type="button">⚙ Administrar estructuras</button></div></div>';
     $('esp-lista').innerHTML = h;
+  }
+  const SB_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const SB_EST = { Disponible: 'Disponible (verde)', Programado: 'Programado, sin confirmar (amarillo)', Confirmado: 'Confirmado (rojo)', NoHabilitado: 'No habilitado' };
+  function sbBarraVista() {
+    const c = ESPB.vista === 'cuadricula';
+    return '<div class="botones sb-barra"><button type="button" class="' + (c ? 'btn-primary' : 'btn-secondary') + ' btn-small" data-sbv="cuadricula">▦ Cuadrícula</button><button type="button" class="' + (!c ? 'btn-primary' : 'btn-secondary') + ' btn-small" data-sbv="lista">☰ Lista</button>' +
+      (c ? '<button type="button" class="btn-secondary btn-small" data-sba="-1" aria-label="Año anterior">‹</button><b class="sb-anio">' + ESPB.anio + '</b><button type="button" class="btn-secondary btn-small" data-sba="1" aria-label="Año siguiente">›</button>' : '') +
+      '<button class="btn-accent btn-small" id="sb-hab" type="button">＋ Habilitar días</button></div>';
+  }
+  function espSabPintar() { if (!ESPB.data) return; if (ESPB.vista === 'cuadricula') sbCuadriculaPintar(); else espSabPintarLista(); }
+  function sbCuadriculaPintar() {
+    const d = ESPB.data, A = ESPB.anio, mapa = {}, p2 = n => String(n).padStart(2, '0'); d.fechas.forEach(x => { mapa[x.fecha] = x; });
+    let h = sbBarraVista() + (d.calendarioOk ? '' : '<div class="aviso">⚠ No se pudo leer el calendario de música (' + esc(d.calendarioError) + '). Se muestran solo las fechas guardadas aquí.</div>') +
+      '<div class="sb-ley"><span><i style="background:#2e9e5b"></i>Disponible</span><span><i style="background:#e0b400"></i>Programado sin confirmar</span><span><i style="background:#d9534f"></i>Confirmado</span><span><i style="background:transparent;border:1px solid #7a8699"></i>No habilitado</span></div>' +
+      '<div class="meta" style="margin-bottom:8px;">Toque una fecha para programarla o editarla. Toque un día no habilitado (por ejemplo, entre semana) para habilitarlo.</div><div class="sb-meses">';
+    for (let m = 0; m < 12; m++) {
+      const dow = (new Date(Date.UTC(A, m, 1)).getUTCDay() + 6) % 7, nd = new Date(Date.UTC(A, m + 1, 0)).getUTCDate(); let cel = '', c = { Disponible: 0, Programado: 0, Confirmado: 0 }, sabs = 0;
+      for (let i = 0; i < dow; i++) cel += '<span></span>';
+      for (let k = 1; k <= nd; k++) {
+        const f = A + '-' + p2(m + 1) + '-' + p2(k), x = mapa[f], est = x && x.habilitado ? x.estadoCal : 'NoHabilitado', esSab = (dow + k - 1) % 7 === 5, pas = f < d.hoy;
+        if (esSab) sabs++; if (c[est] != null) c[est]++;
+        const cls = 'sb-d sb-' + est + (pas ? ' sb-p' : '') + (f === d.hoy ? ' sb-hoy' : '') + (esSab ? ' sb-sab' : '');
+        const tit = sbFechaTxt(f) + ' · ' + SB_EST[est] + (x && x.nota ? ' · ' + x.nota : '');
+        cel += (est === 'NoHabilitado' && pas) ? '<span class="' + cls + '" title="' + esc(tit) + '" style="display:block;line-height:30px;">' + k + '</span>' : '<button type="button" class="' + cls + '" data-sbd="' + f + '" title="' + esc(tit) + '" aria-label="' + esc(tit) + '">' + k + '</button>';
+      }
+      h += '<div class="sb-mes"><h4>' + SB_MESES[m] + '</h4><div class="sb-sem"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="sb-dias">' + cel + '</div>' +
+        '<div class="sb-pie">' + sabs + ' sábados · 🟢 ' + c.Disponible + ' · 🟡 ' + c.Programado + ' · 🔴 ' + c.Confirmado + '</div></div>';
+    }
+    h += '</div>';
+    const pend = []; d.fechas.forEach(x => { if (x.fecha >= d.hoy) x.segmentos.forEach(s => { if (s.asig && s.id && s.estadoSeg === 'Programado') pend.push({ f: x.fecha, s: s }); }); });
+    h += '<div class="grupo" style="margin-top:12px;"><b>🟡 Por confirmar (' + pend.length + ')</b><div class="meta">Personas programadas que aún no confirman. Si ya le confirmaron por llamada, WhatsApp o en persona, use «Confirmar manualmente».</div>' +
+      (pend.length ? pend.slice(0, 40).map(p => '<div class="fila" style="display:block;padding:6px 0;"><span class="nombre" style="display:block;">' + esc(sbFechaTxt(p.f)) + ' · ' + esc(p.s.asig.agrupacion || p.s.asig.nombre) + '</span><span class="meta">' + esc(p.s.horaIni) + '–' + esc(p.s.horaFin) + ' · ' + esc(p.s.nombre) + '</span>' +
+        '<div class="botones" style="margin-top:4px;"><button class="btn-accent btn-small" type="button" data-sbcmf="' + esc(p.f) + '" data-sbcms="' + esc(p.s.id) + '" data-n="' + esc(p.s.asig.agrupacion || p.s.asig.nombre) + '">✔ Confirmar manualmente</button><button class="btn-secondary btn-small" type="button" data-sbe="' + esc(p.f) + '">Abrir el día</button></div></div>').join('') : '<p class="meta">No hay personas pendientes de confirmar.</p>') + '</div>';
+    $('esp-lista').innerHTML = h;
+  }
+  function sbClickDia(f) {
+    const x = ESPB.data.fechas.filter(y => y.fecha === f)[0];
+    if (x && x.habilitado) { sbAbrirDia(f); return; }
+    if (f < ESPB.data.hoy) return;
+    if (!confirm('¿Habilitar el ' + sbFechaTxt(f) + ' para programar especiales?\n\nQuedará en verde (disponible).')) return;
+    conOcupado(async () => { const r = await api('esp_sab_habilitar', { fechas: [f] }); if (r && r.ok) { await espSabCargar(); espPintar(); sbAbrirDia(f); } else alert('No se pudo habilitar: ' + textoError(r && r.error)); });
+  }
+  function sbHabPanel() {
+    const d = ESPB.data, ps = d.plantillas;
+    espPanel('<b>＋ Habilitar días para especiales</b><div class="aviso">Los sábados ya están disponibles. Use esto para otros días (por ejemplo, una <b>semana de oración</b> con especiales entre semana). Los días habilitados salen en <b style="color:#2e9e5b;">verde</b>; al programar a alguien pasan a amarillo y al confirmarse, a rojo. Cada día admite sus propios horarios al abrirlo.</div>' +
+      '<label><b>Desde</b></label><input id="sb-h-desde" type="date" min="' + esc(d.hoy) + '"><label><b>Hasta</b></label><input id="sb-h-hasta" type="date" min="' + esc(d.hoy) + '">' +
+      '<div class="botones"><button class="btn-secondary btn-small" id="sb-h-sem" type="button">Semana completa (7 días desde «Desde»)</button></div>' +
+      '<label><b>Etiqueta (opcional)</b></label><input id="sb-h-etq" maxlength="120" placeholder="Ej.: Semana de oración"><label><b>Estructura inicial</b></label><select id="sb-h-pla"><option value="">— Sin especiales por ahora —</option>' + ps.map(p => '<option value="' + esc(p.id) + '">' + esc(p.nombre) + '</option>').join('') + '</select>' +
+      '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="sb-h-ok" type="button">Habilitar</button><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div><div class="aviso" id="sb-h-res"></div>');
+  }
+  let CM = null;
+  function espConfPanel(ctx, titulo) {
+    CM = ctx;
+    espPanel('<b>✔ Confirmar manualmente</b><div class="aviso">' + esc(titulo || '') + '<br>Úselo cuando la persona ya le confirmó por otro medio (o no supo responder el correo). Queda registrada como aceptada, con su nombre como quien confirmó.' + (ctx.idInv ? ' Se creará la cita en el calendario y se le enviará el correo de confirmación.' : ' Si no tenía invitación en la app, se registra sin enviar correo.') + '</div>' +
+      '<label><b>¿Cómo le confirmó?</b></label><select id="cm-medio"><option>Llamada</option><option>WhatsApp</option><option>En persona</option><option>Otro</option></select><label><b>Nota (opcional)</b></label><input id="cm-nota" maxlength="120">' +
+      '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="cm-ok" type="button">✔ Confirmar</button><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div><div class="aviso" id="cm-res"></div>');
+  }
+  function sbConfHtml(s, i, puede) {
+    if (s.estadoSeg === 'Confirmado' || s.confirmada) return '<div class="meta" style="color:#d9534f;"><b>🔴 Confirmado</b>' + (s.confirmado ? ' por ' + esc(s.confirmado.por) + ' (' + esc(s.confirmado.medio) + ')' : '') + '</div>';
+    return '<div class="meta">🟡 Programado, sin confirmar</div><div class="botones" style="margin-top:4px;"><button type="button" class="btn-secondary btn-small" data-sbcm="' + i + '"' + (puede ? '' : ' disabled') + '>✔ Confirmar manualmente</button></div>' + (puede ? '' : '<div class="meta">Guarde primero la fecha para poder confirmarla.</div>');
   }
   function sbAbrirDia(fecha) {
     const d = ESPB.data, x = d.fechas.filter(f => f.fecha === fecha)[0], p = d.plantillas[0];
@@ -4913,7 +5021,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         '<label><b>Piezas a interpretar (canciones o himnos)</b></label><textarea data-sf="piezas" rows="2" maxlength="600">' + esc(s.piezas) + '</textarea><label><b>Ubicación en el programa</b></label><input data-sf="posicion" value="' + esc(s.posicion) + '" maxlength="80" placeholder="Ej.: después de la lección">' +
         (s.asig ? '<div class="botones" style="margin-top:6px;"><button type="button" class="btn-primary btn-small" data-sbsol="' + i + '"' + (puede ? '' : ' disabled') + '>📨 Solicitar piezas</button></div>' +
           (puede ? '' : '<div class="meta">Guarde primero la fecha con esta persona para poder solicitarle las piezas.</div>') +
-          (s.respondidaEn ? '<div class="meta" style="color:#2e9e5b;">✔ Piezas recibidas el ' + esc(s.respondidaEn) + '</div>' : (s.solicitadaEn ? '<div class="meta">✉ Solicitadas el ' + esc(s.solicitadaEn) + ' (aún sin respuesta)</div>' : '')) + (s.res || '') : '') : '') +
+          (s.respondidaEn ? '<div class="meta" style="color:#2e9e5b;">✔ Piezas recibidas el ' + esc(s.respondidaEn) + '</div>' : (s.solicitadaEn ? '<div class="meta">✉ Solicitadas el ' + esc(s.solicitadaEn) + ' (aún sin respuesta)</div>' : '')) + sbConfHtml(s, i, puede) + (s.res || '') : '') : '') +
       '<div class="botones" style="margin-top:6px;"><button type="button" class="btn-secondary btn-small" data-sbq="' + i + '">🗑 Quitar este especial</button></div></div>';
   }
   function sbManualHtml() {
@@ -4993,13 +5101,32 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   $('esp-lista').addEventListener('click', e => {
     if (ESPS.tab !== 'sab') return;
     const f = e.target.closest('[data-sbf]'), ed = e.target.closest('[data-sbe]'), b = e.target.closest('button');
+    const vv = e.target.closest('[data-sbv]'), an = e.target.closest('[data-sba]'), dd = e.target.closest('[data-sbd]'), cmf = e.target.closest('[data-sbcmf]');
+    if (vv) { if (ESPB.vista !== vv.dataset.sbv) { ESPB.vista = vv.dataset.sbv; conOcupado(async () => { if (await espSabCargar()) espPintar(); }); } return; }
+    if (an) { ESPB.anio += +an.dataset.sba; conOcupado(async () => { if (await espSabCargar()) espPintar(); }); return; }
+    if (dd) { sbClickDia(dd.dataset.sbd); return; }
+    if (cmf) { espConfPanel({ fecha: cmf.dataset.sbcmf, segId: cmf.dataset.sbcms }, cmf.dataset.n + ' · ' + sbFechaTxt(cmf.dataset.sbcmf)); return; }
     if (f) { ESPB.filtro = f.dataset.sbf; espSabPintar(); return; }
     if (ed) { sbAbrirDia(ed.dataset.sbe); return; }
     if (!b) return;
+    if (b.id === 'sb-hab') { sbHabPanel(); return; }
     if (b.id === 'sb-pla') { ESPB.diaPrev = null; sbPlaLista(); }
     if (b.id === 'sb-fecha') sbFechaPanel();
     if (b.id === 'sb-marcar') document.querySelectorAll('#esp-lista [data-sbk]').forEach(c => { const x = ESPB.data.fechas.filter(y => y.fecha === c.dataset.sbk)[0]; c.checked = !!x && !x.estructura; });
     if (b.id === 'sb-apl') sbAplicarMarcadas();
+  });
+  $('esp-panel').addEventListener('click', e => {      // v7.9.0: confirmación manual y habilitar días
+    const t = e.target, q = x => t.closest(x), sc = $('esp-panel');
+    const cm2 = q('[data-sbcm]'); if (cm2 && ESPB.edit && ESPB.edit.tipo === 'dia') { sbLeer(); const sg = ESPB.edit.segs[+cm2.dataset.sbcm]; if (sg && sg.id && sg.asig) espConfPanel({ fecha: ESPB.edit.fecha, segId: sg.id }, (sg.asig.agrupacion || sg.asig.nombre) + ' · ' + sbFechaTxt(ESPB.edit.fecha)); return; }
+    if (q('#cm-ok') && CM) { const ctx = Object.assign({ medio: $('cm-medio').value, nota: $('cm-nota').value }, CM);
+      conOcupado(async () => { const r = await api('esp_confirmar_manual', ctx);
+        if (r && r.ok) { $('esp-aviso').textContent = '✔ Confirmada manualmente. ' + (r.aviso || ''); espPanel(''); ESPB.edit = null; CM = null; await espCargar(); if (ESPB.data) await espSabCargar(); espPintar(); }
+        else $('cm-res').textContent = '✖ No se pudo: ' + textoError(r && r.error) + (r && r.detalle ? ' · ' + r.detalle : ''); }); return; }
+    if (q('#sb-h-sem')) { const dsd = $('sb-h-desde').value; if (!dsd) { alert('Elija primero la fecha «Desde».'); return; } const dt = new Date(dsd + 'T12:00:00Z'); dt.setUTCDate(dt.getUTCDate() + 6); $('sb-h-hasta').value = dt.toISOString().slice(0, 10); return; }
+    if (q('#sb-h-ok')) { const ds = $('sb-h-desde').value, hs = $('sb-h-hasta').value || ds; if (!ds) { alert('Elija la fecha «Desde».'); return; } if (hs < ds) { alert('«Hasta» no puede ser anterior a «Desde».'); return; }
+      conOcupado(async () => { const r = await api('esp_sab_habilitar', { desde: ds, hasta: hs, etiqueta: $('sb-h-etq').value, plantillaId: $('sb-h-pla').value });
+        if (r && r.ok) { $('sb-h-res').textContent = '✔ Se habilitaron ' + r.habilitados + ' día(s)' + (r.omitidos.length ? ' (' + r.omitidos.length + ' ya existían o ya pasaron)' : '') + '.'; $('esp-aviso').textContent = '✔ Días habilitados: ' + r.habilitados + '.'; await espSabCargar(); espPintar(); }
+        else $('sb-h-res').textContent = '✖ No se pudo: ' + textoError(r && r.error); }); return; }
   });
   $('esp-panel').addEventListener('input', e => {
     if (e.target.id !== 'sb-m-q') return; const q = estNorm(e.target.value).trim();
