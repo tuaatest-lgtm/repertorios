@@ -1509,7 +1509,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbzNuWl8PclS4jLtI7ITuMZMZ8RiOMULQcLjjiAb6omR9SADNxzr_xQcrZCyL2O7zEosqg/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwPCml9nphgaHGHQ6-jqLRhV6_zjT_oXuYIqCA4ye7t5t7FxqzqjnOVNzn-vMMj3h9zyA/exec';
 
   const VERSION_SERVIDOR_ESPERADA = 'v7.10.0';
   const BUILD_PAGINA = 'página 2026-12-23 · 17:10';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
@@ -4897,7 +4897,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   });
   /* ---------- v7.5.0 · Programación de sábados: estructura por fecha, programación manual de cantantes y solicitud de piezas ---------- */
   const ESPB = { data: null, filtro: 'inc', semanas: 52, edit: null, diaPrev: null, vista: 'cuadricula', anio: new Date().getFullYear(), ini: null, fin: null };
-  function sbVentanaBase() { const n = new Date(Date.now() - 5 * 3600000); const a = n.getUTCFullYear() * 12 + n.getUTCMonth(); return { ini: a, fin: a + 2, hoyIdx: a }; }
+  function sbVentanaBase() { const n = new Date(Date.now() - 5 * 3600000); const a = n.getUTCFullYear() * 12 + n.getUTCMonth(); return { ini: a, fin: a + 5, hoyIdx: a }; }
   function sbVentana() { const b = sbVentanaBase(); if (ESPB.ini == null) { ESPB.ini = b.ini; ESPB.fin = b.fin; } return b; }
   const SB_COL = { Completo: '#2e9e5b', Incompleto: '#d9a21b', Roja: '#d9534f', SinEstructura: '#7a8699' };
   const SB_TXT = { Completo: '✅ Completo', Incompleto: '🟡 Programado incompleto', SinEstructura: '⚪ Sin estructura' };
@@ -4955,7 +4955,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   function sbBarraVista() {
     const c = ESPB.vista === 'cuadricula';
     return '<div class="botones sb-barra"><button type="button" class="' + (c ? 'btn-primary' : 'btn-secondary') + ' btn-small" data-sbv="cuadricula">▦ Cuadrícula</button><button type="button" class="' + (!c ? 'btn-primary' : 'btn-secondary') + ' btn-small" data-sbv="lista">☰ Lista</button>' +
-      (c ? '<button type="button" class="btn-secondary btn-small" data-sbm="ant" aria-label="Ver tres meses anteriores">‹ Meses anteriores</button><button type="button" class="btn-secondary btn-small" data-sbm="sig" aria-label="Ver tres meses más">Más meses ›</button>' + ((ESPB.ini !== sbVentanaBase().ini || ESPB.fin !== sbVentanaBase().fin) ? '<button type="button" class="btn-secondary btn-small" data-sbm="hoy">Solo el mes actual y los 2 siguientes</button>' : '') : '') +
+      (c ? '<button type="button" class="btn-secondary btn-small" data-sbm="ant" aria-label="Ver tres meses anteriores">‹ Meses anteriores</button><button type="button" class="btn-secondary btn-small" data-sbm="sig" aria-label="Ver tres meses más">Más meses ›</button>' + ((ESPB.ini !== sbVentanaBase().ini || ESPB.fin !== sbVentanaBase().fin) ? '<button type="button" class="btn-secondary btn-small" data-sbm="hoy">Volver a los 6 meses de la vista inicial</button>' : '') : '') +
       '<button class="btn-accent btn-small" id="sb-hab" type="button">＋ Habilitar días</button></div>';
   }
   function espSabPintar() { if (!ESPB.data) return; if (ESPB.vista === 'cuadricula') sbCuadriculaPintar(); else espSabPintarLista(); }
@@ -4965,7 +4965,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const d = ESPB.data, W = sbVentana(), mapa = {}, p2 = n => String(n).padStart(2, '0'); d.fechas.forEach(x => { mapa[x.fecha] = x; });
     let h = sbBarraVista() + (d.calendarioOk ? '' : '<div class="aviso">⚠ No se pudo leer el calendario de música (' + esc(d.calendarioError) + '). Se muestran solo las fechas guardadas aquí.</div>') +
       '<div class="sb-ley"><span><i style="background:#2e9e5b"></i>Disponible</span><span><i style="background:#e0b400"></i>Programado sin confirmar</span><span><i style="background:#d9534f"></i>Confirmado</span><span><i style="background:transparent;border:1px solid #7a8699"></i>No habilitado</span><span><i class="sb-act-m"></i>Actividad del calendario (toque para habilitar)</span></div>' +
-      '<div class="meta" style="margin-bottom:8px;">Se muestran el mes actual y los dos siguientes; los meses pasados y los más lejanos aparecen solo si usted los pide. Toque una fecha para programarla o editarla; toque un día no habilitado para habilitarlo.</div><div class="sb-meses">';
+      '<div class="meta" style="margin-bottom:8px;">Se muestran el mes actual y los cinco siguientes (6 meses); los meses pasados y los más lejanos aparecen solo si los pides. Toque una fecha para programarla o editarla; toque un día no habilitado para habilitarlo.</div><div class="sb-meses">';
     for (let mi = ESPB.ini; mi <= ESPB.fin; mi++) {
       const A = Math.floor(mi / 12), m = mi % 12, dow = (new Date(Date.UTC(A, m, 1)).getUTCDay() + 6) % 7, nd = new Date(Date.UTC(A, m + 1, 0)).getUTCDate(); let cel = '', c = { Disponible: 0, Programado: 0, Confirmado: 0 }, sabs = 0;
       for (let i = 0; i < dow; i++) cel += '<span></span>';
@@ -4982,9 +4982,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     }
     h += '</div>';
     const pend = []; d.fechas.forEach(x => { if (x.fecha >= d.hoy) x.segmentos.forEach(s => { if (s.asig && s.id && s.estadoSeg === 'Programado') pend.push({ f: x.fecha, s: s }); }); });
-    h += '<div class="grupo" style="margin-top:12px;"><b>🟡 Por confirmar (' + pend.length + ')</b><div class="meta">Personas programadas que aún no confirman. Si ya le confirmaron por llamada, WhatsApp o en persona, use «Confirmar manualmente».</div>' +
+    h += '<div class="grupo" style="margin-top:12px;"><b>🟡 Por confirmar (' + pend.length + ')</b><div class="meta">Personas programadas que aún no confirman. Si ya te confirmaron por llamada, WhatsApp o en persona, toca «Dar por confirmado» (un clic) o «Confirmar manualmente» (para indicar el medio y una nota).</div>' +
       (pend.length ? pend.slice(0, 40).map(p => '<div class="fila" style="display:block;padding:6px 0;"><span class="nombre" style="display:block;">' + esc(sbFechaTxt(p.f)) + ' · ' + esc(p.s.asig.agrupacion || p.s.asig.nombre) + '</span><span class="meta">' + esc(p.s.horaIni) + '–' + esc(p.s.horaFin) + ' · ' + esc(p.s.nombre) + '</span>' +
-        '<div class="botones" style="margin-top:4px;"><button class="btn-accent btn-small" type="button" data-sbcmf="' + esc(p.f) + '" data-sbcms="' + esc(p.s.id) + '" data-n="' + esc(p.s.asig.agrupacion || p.s.asig.nombre) + '">✔ Confirmar manualmente</button><button class="btn-secondary btn-small" type="button" data-sbe="' + esc(p.f) + '">Abrir el día</button></div></div>').join('') : '<p class="meta">No hay personas pendientes de confirmar.</p>') + '</div>';
+        '<div class="botones" style="margin-top:4px;"><button class="btn-accent btn-small" type="button" data-sbcmq="' + esc(p.f) + '" data-sbcms="' + esc(p.s.id) + '" data-n="' + esc(p.s.asig.agrupacion || p.s.asig.nombre) + '">✔ Dar por confirmado</button><button class="btn-secondary btn-small" type="button" data-sbcmf="' + esc(p.f) + '" data-sbcms="' + esc(p.s.id) + '" data-n="' + esc(p.s.asig.agrupacion || p.s.asig.nombre) + '">✔ Confirmar manualmente</button><button class="btn-secondary btn-small" type="button" data-sbe="' + esc(p.f) + '">Abrir el día</button></div></div>').join('') : '<p class="meta">No hay personas pendientes de confirmar.</p>') + '</div>';
     $('esp-lista').innerHTML = h;
   }
   function sbClickDia(f) {
@@ -5125,6 +5125,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const mv = e.target.closest('[data-sbm]'); if (mv) { const w = sbVentanaBase(), k = mv.dataset.sbm; if (k === 'ant') ESPB.ini -= 3; else if (k === 'sig') ESPB.fin += 3; else { ESPB.ini = w.ini; ESPB.fin = w.fin; } conOcupado(async () => { if (await espSabCargar()) espPintar(); }); return; }
     if (an) { ESPB.anio += +an.dataset.sba; conOcupado(async () => { if (await espSabCargar()) espPintar(); }); return; }
     if (dd) { sbClickDia(dd.dataset.sbd); return; }
+    const cq = e.target.closest('[data-sbcmq]'); if (cq) { if (!confirm('¿Dar por confirmado a ' + (cq.dataset.n || 'esta persona') + ' el ' + sbFechaTxt(cq.dataset.sbcmq) + '?\n\nQuedará en rojo (confirmado) y se le enviará el correo de confirmación con la cita, si tiene correo.')) return;
+      conOcupado(async () => { const r = await api('esp_confirmar_manual', { fecha: cq.dataset.sbcmq, segId: cq.dataset.sbcms, medio: 'Otro', nota: 'Confirmación directa' });
+        if (r && r.ok) { $('esp-aviso').innerHTML = '✔ ' + esc(cq.dataset.n || '') + ' quedó confirmado. ' + esc(r.aviso || '') + (r.wa && /^https:\/\/wa\.me\//.test(r.wa) ? ' <a class="btn-secondary btn-small" href="' + esc(r.wa) + '" target="_blank" rel="noopener" style="display:inline-block;">Avisar por WhatsApp</a>' : ''); await espCargar(); if (ESPB.data) await espSabCargar(); espPintar(); }
+        else alert('No se pudo confirmar: ' + textoError(r && r.error) + (r && r.detalle ? ' · ' + r.detalle : '')); }); return; }
     if (cmf) { espConfPanel({ fecha: cmf.dataset.sbcmf, segId: cmf.dataset.sbcms }, cmf.dataset.n + ' · ' + sbFechaTxt(cmf.dataset.sbcmf)); return; }
     if (f) { ESPB.filtro = f.dataset.sbf; espSabPintar(); return; }
     if (ed) { sbAbrirDia(ed.dataset.sbe); return; }
