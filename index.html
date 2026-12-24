@@ -195,6 +195,8 @@
     .sb-dias .sb-d.sb-NoHabilitado{opacity:.6}
     .sb-dias .sb-d.sb-sab{font-weight:bold}
     .sb-dias .sb-d.sb-p{opacity:.45}
+    .sb-dias .sb-d.sb-act{background:var(--ac-bg,rgba(84,132,237,.12));box-shadow:inset 0 0 0 1px var(--ac-ring,rgba(84,132,237,.35))!important;opacity:.85}
+    .sb-ley i.sb-act-m{background:rgba(84,132,237,.14);border:1px solid rgba(84,132,237,.4)}
     .sb-dias .sb-d.sb-hoy{outline:2px solid #4c8dff;outline-offset:1px}
     .sb-pie{font-size:11px;margin-top:6px;text-align:center;opacity:.9}
 
@@ -1507,10 +1509,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbzmIvuJIVs7fqvvOZKxtACpGruJbLKbjs77z4yiRJtqrait7gLYTr9K4wYHLibuCQcInQ/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyuh8JiG2l3zvGSww60lpo91_onoowF_R-r_dmbRoJLj3DHV_EtkOf3b70IO6tR_fQlPQ/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.9.1';
-  const BUILD_PAGINA = 'página 2026-12-23 · 15:30';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.10.0';
+  const BUILD_PAGINA = 'página 2026-12-23 · 17:10';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -4738,7 +4740,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     c = c || { clase: 'Solicitado', estado: 'Activo' };
     espPanel('<b>' + (c.id ? 'Editar' : 'Agregar') + ' candidato</b>' + espIn('nombre', 'Nombre', c.nombre, 'maxlength="80"') + espIn('agrupacion', 'Agrupación o cantante', c.agrupacion, 'maxlength="100"') + espIn('telefono', 'Teléfono / celular', c.telefono, 'maxlength="30"') + espIn('alterno', 'Teléfono alterno', c.alterno, 'maxlength="30"') +
       espIn('correo', 'Correo electrónico', c.correo, 'type="email" maxlength="120"') + espIn('ciudad', 'Ciudad', c.ciudad, 'maxlength="60"') + espIn('integrantes', 'Número de integrantes', c.integrantes, 'inputmode="numeric" maxlength="6"') + espIn('fechas', 'Fechas en que podría participar', c.fechas, 'maxlength="400"') + espIn('notas', 'Notas', c.notas, 'maxlength="400"') +
-      '<label style="display:block;margin-top:8px;"><b>Clasificación</b></label><select data-ef="clase">' + espOpc(ESPS.clases, c.clase) + '</select><label style="display:block;margin-top:8px;"><b>Estado</b></label><select data-ef="estado">' + espOpc(['Activo', 'Duplicado', 'Archivado'], c.estado) + '</select>' +
+      '<label style="display:block;margin-top:8px;"><b>Género (para saludar bien: Querida / Querido)</b></label><select data-ef="genero"><option value="">— automático' + (c.generoAuto ? ' (' + (c.generoAuto === 'F' ? 'Mujer' : 'Hombre') + ')' : ' (neutro: «Querido(a)»)') + ' —</option><option value="F"' + (c.genero === 'F' ? ' selected' : '') + '>Mujer</option><option value="M"' + (c.genero === 'M' ? ' selected' : '') + '>Hombre</option></select><div class="meta">Si lo deja en automático, la app lo deduce del nombre; si no está segura, escribe «Querido(a)». Elíjalo aquí para que todos los mensajes concuerden.</div><label style="display:block;margin-top:8px;"><b>Clasificación</b></label><select data-ef="clase">' + espOpc(ESPS.clases, c.clase) + '</select><label style="display:block;margin-top:8px;"><b>Estado</b></label><select data-ef="estado">' + espOpc(['Activo', 'Duplicado', 'Archivado'], c.estado) + '</select>' +
       (c.extra ? '<div class="aviso">Otros datos del formulario: ' + esc((function () { try { const o = JSON.parse(c.extra); return Object.keys(o).map(k => k + ': ' + o[k]).join(' · '); } catch (e) { return c.extra; } })()) + '</div>' : '') + '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="esp-g" data-id="' + esc(c.id || '') + '" type="button">💾 Guardar</button><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div>');
   }
   function espInvitarForm(c) {
@@ -4894,7 +4896,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       if (r && r.ok) { fu.closest('[data-dg]').remove(); $('esp-aviso').textContent = '✔ Fusionado.'; await espCargar(); } else alert('No se pudo: ' + textoError(r && r.error)); });
   });
   /* ---------- v7.5.0 · Programación de sábados: estructura por fecha, programación manual de cantantes y solicitud de piezas ---------- */
-  const ESPB = { data: null, filtro: 'inc', semanas: 52, edit: null, diaPrev: null, vista: 'cuadricula', anio: new Date().getFullYear() };
+  const ESPB = { data: null, filtro: 'inc', semanas: 52, edit: null, diaPrev: null, vista: 'cuadricula', anio: new Date().getFullYear(), ini: null, fin: null };
+  function sbVentanaBase() { const n = new Date(Date.now() - 5 * 3600000); const a = n.getUTCFullYear() * 12 + n.getUTCMonth(); return { ini: a, fin: a + 2, hoyIdx: a }; }
+  function sbVentana() { const b = sbVentanaBase(); if (ESPB.ini == null) { ESPB.ini = b.ini; ESPB.fin = b.fin; } return b; }
   const SB_COL = { Completo: '#2e9e5b', Incompleto: '#d9a21b', Roja: '#d9534f', SinEstructura: '#7a8699' };
   const SB_TXT = { Completo: '✅ Completo', Incompleto: '🟡 Programado incompleto', SinEstructura: '⚪ Sin estructura' };
   const sbColor = x => x.estado === 'Incompleto' && x.llenos === 0 ? SB_COL.Roja : SB_COL[x.estado];
@@ -4910,7 +4914,11 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     solicitadaEn: conAsig && !limpiarIds ? (s.solicitadaEn || '') : '', respondidaEn: conAsig && !limpiarIds ? (s.respondidaEn || '') : '',
     estadoSeg: conAsig && !limpiarIds ? (s.estadoSeg || '') : '', confirmada: conAsig && !limpiarIds ? !!s.confirmada : false, confirmado: conAsig && !limpiarIds ? (s.confirmado || null) : null }));
   async function espSabCargar() {
-    const r = await api('esp_sab_listar', ESPB.vista === 'cuadricula' ? { anio: ESPB.anio } : { semanas: ESPB.semanas });
+    let r;
+    if (ESPB.vista === 'cuadricula') {
+      sbVentana(); const a0 = Math.floor(ESPB.ini / 12), a1 = Math.floor(ESPB.fin / 12); r = null;
+      for (let y = a0; y <= a1; y++) { const q = await api('esp_sab_listar', { anio: y }); if (!q || !q.ok) { r = q; break; } if (!r) r = Object.assign({}, q); else { const vis = {}; r.fechas.forEach(z => { vis[z.fecha] = 1; }); r.fechas = r.fechas.concat(q.fechas.filter(z => !vis[z.fecha])); r.calendarioOk = r.calendarioOk && q.calendarioOk; r.calendarioError = r.calendarioError || q.calendarioError; } }
+    } else r = await api('esp_sab_listar', { semanas: ESPB.semanas });
     if (!r || !r.ok) { ESPB.data = null; $('esp-lista').innerHTML = '<p class="aviso">No se pudo cargar la programación: ' + esc(r ? textoError(r.error) : (ERR_API || 'sin respuesta del servidor')) + '<br>Si es la primera vez, publique el Código.gs como NUEVA VERSIÓN y ejecute <b>autorizarEspeciales</b>.</p>'; return false; }
     ESPB.data = r; return true;
   }
@@ -4947,26 +4955,29 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   function sbBarraVista() {
     const c = ESPB.vista === 'cuadricula';
     return '<div class="botones sb-barra"><button type="button" class="' + (c ? 'btn-primary' : 'btn-secondary') + ' btn-small" data-sbv="cuadricula">▦ Cuadrícula</button><button type="button" class="' + (!c ? 'btn-primary' : 'btn-secondary') + ' btn-small" data-sbv="lista">☰ Lista</button>' +
-      (c ? '<button type="button" class="btn-secondary btn-small" data-sba="-1" aria-label="Año anterior">‹</button><b class="sb-anio">' + ESPB.anio + '</b><button type="button" class="btn-secondary btn-small" data-sba="1" aria-label="Año siguiente">›</button>' : '') +
+      (c ? '<button type="button" class="btn-secondary btn-small" data-sbm="ant" aria-label="Ver tres meses anteriores">‹ Meses anteriores</button><button type="button" class="btn-secondary btn-small" data-sbm="sig" aria-label="Ver tres meses más">Más meses ›</button>' + ((ESPB.ini !== sbVentanaBase().ini || ESPB.fin !== sbVentanaBase().fin) ? '<button type="button" class="btn-secondary btn-small" data-sbm="hoy">Solo el mes actual y los 2 siguientes</button>' : '') : '') +
       '<button class="btn-accent btn-small" id="sb-hab" type="button">＋ Habilitar días</button></div>';
   }
   function espSabPintar() { if (!ESPB.data) return; if (ESPB.vista === 'cuadricula') sbCuadriculaPintar(); else espSabPintarLista(); }
+  function sbRgba(hex, a) { const m = /^#([0-9a-fA-F]{6})$/.exec(hex || ''); if (!m) return 'rgba(84,132,237,' + a + ')'; const n = parseInt(m[1], 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  function sbActTxt(x) { return (x && x.actividades || []).map(a => (a.hora ? a.hora + ' ' : '') + a.titulo).join(' · '); }
   function sbCuadriculaPintar() {
-    const d = ESPB.data, A = ESPB.anio, mapa = {}, p2 = n => String(n).padStart(2, '0'); d.fechas.forEach(x => { mapa[x.fecha] = x; });
+    const d = ESPB.data, W = sbVentana(), mapa = {}, p2 = n => String(n).padStart(2, '0'); d.fechas.forEach(x => { mapa[x.fecha] = x; });
     let h = sbBarraVista() + (d.calendarioOk ? '' : '<div class="aviso">⚠ No se pudo leer el calendario de música (' + esc(d.calendarioError) + '). Se muestran solo las fechas guardadas aquí.</div>') +
-      '<div class="sb-ley"><span><i style="background:#2e9e5b"></i>Disponible</span><span><i style="background:#e0b400"></i>Programado sin confirmar</span><span><i style="background:#d9534f"></i>Confirmado</span><span><i style="background:transparent;border:1px solid #7a8699"></i>No habilitado</span></div>' +
-      '<div class="meta" style="margin-bottom:8px;">Toque una fecha para programarla o editarla. Toque un día no habilitado (por ejemplo, entre semana) para habilitarlo.</div><div class="sb-meses">';
-    for (let m = 0; m < 12; m++) {
-      const dow = (new Date(Date.UTC(A, m, 1)).getUTCDay() + 6) % 7, nd = new Date(Date.UTC(A, m + 1, 0)).getUTCDate(); let cel = '', c = { Disponible: 0, Programado: 0, Confirmado: 0 }, sabs = 0;
+      '<div class="sb-ley"><span><i style="background:#2e9e5b"></i>Disponible</span><span><i style="background:#e0b400"></i>Programado sin confirmar</span><span><i style="background:#d9534f"></i>Confirmado</span><span><i style="background:transparent;border:1px solid #7a8699"></i>No habilitado</span><span><i class="sb-act-m"></i>Actividad del calendario (toque para habilitar)</span></div>' +
+      '<div class="meta" style="margin-bottom:8px;">Se muestran el mes actual y los dos siguientes; los meses pasados y los más lejanos aparecen solo si usted los pide. Toque una fecha para programarla o editarla; toque un día no habilitado para habilitarlo.</div><div class="sb-meses">';
+    for (let mi = ESPB.ini; mi <= ESPB.fin; mi++) {
+      const A = Math.floor(mi / 12), m = mi % 12, dow = (new Date(Date.UTC(A, m, 1)).getUTCDay() + 6) % 7, nd = new Date(Date.UTC(A, m + 1, 0)).getUTCDate(); let cel = '', c = { Disponible: 0, Programado: 0, Confirmado: 0 }, sabs = 0;
       for (let i = 0; i < dow; i++) cel += '<span></span>';
       for (let k = 1; k <= nd; k++) {
         const f = A + '-' + p2(m + 1) + '-' + p2(k), x = mapa[f], est = x && x.habilitado ? x.estadoCal : 'NoHabilitado', esSab = (dow + k - 1) % 7 === 5, pas = f < d.hoy;
         if (esSab) sabs++; if (c[est] != null) c[est]++;
-        const cls = 'sb-d sb-' + est + (pas ? ' sb-p' : '') + (f === d.hoy ? ' sb-hoy' : '') + (esSab ? ' sb-sab' : '');
-        const tit = sbFechaTxt(f) + ' · ' + SB_EST[est] + (x && x.nota ? ' · ' + x.nota : '');
-        cel += (est === 'NoHabilitado' && pas) ? '<span class="' + cls + '" title="' + esc(tit) + '" style="display:block;line-height:30px;">' + k + '</span>' : '<button type="button" class="' + cls + '" data-sbd="' + f + '" title="' + esc(tit) + '" aria-label="' + esc(tit) + '">' + k + '</button>';
+        const act = x && x.actividades && x.actividades.length ? x.actividades : null, conAct = act && est === 'NoHabilitado' && !pas, estiloAct = conAct ? ' style="--ac-bg:' + sbRgba(act[0].color, .14) + ';--ac-ring:' + sbRgba(act[0].color, .38) + ';"' : '';
+        const cls = 'sb-d sb-' + est + (conAct ? ' sb-act' : '') + (pas ? ' sb-p' : '') + (f === d.hoy ? ' sb-hoy' : '') + (esSab ? ' sb-sab' : '');
+        const tit = sbFechaTxt(f) + ' · ' + SB_EST[est] + (x && x.nota ? ' · ' + x.nota : '') + (act ? ' · Calendario: ' + sbActTxt(x) : '');
+        cel += (est === 'NoHabilitado' && pas) ? '<span class="' + cls + '" title="' + esc(tit) + '" style="display:block;line-height:30px;">' + k + '</span>' : '<button type="button" class="' + cls + '"' + estiloAct + ' data-sbd="' + f + '" title="' + esc(tit) + '" aria-label="' + esc(tit) + '">' + k + '</button>';
       }
-      h += '<div class="sb-mes"><h4>' + SB_MESES[m] + '</h4><div class="sb-sem"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="sb-dias">' + cel + '</div>' +
+      h += '<div class="sb-mes"><h4>' + SB_MESES[m] + (mi === W.hoyIdx ? ' · mes actual' : '') + (A !== new Date(Date.now() - 5 * 3600000).getUTCFullYear() ? ' ' + A : '') + '</h4><div class="sb-sem"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="sb-dias">' + cel + '</div>' +
         '<div class="sb-pie">' + sabs + ' sábados · 🟢 ' + c.Disponible + ' · 🟡 ' + c.Programado + ' · 🔴 ' + c.Confirmado + '</div></div>';
     }
     h += '</div>';
@@ -4980,8 +4991,16 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const x = ESPB.data.fechas.filter(y => y.fecha === f)[0];
     if (x && x.habilitado) { sbAbrirDia(f); return; }
     if (f < ESPB.data.hoy) return;
+    if (x && x.actividades && x.actividades.length) { sbActPanel(x); return; }
     if (!confirm('¿Habilitar el ' + sbFechaTxt(f) + ' para programar especiales?\n\nQuedará en verde (disponible).')) return;
     conOcupado(async () => { const r = await api('esp_sab_habilitar', { fechas: [f] }); if (r && r.ok) { await espSabCargar(); espPintar(); sbAbrirDia(f); } else alert('No se pudo habilitar: ' + textoError(r && r.error)); });
+  }
+  function sbActPanel(x) {
+    const f = x.fecha;
+    espPanel('<b>📅 ' + esc(sbFechaTxt(f)) + '</b><div class="aviso">Este día tiene actividades en el calendario de música:</div>' +
+      x.actividades.map(a => '<div class="fila" style="display:block;padding:5px 0;"><span class="nombre" style="display:block;"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:' + esc(/^#[0-9a-fA-F]{6}$/.test(a.color || '') ? a.color : '#5484ed') + ';"></i>' + esc(a.titulo) + '</span><span class="meta">' + (a.hora ? esc(a.hora) : 'Todo el día') + '</span></div>').join('') +
+      '<div class="meta" style="margin-top:6px;">Si en esta actividad hay (o puede haber) especiales, habilite el día: pasará a verde y podrá programar cantantes con sus propios horarios.</div>' +
+      '<div class="botones" style="margin-top:10px;"><button class="btn-accent" id="sb-act-ok" data-f="' + esc(f) + '" data-e="' + esc(x.actividades[0].titulo) + '" type="button">✔ Habilitar para especiales</button><button class="btn-secondary" id="esp-x" type="button">Cerrar</button></div><div class="aviso" id="sb-act-res"></div>');
   }
   function sbHabPanel() {
     const d = ESPB.data, ps = d.plantillas;
@@ -5103,6 +5122,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const f = e.target.closest('[data-sbf]'), ed = e.target.closest('[data-sbe]'), b = e.target.closest('button');
     const vv = e.target.closest('[data-sbv]'), an = e.target.closest('[data-sba]'), dd = e.target.closest('[data-sbd]'), cmf = e.target.closest('[data-sbcmf]');
     if (vv) { if (ESPB.vista !== vv.dataset.sbv) { ESPB.vista = vv.dataset.sbv; conOcupado(async () => { if (await espSabCargar()) espPintar(); }); } return; }
+    const mv = e.target.closest('[data-sbm]'); if (mv) { const w = sbVentanaBase(), k = mv.dataset.sbm; if (k === 'ant') ESPB.ini -= 3; else if (k === 'sig') ESPB.fin += 3; else { ESPB.ini = w.ini; ESPB.fin = w.fin; } conOcupado(async () => { if (await espSabCargar()) espPintar(); }); return; }
     if (an) { ESPB.anio += +an.dataset.sba; conOcupado(async () => { if (await espSabCargar()) espPintar(); }); return; }
     if (dd) { sbClickDia(dd.dataset.sbd); return; }
     if (cmf) { espConfPanel({ fecha: cmf.dataset.sbcmf, segId: cmf.dataset.sbcms }, cmf.dataset.n + ' · ' + sbFechaTxt(cmf.dataset.sbcmf)); return; }
@@ -5120,8 +5140,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const cm2 = q('[data-sbcm]'); if (cm2 && ESPB.edit && ESPB.edit.tipo === 'dia') { sbLeer(); const sg = ESPB.edit.segs[+cm2.dataset.sbcm]; if (sg && sg.id && sg.asig) espConfPanel({ fecha: ESPB.edit.fecha, segId: sg.id }, (sg.asig.agrupacion || sg.asig.nombre) + ' · ' + sbFechaTxt(ESPB.edit.fecha)); return; }
     if (q('#cm-ok') && CM) { const ctx = Object.assign({ medio: $('cm-medio').value, nota: $('cm-nota').value }, CM);
       conOcupado(async () => { const r = await api('esp_confirmar_manual', ctx);
-        if (r && r.ok) { $('esp-aviso').textContent = '✔ Confirmada manualmente. ' + (r.aviso || ''); espPanel(''); ESPB.edit = null; CM = null; await espCargar(); if (ESPB.data) await espSabCargar(); espPintar(); }
+        if (r && r.ok) { $('esp-aviso').innerHTML = '✔ Confirmada manualmente. ' + esc(r.aviso || '') + (r.wa && /^https:\/\/wa\.me\//.test(r.wa) ? ' <a class="btn-secondary btn-small" href="' + esc(r.wa) + '" target="_blank" rel="noopener" style="display:inline-block;">Enviar confirmación por WhatsApp</a>' : ''); espPanel(''); ESPB.edit = null; CM = null; await espCargar(); if (ESPB.data) await espSabCargar(); espPintar(); }
         else $('cm-res').textContent = '✖ No se pudo: ' + textoError(r && r.error) + (r && r.detalle ? ' · ' + r.detalle : ''); }); return; }
+    const ao = q('#sb-act-ok'); if (ao) { const f = ao.dataset.f; conOcupado(async () => { const r = await api('esp_sab_habilitar', { fechas: [f], etiqueta: ao.dataset.e });
+      if (r && r.ok) { espPanel(''); await espSabCargar(); espPintar(); sbAbrirDia(f); } else $('sb-act-res').textContent = '✖ No se pudo habilitar: ' + textoError(r && r.error); }); return; }
     if (q('#sb-h-sem')) { const dsd = $('sb-h-desde').value; if (!dsd) { alert('Elija primero la fecha «Desde».'); return; } const dt = new Date(dsd + 'T12:00:00Z'); dt.setUTCDate(dt.getUTCDate() + 6); $('sb-h-hasta').value = dt.toISOString().slice(0, 10); return; }
     if (q('#sb-h-ok')) { const ds = $('sb-h-desde').value, hs = $('sb-h-hasta').value || ds; if (!ds) { alert('Elija la fecha «Desde».'); return; } if (hs < ds) { alert('«Hasta» no puede ser anterior a «Desde».'); return; }
       conOcupado(async () => { const r = await api('esp_sab_habilitar', { desde: ds, hasta: hs, etiqueta: $('sb-h-etq').value, plantillaId: $('sb-h-pla').value });
