@@ -2021,10 +2021,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   function pintarBiblioteca() {
     const q = $('buscar-biblioteca').value.trim().toLowerCase();
-    const hl = himListar(catalogo, q, HIM.lim.bib), lista = hl.lista;
+    const hl = himListar(catalogo, q, HIM.f.bib), lista = hl.lista;
     $('lista-biblioteca').innerHTML = lista.length
       ? lista.map(c => '<div class="fila"><span class="nombre">' + esc(c.titulo) + '</span>' +
-          '<button class="btn-accent btn-small" data-ensayo="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '">▶ Ensayar</button></div>').join('') + himMas(hl, 'bib')
+          '<button class="btn-accent btn-small" data-ensayo="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '">▶ Ensayar</button></div>').join('')
       : '<p class="aviso">' + (catalogo.length ? 'Sin resultados.' :
           'No hay canciones con recursos. Un administrador debe sincronizar el catálogo con Drive.') + '</p>';
   }
@@ -2181,15 +2181,14 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   function pintarSelector() {
     const q = $('buscar-selector').value.trim().toLowerCase();
-    const hl = himListar(catalogo, q, HIM.lim.sel), lista = hl.lista
-      .sort((a, b) => (a.usos60 || 0) - (b.usos60 || 0) || a.titulo.localeCompare(b.titulo, 'es', { numeric: true }));   // v5.0.0: de menor a mayor uso en 60 días; empate = alfabético
+    const hl = himListar(catalogo, q, HIM.f.sel), lista = himOrdenSel(hl.lista, HIM.f.sel);   // v5.0.0: de menor a mayor uso en 60 días; empate = alfabético
     $('lista-selector').innerHTML = lista.length
       ? lista.map(c => {
           const en = setsDeCancion(c.idCancion), aqui = enSetActivo(c.idCancion);
           return '<div class="fila' + (en.length ? ' usada' : '') + '"><span class="nombre">' + esc(c.titulo) + ' <span class="badge-uso" title="Veces en eventos realizados en los últimos 60 días">' + (c.usos60 || 0) + '× / 60 d</span><span class="meta">' + esc(metaCancion(c)) +
             (en.length ? ' <span class="badge-usada">· ✓ Elegido en: ' + en.map(i => esc(setsEv[i].nombre || ('Set ' + (i + 1)))).join(', ') + '</span>' : '') + '</span></span>' +
             '<button class="btn-accent btn-small" data-agregar="' + esc(c.idCancion) + '"' + (aqui ? ' disabled' : '') + '>' + (aqui ? '✓ En este set' : '＋ Agregar') + '</button></div>';
-        }).join('') + himMas(hl, 'sel')
+        }).join('')
       : '<span class="aviso">No hay canciones con recursos disponibles.</span>';
   }
 
@@ -2648,7 +2647,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   function pintarClasif() {
     const q = $('cl-buscar').value.trim().toLowerCase(), fp = $('cl-f-prop').value, fe = $('cl-f-ene').value, solo = $('cl-solo-pend').checked, ord = $('cl-orden').value;
     resumenClasif();
-    let l = clDatos.filter(c => (!q || c.titulo.toLowerCase().includes(q)) && (!solo || !c.clasificada) &&
+    let l = clDatos.filter(c => himCoincide(c.titulo, '', $('cl-buscar').value) && (!solo || !c.clasificada) &&
       (!fp || (fp === '_sin' ? !c.propositos.length : c.propositos.indexOf(fp) >= 0)) && (fe === '' || c.energia === Number(fe)));
     const t = (a, b) => a.titulo.localeCompare(b.titulo, 'es');
     l = l.slice().sort(ord === 'ene-asc' ? (a, b) => (a.energia || 99) - (b.energia || 99) || t(a, b) : ord === 'ene-desc' ? (a, b) => b.energia - a.energia || t(a, b) :
@@ -3597,25 +3596,37 @@ function letraHtml(t) {
     return '<div>' + esc(x) + '</div>';
   }).join('');
 }
-function himListar(lista, q, lim) {        // sin texto: solo el repertorio con arreglos (como siempre); con texto: repertorio y himnos juntos
-  const nq = sinAc(q), out = [];
-  lista.forEach(c => { const him = c.origen === 'himnario';
-    if (!nq) { if (!him) out.push(c); return; }
-    if (sinAc(c.titulo).indexOf(nq) >= 0 || (him && String(c.num) === nq)) out.push(c); });
-  if (nq) out.sort((a, b) => ((b.origen === 'himnario' && String(b.num) === nq) ? 1 : 0) - ((a.origen === 'himnario' && String(a.num) === nq) ? 1 : 0));
-  let h = 0; const res = []; out.forEach(c => { if (c.origen === 'himnario' && ++h > lim) return; res.push(c); });
-  return { lista: res, ocultos: Math.max(0, h - lim) };
+// Búsqueda: sin tildes, sin mayúsculas y SIN signos de puntuación; basta una palabra, o varias en cualquier orden
+function normBusq(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function himCoincide(titulo, num, q) {
+  const toks = normBusq(q).split(' ').filter(Boolean); if (!toks.length) return true;
+  const base = ' ' + normBusq(titulo) + (num ? ' ' + num : '') + ' ';
+  return toks.every(t => base.indexOf(t) >= 0);
 }
-function himMas(hl, donde) { return hl.ocultos ? '<p class="aviso">Se muestran los primeros ' + HIM.lim[donde] + ' himnos. Escriba el número o el nombre, o <button type="button" class="btn-secondary btn-small" data-hi-mas="' + donde + '">mostrar más</button></p>' : ''; }
+function himClave(c) { return normBusq(c.origen === 'himnario' ? String(c.titulo).replace(/^Himno \d+\s*·\s*/, '') : c.titulo); }
+// f: 'rep' = solo repertorio con arreglos · 'him' = solo himnos (en orden de número) · 'todo' = ambos mezclados
+function himListar(lista, q, f) {
+  const out = lista.filter(c => { const him = c.origen === 'himnario'; if (f === 'rep' && him) return false; if (f === 'him' && !him) return false; return himCoincide(c.titulo, him ? c.num : '', q); });
+  const nq = normBusq(q);
+  if (nq && /^\d+$/.test(nq)) out.sort((a, b) => ((b.origen === 'himnario' && String(b.num) === nq) ? 1 : 0) - ((a.origen === 'himnario' && String(a.num) === nq) ? 1 : 0));
+  if (f === 'him') out.sort((a, b) => (a.num || 0) - (b.num || 0));
+  else if (f === 'todo' && !(nq && /^\d+$/.test(nq))) out.sort((a, b) => himClave(a) < himClave(b) ? -1 : himClave(a) > himClave(b) ? 1 : 0);
+  return { lista: out, ocultos: 0 };
+}
+function himOrdenSel(lista, f) {        // programación: repertorio de menos a más usado (como siempre); himnos por número; mezcla por nombre
+  if (f === 'him' || f === 'todo') return lista;
+  return lista.slice().sort((a, b) => (a.usos60 || 0) - (b.usos60 || 0) || a.titulo.localeCompare(b.titulo, 'es', { numeric: true }));
+}
 function himAviso() {
   if (HIM.srv === 'viejo') return '⚠ El servidor todavía está en una versión anterior y no tiene el himnario. En Apps Script: Implementar → Administrar implementaciones → ✏ → Nueva versión → Implementar.';
   if (HIM.srv === 'sin_datos') return '⚠ El servidor no encuentra los himnos: el Codigo.gs publicado no incluye la copia de los himnos. Pegue el Codigo.gs más reciente (ya los trae dentro) y publique una Nueva versión.';
   return '';
 }
-function himChips() {        // ya no hay filtros: solo una línea de ayuda (o de diagnóstico si el servidor no tiene los himnos)
+function himChips() {        // pestañas: Repertorio · Himnos · Todo (mezclados); más el diagnóstico si el servidor no tiene los himnos
   document.querySelectorAll('[data-hi-chips]').forEach(el => {
-    const av = himAviso(); el.classList.toggle('oculto', !av && !HIM.n);
-    el.innerHTML = av ? '<div class="aviso" style="flex-basis:100%;margin:4px 0;">' + esc(av) + '</div>' : '<div class="aviso" style="flex-basis:100%;margin:4px 0;">📖 También están los ' + HIM.n + ' himnos del himnario: escriba su número o nombre.</div>';
+    const d = el.dataset.hiChips, av = himAviso();
+    el.innerHTML = [['rep', 'Repertorio'], ['him', '📖 Himnos' + (HIM.n ? ' (' + HIM.n + ')' : '')], ['todo', 'Todo']].map(x => '<button type="button" class="btn-small ' + (HIM.f[d] === x[0] ? 'btn-primary' : 'btn-secondary') + '" data-hf="' + d + ':' + x[0] + '" aria-pressed="' + (HIM.f[d] === x[0]) + '">' + x[1] + '</button>').join('') +
+      (av ? '<div class="aviso" style="flex-basis:100%;margin:4px 0;">' + esc(av) + '</div>' : '');
   });
 }
 /* Visor grande de letra (uno o varios himnos en orden) */
@@ -3663,14 +3674,12 @@ async function cargarHimnario() {
   return true;
 }
 function pintarHimnario() {
-  const q = sinAc($('hi-buscar').value), lim = HIM.lim.hi;
-  let l = HIM.indice || [];
-  if (q) { l = l.filter(h => String(h[0]) === q || sinAc(h[1]).indexOf(q) >= 0 || String(h[0]).indexOf(q) === 0); l = l.slice().sort((a, b) => (String(b[0]) === q) - (String(a[0]) === q)); }
-  const tot = l.length; l = l.slice(0, lim);
-  $('hi-lista').innerHTML = tot ? l.map(h => { const id = 'HIM-' + ('000' + h[0]).slice(-3), t = 'Himno ' + h[0] + ' · ' + h[1];
+  const q = $('hi-buscar').value, nq = normBusq(q);
+  let l = (HIM.indice || []).filter(h => himCoincide(h[1], h[0], q));
+  if (/^\d+$/.test(nq)) l = l.slice().sort((a, b) => (String(b[0]) === nq) - (String(a[0]) === nq));
+  $('hi-lista').innerHTML = l.length ? l.map(h => { const id = 'HIM-' + ('000' + h[0]).slice(-3), t = 'Himno ' + h[0] + ' · ' + h[1];
     return '<div class="fila"><span class="nombre"><b>' + h[0] + '</b> · ' + esc(h[1]) + (h[2] ? '<span class="meta">🎧 con MP3</span>' : '') + '</span>' +
-      '<button class="btn-accent btn-small" data-ensayo="' + id + '" data-titulo="' + esc(t) + '" type="button">▶ Ensayar</button></div>'; }).join('') +
-    (tot > lim ? '<p class="aviso">Se muestran ' + lim + ' de ' + tot + '. <button type="button" class="btn-secondary btn-small" data-hi-mas="hi">mostrar más</button></p>' : '')
+      '<button class="btn-accent btn-small" data-ensayo="' + id + '" data-titulo="' + esc(t) + '" type="button">▶ Ensayar</button></div>'; }).join('')
     : '<p class="aviso">' + (himAviso() || 'Ningún himno coincide.') + '</p>';
 }
 async function himAdmin(a) {
@@ -3707,15 +3716,14 @@ $('vl-sig').onclick = () => { if (HIM.pos < HIM.letras.length - 1) { HIM.pos++; 
 $('vl-menos').onclick = () => { HIM.tam = Math.max(14, HIM.tam - 2); vlPintar(); };
 $('vl-mas').onclick = () => { HIM.tam = Math.min(60, HIM.tam + 2); vlPintar(); };
 document.addEventListener('keydown', e => { if ($('vista-letra').classList.contains('oculto')) return; if (e.key === 'Escape') cerrarLetras(); else if (e.key === 'ArrowRight') $('vl-sig').click(); else if (e.key === 'ArrowLeft') $('vl-ant').click(); });
-$('btn-himnario').onclick = () => conOcupado(async () => { cerrarPanel(); if (await cargarHimnario() || HIM.indice) { mostrarVista('vista-himnario'); $('hi-admin').classList.toggle('oculto', !(permisos && permisos.sincronizar)); HIM.lim.hi = 60; pintarHimnario(); } });
-$('hi-buscar').oninput = () => { HIM.lim.hi = 60; pintarHimnario(); };
+$('btn-himnario').onclick = () => conOcupado(async () => { cerrarPanel(); if (await cargarHimnario() || HIM.indice) { mostrarVista('vista-himnario'); $('hi-admin').classList.toggle('oculto', !(permisos && permisos.sincronizar)); pintarHimnario(); } });
+$('hi-buscar').oninput = pintarHimnario;
 document.addEventListener('click', e => {
   const t = e.target; let b;
   if ((b = t.closest('button[data-letra-panel]'))) conOcupado(() => abrirLetraPanel());
-  else if ((b = t.closest('button[data-hi-mas]'))) { const d = b.dataset.hiMas; HIM.lim[d] += 120; if (d === 'bib') pintarBiblioteca(); else if (d === 'sel') pintarSelector(); else pintarHimnario(); }
+  else if ((b = t.closest('button[data-hf]'))) { const p = b.dataset.hf.split(':'); HIM.f[p[0]] = p[1]; himChips(); if (p[0] === 'bib') pintarBiblioteca(); else pintarSelector(); }
   else if ((b = t.closest('button[data-hi-ad]'))) conOcupado(() => himAdmin(b.dataset.hiAd));
 });
-['buscar-biblioteca', 'buscar-selector'].forEach(i => $(i).addEventListener('input', () => { HIM.lim[i === 'buscar-selector' ? 'sel' : 'bib'] = 60; }));
 
 /* ---------------- v7.11.0: Instructivo de la App ---------------- */
 /* v7.11.0 · Contenido del Instructivo de la App.
@@ -3779,7 +3787,8 @@ const INSTRUCTIVO = [
   { id: 'himnario', t: 'Himnario (himnos con MP3 y letra)', i: '📖', vistas: ['vista-himnario'], tab: 'mas', perm: null,
     q: 'Los 612 himnos del Himnario Adventista se usan igual que el repertorio: se buscan, se programan en un set y se ensayan con su audio y su letra. Uso interno de la congregación.',
     items: [
-      ['🔎 Buscar un himno', 'En «Agregar cantos al set» y en «Estudio de repertorio», escriba el número («108») o parte del nombre. La lista normal no cambia; los himnos aparecen al escribir.', 'Ejemplo: escriba «amigo fiel» y pulse «＋ Agregar» para ponerlo en el set.'],
+      ['Pestañas Repertorio · Himnos · Todo', 'En «Agregar cantos al set» y en «Estudio de repertorio»: «Repertorio» muestra los cantos con arreglos, «Himnos» los 612 del himnario en orden de número (se recorre la lista para reconocer los temas) y «Todo» ambos mezclados por nombre.', 'Ejemplo: toque «Himnos» y recorra la lista hasta encontrar el que busca.'],
+      ['🔎 Buscar', 'Escriba una o varias palabras del título, en cualquier orden, sin tildes ni signos; también sirve el número del himno.', 'Ejemplo: «habla senor» encuentra «Habla, Señor, a mi alma»; «108» trae el himno 108.'],
       ['▶ Ensayar', 'Abre el himno como cualquier canto: en «Audio (MP3)» está su audio (si ya se cargó) y en «Partitura o letra» está la «Letra del himno».', 'Ejemplo: elija «Letra del himno», pulse «Abrir documento» y léala.'],
       ['🔎 Ver la letra en grande', 'Dentro de la letra abierta: la muestra a pantalla completa. Con A− y A＋ cambia el tamaño.', 'Ejemplo: apoye el celular en el atril y cante.'],
       ['⚙ Administrar himnario y MP3', 'Menú «Más → Himnario». Importa enlaces de MP3 (número y enlace), guarda una plantilla de dirección, copia los MP3 a Drive por lotes, hace un respaldo y restaura desde la copia interna.', 'Ejemplo: pegue «108 https://…/108.mp3» y toque «Importar enlaces».', 'sincronizar']
@@ -6433,7 +6442,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   }
   function estUnoFiltrar() {
     const U = EST.uno, l = U.cat[U.mod] || [], q = estNorm($('uno-buscar').value).trim();
-    const f = l.filter(c => !q || estNorm(c.titulo + ' ' + c.idCancion).indexOf(q) >= 0);
+    const f = l.filter(c => himCoincide(c.titulo + ' ' + c.idCancion, '', $('uno-buscar').value));
     $('uno-lista').innerHTML = f.length
       ? f.map(c => '<button type="button" class="uno-fila' + (U.sel === c.idCancion ? ' on' : '') + '" data-est="uno-sel" data-cid="' + esc(c.idCancion) + '">' + esc(c.titulo) + '</button>').join('')
       : '<i class="uno-vacio">' + (l.length ? 'Ninguna canción coincide con la búsqueda.' : 'Este grupo no tiene canciones activas.') + '</i>';
@@ -6582,7 +6591,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   const estNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   function estFiltrarCat() {          // buscador del catálogo: por título, sin acentos ni mayúsculas
     const q = estNorm(($('est-buscar') || {}).value).trim(), previo = $('est-cat').value;
-    const l = (EST.catLista || []).filter(c => !q || estNorm(c.titulo).indexOf(q) >= 0);
+    const l = (EST.catLista || []).filter(c => himCoincide(c.titulo, '', ($('est-buscar') || {}).value));
     $('est-cat').innerHTML = l.map(c => '<option value="' + esc(c.modulo + '|' + c.idCancion) + '">' + esc(c.titulo) + (EST.catMulti ? ' · ' + esc(nombreMod(c.modulo)) : '') + '</option>').join('') || '<option value="">Sin resultados</option>';
     if (previo && l.some(c => c.modulo + '|' + c.idCancion === previo)) $('est-cat').value = previo;
   }
