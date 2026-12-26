@@ -684,7 +684,7 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
     <div id="ens-sec-calent"><div id="ens-calent"></div></div>
     <div id="ens-sec-rep" class="oculto">
       <div class="aviso">Elige un canto para escuchar los audios de tu parte y abrir la partitura.</div>
-      <div class="botones hi-chips oculto" data-hi-chips="bib"></div>
+      <div class="botones hi-chips" data-hi-chips="bib"></div>
       <input type="search" id="buscar-biblioteca" placeholder="Buscar canción… (himnos: número o nombre)" autocomplete="off">
       <div id="lista-biblioteca"></div>
     </div>
@@ -828,7 +828,7 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
     <div class="grupo">
       <label for="sel-set-activo"><b>Agregar cantos al set:</b></label>
       <select id="sel-set-activo"></select>
-      <div class="botones hi-chips oculto" data-hi-chips="sel"></div>
+      <div class="botones hi-chips" data-hi-chips="sel"></div>
       <input type="search" id="buscar-selector" placeholder="Buscar canción… (himnos: número o nombre)" autocomplete="off">
       <div class="aviso" style="margin:4px 0;">Orden: de menos a más usados en los últimos 60 días (eventos realizados). El número junto al canto son sus usos.</div>
       <div id="lista-selector"></div>
@@ -2022,7 +2022,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   async function cargarCatalogo() {
     const r = await api('listar_canciones_catalogo');
     if (!r || !r.ok) { log('No se pudo cargar el catálogo: ' + textoError(r && r.error)); return false; }
-    catalogo = r.canciones || []; HIM.n = r.himnario || 0; himChips();
+    catalogo = r.canciones || []; HIM.n = r.himnario || 0; HIM.srv = (r.himnario === undefined) ? 'viejo' : (r.himnario ? 'ok' : 'sin_datos'); himChips();
     return true;
   }
 
@@ -3592,7 +3592,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   
 /* ---------------- v7.12.0: Himnario (letra «LETRA» y MP3 de los 612 himnos) ---------------- */
-var HIM = { n: 0, f: { bib: 'rep', sel: 'rep' }, lim: { bib: 60, sel: 60, hi: 60 }, indice: null, letras: [], pos: 0, tam: 22, cache: {}, parar: false, sync: null };
+var HIM = { n: 0, srv: '', f: { bib: 'rep', sel: 'rep' }, lim: { bib: 60, sel: 60, hi: 60 }, indice: null, letras: [], pos: 0, tam: 22, cache: {}, parar: false, sync: null };
 function esIdHim(id) { return /^HIM-\d{3}$/.test(String(id || '')); }
 function btnLetra(id) { return esIdHim(id) ? '<button class="btn-secondary btn-small" data-letra="' + esc(id) + '" type="button">📝 LETRA</button>' : ''; }
 function sinAc(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
@@ -3619,10 +3619,16 @@ function himListar(lista, q, f, lim) {
   return { lista: res, ocultos: Math.max(0, h - lim) };
 }
 function himMas(hl, donde) { return hl.ocultos ? '<p class="aviso">Se muestran los primeros ' + HIM.lim[donde] + ' himnos. Escriba el número o el nombre, o <button type="button" class="btn-secondary btn-small" data-hi-mas="' + donde + '">mostrar más</button></p>' : ''; }
+function himAviso() {
+  if (HIM.srv === 'viejo') return '⚠ El servidor todavía está en una versión anterior y no tiene el himnario. En Apps Script: Implementar → Administrar implementaciones → ✏ → Nueva versión → Implementar.';
+  if (HIM.srv === 'sin_datos') return '⚠ El servidor no encuentra los himnos: falta crear el archivo «Himnario.gs» en Apps Script (con el contenido entregado) y publicar una Nueva versión.';
+  return '';
+}
 function himChips() {
   document.querySelectorAll('[data-hi-chips]').forEach(el => {
-    const d = el.dataset.hiChips; el.classList.toggle('oculto', !HIM.n);
-    el.innerHTML = [['rep', 'Repertorio'], ['him', '📖 Himnos'], ['todo', 'Todo']].map(x => '<button type="button" class="btn-small ' + (HIM.f[d] === x[0] ? 'btn-primary' : 'btn-secondary') + '" data-hf="' + d + ':' + x[0] + '" aria-pressed="' + (HIM.f[d] === x[0]) + '">' + x[1] + '</button>').join('');
+    const d = el.dataset.hiChips, av = himAviso();
+    el.innerHTML = [['rep', 'Repertorio'], ['him', '📖 Himnos' + (HIM.n ? ' (' + HIM.n + ')' : '')], ['todo', 'Todo']].map(x => '<button type="button" class="btn-small ' + (HIM.f[d] === x[0] ? 'btn-primary' : 'btn-secondary') + '" data-hf="' + d + ':' + x[0] + '" aria-pressed="' + (HIM.f[d] === x[0]) + '">' + x[1] + '</button>').join('') +
+      (av ? '<div class="aviso" style="flex-basis:100%;margin:4px 0;">' + esc(av) + '</div>' : '');
   });
 }
 /* Visor grande de letra (uno o varios himnos en orden) */
@@ -3650,10 +3656,11 @@ async function abrirLetras(ids, pos) {
 function cerrarLetras() { $('vista-letra').classList.add('oculto'); try { if (_wl) { _wl.release(); _wl = null; } } catch (e) { } }
 /* Pantalla «Himnario» */
 async function cargarHimnario() {
-  if (!HIM.indice) {
+  if (!HIM.indice || !HIM.indice.length) {
     const r = await api('himnario_indice');
-    if (!r || !r.ok) { log('No se pudo cargar el himnario: ' + textoError(r && r.error)); return false; }
+    if (!r || !r.ok) { HIM.srv = 'viejo'; himChips(); alert('No se pudo cargar el himnario.\n\n' + himAviso()); return false; }
     HIM.indice = r.himnos || [];
+    if (!HIM.indice.length) HIM.srv = 'sin_datos';
   }
   return true;
 }
@@ -3666,7 +3673,7 @@ function pintarHimnario() {
     return '<div class="fila"><span class="nombre"><b>' + h[0] + '</b> · ' + esc(h[1]) + (h[2] ? '<span class="meta">🎧 con MP3</span>' : '') + '</span>' + btnLetra(id) +
       '<button class="btn-accent btn-small" data-ensayo="' + id + '" data-titulo="' + esc(t) + '" type="button">▶ Ensayar</button></div>'; }).join('') +
     (tot > lim ? '<p class="aviso">Se muestran ' + lim + ' de ' + tot + '. <button type="button" class="btn-secondary btn-small" data-hi-mas="hi">mostrar más</button></p>' : '')
-    : '<p class="aviso">Ningún himno coincide.</p>';
+    : '<p class="aviso">' + (himAviso() || 'Ningún himno coincide.') + '</p>';
 }
 async function himAdmin(a) {
   const R = $('hi-ad-res'), mostrar = t => { R.textContent = t; };
@@ -3703,7 +3710,7 @@ $('vl-sig').onclick = () => { if (HIM.pos < HIM.letras.length - 1) { HIM.pos++; 
 $('vl-menos').onclick = () => { HIM.tam = Math.max(14, HIM.tam - 2); vlPintar(); };
 $('vl-mas').onclick = () => { HIM.tam = Math.min(60, HIM.tam + 2); vlPintar(); };
 document.addEventListener('keydown', e => { if ($('vista-letra').classList.contains('oculto')) return; if (e.key === 'Escape') cerrarLetras(); else if (e.key === 'ArrowRight') $('vl-sig').click(); else if (e.key === 'ArrowLeft') $('vl-ant').click(); });
-$('btn-himnario').onclick = () => conOcupado(async () => { cerrarPanel(); if (await cargarHimnario()) { mostrarVista('vista-himnario'); $('hi-admin').classList.toggle('oculto', !(permisos && permisos.sincronizar)); HIM.lim.hi = 60; pintarHimnario(); } });
+$('btn-himnario').onclick = () => conOcupado(async () => { cerrarPanel(); if (await cargarHimnario() || HIM.indice) { mostrarVista('vista-himnario'); $('hi-admin').classList.toggle('oculto', !(permisos && permisos.sincronizar)); HIM.lim.hi = 60; pintarHimnario(); } });
 $('hi-buscar').oninput = () => { HIM.lim.hi = 60; pintarHimnario(); };
 document.addEventListener('click', e => {
   const t = e.target; let b;
