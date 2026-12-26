@@ -702,6 +702,7 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
         <button class="btn-secondary btn-small" data-hi-ad="sembrar" type="button">🧱 Crear/completar la hoja «Himnario»</button></div>
       <label for="hi-ad-texto">Enlaces de MP3 (una línea por himno: número, espacio y enlace https o de Drive)</label>
       <textarea id="hi-ad-texto" rows="5" placeholder="108 https://sitio.org/audio/108.mp3"></textarea>
+      <div class="botones"><button class="btn-accent btn-small" data-hi-ad="descubrir" type="button">🔎 Buscar los MP3 en adventista7.com</button></div>
       <button class="btn-primary btn-small" data-hi-ad="importar" type="button">⬆ Importar enlaces</button>
       <label for="hi-ad-plantilla">Plantilla de dirección (use {n} = 108 o {nnn} = 108/008)</label>
       <input id="hi-ad-plantilla" type="text" maxlength="300" placeholder="https://sitio.org/himnos/{nnn}.mp3" autocomplete="off">
@@ -1581,9 +1582,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbym39XXOMbh_5o8Dd2PnJiCVUHUF-N5uCzAg3b-oJZBf4N7pPDWuDTNs6B1oC7rQC7MMg/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbwzFtERrN5ThesWZ_Pbe1brtyLXbe9WrKTITeJew68_WcU6UQJJEPdvnL4Km0-dS56kSA/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.12.1';
+  const VERSION_SERVIDOR_ESPERADA = 'v7.12.2';
   const BUILD_PAGINA = 'página 2026-12-26 · 16:00';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
@@ -3692,6 +3693,15 @@ async function himAdmin(a) {
     const t = $('hi-ad-texto').value; if (!t.trim()) { mostrar('Pegue primero las líneas.'); return; }
     const r = await api('himnario_audios_importar', { texto: t }); if (!r || !r.ok) { mostrar('No se importó: ' + textoError(r && r.error) + (r && r.malas && r.malas.length ? '\nLíneas con problema: ' + r.malas.map(m => m.linea + ' (' + m.motivo + ')').join(', ') : '')); return; }
     HIM.indice = null; mostrar('Importados: ' + r.importados + (r.totalMalas ? '\nLíneas rechazadas: ' + r.malas.map(m => m.linea + ' (' + m.motivo + ')').join(', ') : '')); return;
+  }
+  if (a === 'descubrir') {
+    mostrar('Leyendo adventista7.com desde el servidor…'); const r = await api('himnario_descubrir');
+    if (!r || !r.ok) { mostrar('No se pudo: ' + ((r && r.mensaje) || textoError(r && r.error))); return; }
+    $('hi-ad-texto').value = r.lineas || '';
+    const d = r.diag || {};
+    mostrar('Enlaces .mp3 encontrados: ' + r.encontrados + ' · asignados a un himno: ' + r.mapeados + (r.totalSinMapear ? ' · sin asignar: ' + r.totalSinMapear : '') +
+      (r.mapeados ? '\nRevise las líneas del cuadro y pulse «Importar enlaces»; después «Copiar los MP3 a Drive».' : '\nNo se encontró la lista de audios. Diagnóstico para enviar: página ' + d.paginaBytes + ' bytes; consultadas: ' + (d.consultadas || []).join(' | ') + '; scripts: ' + (d.scripts || []).slice(0, 8).join(' | ') + (r.sinMapear && r.sinMapear.length ? '; ejemplos: ' + r.sinMapear.join(' | ') : '')));
+    return;
   }
   if (a === 'plantilla') { const r = await api('himnario_plantilla', { plantilla: $('hi-ad-plantilla').value }); HIM.indice = null; mostrar(r && r.ok ? (r.plantilla ? 'Plantilla guardada. Ejemplo (himno 108): ' + r.ejemplo : 'Plantilla quitada.') : (r && r.mensaje) || textoError(r && r.error)); return; }
   if (a === 'respaldo') { const r = await api('himnario_respaldo'); mostrar(r && r.ok ? 'Respaldo creado en Drive: ' + r.nombre + ' (' + Math.round(r.bytes / 1024) + ' KB).' : 'No se pudo: ' + textoError(r && r.error)); return; }
