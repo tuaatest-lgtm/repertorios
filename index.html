@@ -1584,8 +1584,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbwzFtERrN5ThesWZ_Pbe1brtyLXbe9WrKTITeJew68_WcU6UQJJEPdvnL4Km0-dS56kSA/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.12.2';
-  const BUILD_PAGINA = 'página 2026-12-26 · 16:00';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.12.3';
+  const BUILD_PAGINA = 'página 2026-12-26 · 18:10';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -6211,7 +6211,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const id = $('sel-pdf').value;
     if (!id) { log('Seleccione un documento.'); return; }
     cerrarPdf();
-    if (id === 'LETRA' && esIdHim(cancionAbierta)) { ultimoPdf = null; $('sel-pdf').value = id; refrescarListas(); mostrarLetraEnVisor(); $('btn-desc-pdf').classList.add('oculto'); $('btn-estudiar').classList.add('oculto'); estadoGuardar({ pdf: id }); log('Letra abierta.'); return; }
     refrescarBotonesDescarga(); $('btn-estudiar').classList.toggle('oculto', !PUEDE_ESTUDIO);
     log('Cargando documento…');
     const r = await api('pdf', Object.assign({ idCancion: cancionAbierta, idArchivo: id }, ctxEns()));
