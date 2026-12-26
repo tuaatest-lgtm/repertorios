@@ -496,7 +496,12 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
       <div class="menu-grid">
         <button class="btn-primary oculto" id="btn-usuarios" data-rol="gestionar" type="button"><span class="mn-i" aria-hidden="true">👥</span><span class="mn-t"><b>Usuarios</b><small>Integrantes, cargos y permisos</small></span></button>
         <button class="btn-secondary oculto" id="btn-correo" data-rol="admin" type="button"><span class="mn-i" aria-hidden="true">✉️</span><span class="mn-t"><b>Correo remitente</b><small>Cuenta que envía los correos</small></span></button>
-        <button class="btn-secondary oculto" id="btn-guia-toggle" data-rol="admin" type="button"><span class="mn-i" aria-hidden="true">🧭</span><span class="mn-t"><b>Guía de preparación</b><small>Encender o apagar</small></span></button>
+        <button class="btn-secondary oculto" id="btn-guia-toggle" data-rol="admin" type="button"><span class="mn-i" aria-hidden="true">🧭</span><span class="mn-t"><b>Instructivo de la App</b><small>Encender o apagar para todos</small></span></button>
+      </div></section>
+      <section class="mn-grupo" id="mn-ayuda"><div class="menu-tit">Ayuda</div>
+      <div class="menu-grid">
+        <button class="btn-secondary" id="btn-instr-abrir" type="button"><span class="mn-i" aria-hidden="true">❓</span><span class="mn-t"><b>Abrir el instructivo</b><small>Qué hace cada botón</small></span></button>
+        <button class="btn-secondary" id="btn-instr-mio" type="button"><span class="mn-i" aria-hidden="true">🙋</span><span class="mn-t"><b>Instructivo en mi cuenta</b><small>Encender o apagar solo para mí</small></span></button>
       </div></section>
       <section class="mn-grupo" id="mn-diag"><details class="mn-det"><summary>🩺 Diagnóstico y herramientas técnicas</summary>
       <div class="menu-grid">
@@ -1059,6 +1064,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent-primary); box-
 #tabbar button.tab{color:var(--text-secondary); border-radius:var(--radius-md)}
 #tabbar button.tab.on{background:var(--accent-soft); color:#93C5FD}
 #tabbar button.tab[data-tab]{border-bottom-width:2px}
+#instr-fab{position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:60;width:46px;height:46px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:22px;font-weight:700;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer}
+#instr-fab:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#instr-panel{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
+#instr-panel.oculto{display:none}
+#instr-panel .in-caja{background:var(--s);color:var(--tx);border:1px solid var(--bd);border-radius:16px 16px 0 0;width:100%;max-width:720px;max-height:88vh;overflow:auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+#instr-panel .in-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-14px;background:var(--s);padding:6px 0;font-size:17px}
+#instr-panel .in-nota,#instr-panel .in-q{color:var(--mu);font-size:14px;margin:4px 0 10px}
+#instr-panel h4{margin:14px 0 6px;font-size:15px}
+#instr-panel .in-actual{border:1px solid var(--a);border-radius:12px;padding:8px 12px;background:var(--s2)}
+#instr-panel .in-actual small{color:var(--a);font-weight:bold;text-transform:uppercase;letter-spacing:.04em}
+#instr-panel dl{margin:0}#instr-panel dt{font-weight:bold;margin-top:10px}#instr-panel dd{margin:2px 0 0 0;font-size:14px;line-height:1.45}
+#instr-panel .in-ej{margin-top:3px;color:var(--ok);font-size:13px}
+#instr-panel .in-det{border-top:1px solid var(--bd);padding:6px 0}#instr-panel .in-det summary{cursor:pointer;font-weight:bold;padding:6px 0}
+#instr-panel .in-pie{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;border-top:1px solid var(--bd);padding-top:12px}
 /* 7. Ventanas emergentes (Nivel 4) */
 #popup-inicio{background:rgba(5,6,10,.7)!important; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
 #popup-inicio>*{background:var(--bg-overlay); border:1px solid var(--border-highlight); border-radius:var(--radius-lg); box-shadow:var(--inner-specular), 0 24px 48px rgba(0,0,0,.65)}
@@ -1484,6 +1503,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 </div>
 <button id="est-flota" class="oculto" type="button" title="Volver al lector de partituras">🎼 Volver al lector <span id="est-flota-t"></span></button>
 
+<button id="instr-fab" class="oculto" type="button" aria-label="Abrir el instructivo de la App" title="Instructivo de la App">?</button>
+<div id="instr-panel" class="oculto" aria-hidden="true"></div>
 <nav id="tabbar" class="oculto" aria-label="Navegación principal"><div class="tabs">
     <button class="tab on" data-tab="inicio" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></button>
     <button class="tab" data-tab="eventos" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Eventos</span></button>
@@ -1509,9 +1530,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwiK30SnT-tqv0PjWulckj9z6GlSELeGuXSyJ_cdx1ItDZRxMWF2skV7lt9OA3EZfCx7w/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxVLNrwij0EEW642SKraJFpV7zEmZgrvF_vBeLqkdvmXrIrwHwKS9_hm1Mc_z0ZzLNnaA/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.10.1';
+  const VERSION_SERVIDOR_ESPERADA = 'v7.11.0';
   const BUILD_PAGINA = 'página 2026-12-23 · 17:10';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
@@ -1841,7 +1862,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       if (typeof ajustarBloques === 'function') ajustarBloques();
       const sinCalent = !permisos.programar && r.clasificacion && r.clasificacion.tipo === 'instrumentista';     // el calentamiento vocal no aplica a instrumentistas
       document.querySelector('#tabbar .tab[data-tab="calentar"]').classList.toggle('oculto', !!sinCalent);
-      GUIA_ACTIVA = r.guiaActiva !== false; pintarToggleGuia();
+      GUIA_ACTIVA = r.guiaActiva !== false; INSTR_PERSONAL_OFF = !!r.instructivoOff; pintarToggleGuia();
       PUEDE_DESCARGAR = !!r.puedeDescargar; PUEDE_ESTUDIO = !!r.estudio; document.querySelectorAll('[data-est="tab-cat"]').forEach(x => x.classList.toggle('oculto', !r.estudio)); $('btn-estudio').classList.toggle('oculto', !(r.estudio || r.puedeDescargar)); document.querySelector('#tabbar .tab[data-tab="lectura"]').classList.toggle('oculto', !(r.estudio || r.puedeDescargar)); $('btn-estudiar').classList.toggle('oculto', !r.estudio); EST_MODS = r.modulos || [MODULO]; window.__correoActual = r.email || ''; refrescarBotonesDescarga(); actualizarInsigniaOpinion();
       mostrarPopupInicio(); revisarPendientes(); iniciarInicio(r); espRefrescarIngreso().catch(() => { });
       $('btn-salir').classList.remove('oculto');
@@ -3195,6 +3216,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     document.body.dataset.sec = vista ? (SEC_DE_VISTA[vista] || 'inicio') : 'inicio'; if (vista !== 'vista-estudio') { document.body.classList.remove('leyendo'); if (typeof lecLiberar === 'function' && !$('est-lector').classList.contains('oculto')) lecLiberar(); }   // color de la sección activa
     const t = vista ? (TAB_DE_VISTA[vista] || 'mas') : 'inicio';
     document.querySelectorAll('#tabbar .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    try { if (typeof pintarInstructivo === 'function') pintarInstructivo(); } catch (e) { }
   }
   function ocultarVistas() { VISTAS.forEach(v => $(v).classList.add('oculto')); }
   /* v6.9.0 — «Inicio» deja el menú principal con TODO recogido: calendario contraído (vista Día), listas desplegables del menú cerradas, panel de ensayo cerrado. */
@@ -3507,14 +3529,287 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (cal && cal.ok && cal.ambito && cal.ambito.aplica && $('guia-calent')) montarCalent('guia-calent', cal, id, false);
   }
 
+  /* ---------------- v7.11.0: Instructivo de la App ---------------- */
+/* v7.11.0 · Contenido del Instructivo de la App.
+ * Cada sección: id, t (título), i (icono), vistas (ids de pantalla), tab (pestaña inferior), perm (null = todos, o la clave de permiso), q (qué es),
+ * items: [botón, qué hace, ejemplo, (permiso opcional)]. Todo es texto plano: la app lo escapa al mostrarlo. */
+const INSTRUCTIVO = [
+  { id: 'inicio', t: 'Inicio', i: '🏠', tab: 'inicio', perm: null,
+    q: 'Es la primera pantalla. Le muestra lo que viene y le deja confirmar su participación.',
+    items: [
+      ['Próximo evento', 'Tarjeta con el siguiente evento: nombre, fecha, hora y lugar.', 'Ejemplo: «Culto de sábado · 9:20 a. m.» aparece apenas se programa.'],
+      ['✔ Confirmar mi participación', 'Avisa al equipo que usted sí participará en ese evento. Si tiene una participación pendiente, la app se la pide antes de dejarle ensayar.', 'Ejemplo: el jueves ve que lo programaron el sábado; toca el botón y su nombre pasa a «confirmado».'],
+      ['Ver repertorio y voces del ensamble', 'Muestra los cantos del evento y a quién le toca cada voz o instrumento.', 'Ejemplo: antes del ensayo revisa quién lleva la segunda voz.'],
+      ['🧭 Guía de preparación', 'Lo lleva paso a paso: confirmar, elegir lo que va a preparar, calentar y ensayar todos los temas.', 'Ejemplo: tres días antes del culto, ábrala y siga los pasos en orden.'],
+      ['🗓 Calendario de música', 'Muestra eventos y ensayos. Con ‹ y › avanza o retrocede; «Hoy» vuelve a la fecha actual; «Día», «Semana» y «15 días» cambian cuánto se ve; «🔄 Actualizar» trae lo último.', 'Ejemplo: toque «Semana» para ver todos los ensayos de esta semana.']
+    ] },
+  { id: 'mas', t: 'Menú «Más»', i: '⋯', tab: 'mas', perm: null,
+    q: 'Reúne todo lo demás. Cada persona ve solo las entradas que su perfil permite. Con el buscador puede encontrar una por su nombre.',
+    items: [
+      ['🎧 Práctica personal', 'Calentamiento y estudio de repertorio por su cuenta.', 'Ejemplo: úsela entre ensayos para repasar su voz.'],
+      ['📅 Eventos Programados y Repertorio', 'Los eventos y su repertorio.', 'Ejemplo: revise el repertorio del próximo culto.'],
+      ['🎼 Estudio Musical', 'Lectura de partituras y sus sets personales.', 'Ejemplo: abra la partitura del canto que le toca.', 'estudio'],
+      ['📈 Mi estadística · 📊 Cantos más usados · 💬 Tu opinión · 📶 Wi-Fi de la iglesia', 'Su avance, el uso de los cantos, un canal para sugerencias y el código QR del Wi-Fi.', 'Ejemplo: escanee el QR para conectarse.'],
+      ['🎤 Especiales · 🗓 Eventos · 🕘 Ensayos', 'Para quien programa: organizar las intervenciones especiales y crear o editar eventos y ensayos.', 'Ejemplo: cree el ensayo del jueves.', 'programar'],
+      ['🎼 Ensambles · 📝 Pasar lista · ✅ Informe de asistencia', 'Esquemas de montaje, asistencia por fecha y su informe.', 'Ejemplo: pase lista al terminar el ensayo.', 'asistencia'],
+      ['📊 Tablero del grupo · 🏷️ Clasificar repertorio · 🎙 Calentamientos · 🔄 Actualizar contenido', 'Herramientas de quien programa el repertorio.', 'Ejemplo: actualice el contenido después de subir una partitura.', 'programar'],
+      ['📋 Participación W1 / W2 · 👥 Usuarios · ⏱ Rendimiento', 'Seguimiento semanal, integrantes y permisos, e informe técnico.', 'Ejemplo: cambie el cargo de un integrante en «Usuarios».', 'gestionar'],
+      ['🔄 Sincronizar catálogo · 🔎 Vista previa · 🩺 Diagnóstico', 'Mantienen el catálogo al día con Drive.', 'Ejemplo: sincronice tras subir muchos archivos.', 'sincronizar'],
+      ['🖼️ Subir publicidad', 'Imágenes que se muestran en el inicio.', 'Ejemplo: suba el afiche del concierto.', 'publicidad'],
+      ['✉️ Correo remitente · 🧭 Instructivo de la App', 'La cuenta que envía los correos, y el interruptor general del instructivo.', 'Ejemplo: apague el instructivo para todos cuando el equipo ya domine la app.', 'usuarios'],
+      ['❓ Ayuda · Instructivo en mi cuenta', 'Abre este instructivo o enciende y apaga el ❓ solo en su cuenta.', 'Ejemplo: apáguelo si ya no lo necesita.']
+    ] },
+  { id: 'guia', t: 'Guía de preparación', i: '🧭', vistas: ['vista-guia'], tab: 'ensayo', perm: null,
+    q: 'Un recorrido paso a paso para prepararse para un evento: confirmar, elegir, calentar y ensayar.',
+    items: [
+      ['Lista de eventos', 'Elija el evento para el que se está preparando.', 'Ejemplo: elija «Culto sábado 16 de enero».'],
+      ['Pasos del recorrido', 'Siga los pasos en orden; cada uno lo lleva a la pantalla que necesita.', 'Ejemplo: primero confirme, luego caliente la voz, luego ensaye los cantos.']
+    ] },
+  { id: 'eventos', t: 'Eventos', i: '📅', vistas: ['vista-eventos', 'vista-repertorio'], tab: 'eventos', perm: null,
+    q: 'Aquí están los eventos y ensayos programados, con su repertorio.',
+    items: [
+      ['📅 Eventos', 'Lista de cultos y actividades programadas. Toque uno para ver sus cantos en orden.', 'Ejemplo: toque «Culto sábado 9 de enero» para ver qué se canta y en qué orden.'],
+      ['🎼 Ensayos', 'Lista de ensayos, separada de los eventos.', 'Ejemplo: busque el ensayo del jueves para saber a qué hora llegar.']
+    ] },
+  { id: 'estudio', t: 'Partituras y Estudio Musical', i: '🎼', vistas: ['vista-estudio'], tab: 'lectura', perm: 'estudio',
+    q: 'Para leer partituras en pantalla y armar sus propios repertorios de estudio.',
+    items: [
+      ['📅 Eventos y ensayos', 'Busca partituras a partir de lo programado.', 'Ejemplo: elija el evento del sábado y abra la partitura del primer canto.'],
+      ['🎵 Un canto', 'Busca un canto suelto del catálogo.', 'Ejemplo: escriba «Cuán grande es Él» para ver sus partituras.'],
+      ['📚 Mi set', 'Sus repertorios personales: listas de cantos que usted arma.', 'Ejemplo: cree «Mis solos de enero» y agregue allí los cantos que más practica.'],
+      ['Nuevo · Guardar · Eliminar', 'Crea un set nuevo, guarda sus cambios o borra el set.', 'Ejemplo: toque «Nuevo», póngale nombre y «Guardar».'],
+      ['Añadir al set', 'Agrega a su set el canto que tiene a la vista.', 'Ejemplo: abre un canto, toca «Añadir al set» y queda en su lista.'],
+      ['📖 Abrir ahora · 📖 Leer este set', 'Abre la partitura, o todo el set en orden, para leerla en pantalla.', 'Ejemplo: en el ensayo, «Leer este set» pasa los cantos uno tras otro.'],
+      ['Habilitar · Retirar', 'Dan o quitan a una persona el acceso al Estudio Musical.', 'Ejemplo: habilite a un nuevo integrante para que pueda abrir partituras.', 'usuarios']
+    ] },
+  { id: 'practica', t: 'Práctica personal', i: '🎧', vistas: ['vista-biblioteca'], tab: 'ensayo', perm: null,
+    q: 'Su espacio para practicar por su cuenta, con dos caminos.',
+    items: [
+      ['🎙 Calentamiento y técnica', 'Abre los ejercicios para calentar la voz o el instrumento antes de ensayar.', 'Ejemplo: cinco minutos antes de salir de casa, haga el calentamiento del día.'],
+      ['🎧 Estudio de repertorio', 'Abre los cantos del repertorio para escucharlos y estudiarlos con su parte.', 'Ejemplo: elija el canto del sábado y repítalo hasta aprender su voz.']
+    ] },
+  { id: 'calentar', t: 'Calentamientos', i: '🎙', vistas: ['vista-calent-lib'], tab: 'calentar', perm: null,
+    q: 'Ejercicios de calentamiento en audio o video, organizados por grupo.',
+    items: [
+      ['Pestañas de grupo y lista de ejercicios', 'Elija su grupo y luego el ejercicio que va a hacer.', 'Ejemplo: elija «Sopranos» y toque el primer ejercicio.'],
+      ['🔁 Repetir', 'Hace que el ejercicio suene una y otra vez. Dice SÍ cuando está encendido y NO cuando está apagado.', 'Ejemplo: enciéndalo para repetir una escala hasta que le salga cómoda.']
+    ] },
+  { id: 'calentgestion', t: 'Calentamientos (gestión)', i: '🎙', vistas: ['vista-calent'], tab: 'mas', perm: 'programar',
+    q: 'Para quien carga los calentamientos que ve el grupo.',
+    items: [
+      ['📁 Crear / abrir carpeta', 'Prepara o abre la carpeta de Drive donde se guardan los calentamientos.', 'Ejemplo: úsela la primera vez, para saber dónde subir los MP3.'],
+      ['🔄 Sincronizar calentamientos', 'Trae a la app lo que se subió a la carpeta de Drive.', 'Ejemplo: suba un MP3 a la carpeta de Sopranos y toque este botón.'],
+      ['➕ Agregar video', 'Agrega un video por enlace (por ejemplo, de YouTube) como calentamiento.', 'Ejemplo: pegue el enlace del video y póngale título.']
+    ] },
+  { id: 'stats', t: 'Mi estadística', i: '📈', vistas: ['vista-stats'], tab: 'mas', perm: null,
+    q: 'Su avance y su participación, solo para usted.',
+    items: [
+      ['‹ y ›', 'Cambian el periodo que está viendo.', 'Ejemplo: toque ‹ para comparar con el mes anterior.']
+    ] },
+  { id: 'frecuencia', t: 'Cantos más usados', i: '📊', vistas: ['vista-frecuencia'], tab: 'mas', perm: null,
+    q: 'Cuántas veces se ha usado cada canto en los eventos.',
+    items: [
+      ['⬇ Descargar para Excel (CSV)', 'Baja la lista para abrirla en Excel o Google Sheets.', 'Ejemplo: descárguela para ver qué cantos se repiten demasiado.']
+    ] },
+  { id: 'opinion', t: 'Tu opinión', i: '💬', vistas: ['vista-reportes'], tab: 'mas', perm: null,
+    q: 'Un canal para enviar sugerencias o avisar de un fallo.',
+    items: [
+      ['Enviar', 'Manda su comentario al equipo de administración.', 'Ejemplo: «El audio del tercer canto no suena»; escríbalo y toque «Enviar».']
+    ] },
+  { id: 'qr', t: 'Wi-Fi de la iglesia', i: '📶', vistas: ['vista-qr'], tab: 'mas', perm: null,
+    q: 'Código QR para conectarse a la red de la iglesia.',
+    items: [
+      ['Código QR', 'Apunte la cámara del teléfono al código para conectarse.', 'Ejemplo: en el salón, escanéelo en lugar de escribir la clave.'],
+      ['📤 Publicar / reemplazar QR · 🗑 Retirar QR', 'Sube el QR nuevo o retira el actual.', 'Ejemplo: si cambian la clave del Wi-Fi, suba el QR nuevo.', 'usuarios']
+    ] },
+  { id: 'especiales', t: 'Especiales', i: '🎤', vistas: ['vista-especiales'], tab: 'mas', perm: 'programar',
+    q: 'Organiza las intervenciones especiales de los sábados: quién se inscribe, a quién se invita y qué ya se le avisó.',
+    items: [
+      ['↻ Sincronizar con el formulario', 'Trae las inscripciones nuevas del formulario web.', 'Ejemplo: alguien se inscribió anoche; toque este botón y aparece como candidato.'],
+      ['🧹 Depurar duplicados', 'Une registros repetidos de la misma persona.', 'Ejemplo: «Karen» aparece dos veces; este botón deja una sola.'],
+      ['＋ Candidato manual', 'Agrega a mano a alguien que no se inscribió por el formulario.', 'Ejemplo: alguien le dijo que sí por WhatsApp; regístrelo con su correo y teléfono.'],
+      ['📅 Sábados', 'Calendario de los sábados con su programación. Toque una fecha para habilitarla o armar el programa. Las actividades del calendario aparecen en suave para saber qué días se pueden aprovechar.', 'Ejemplo: toque el 16 de enero, habilítelo y asigne a quien cantará.'],
+      ['🗂 Base de datos', 'Todas las personas inscritas o candidatas, con su estado.', 'Ejemplo: busque «Marta» para ver si ya se le invitó.'],
+      ['✉ Invitaciones', 'Las invitaciones enviadas y su estado: sin respuesta, confirmada, rechazada, cancelada o cerrada.', 'Ejemplo: revise cuáles llevan días sin responder.'],
+      ['✉ Invitar', 'Envía la invitación por correo, con un mensaje personal, la ficha y la cita para el calendario.', 'Ejemplo: elija a Karen, escoja la fecha y la hora, y toque «Invitar».'],
+      ['✔ Dar por confirmado', 'Marca a alguien como confirmado a mano, aunque falte información, y le avisa si hay teléfono.', 'Ejemplo: Karen le confirmó por WhatsApp; márquela confirmada y complete los datos después.'],
+      ['✖ Cancelar invitación', 'Cancela la invitación vigente y envía un mensaje cuidadoso, con el motivo que usted escriba.', 'Ejemplo: cambió el programa; escriba el motivo y se le explica con cariño.'],
+      ['✉ Enviar mensaje', 'Muestra lo que ya se le envió y permite reenviar la invitación o recordar. La app le avisa antes de repetir un mensaje.', 'Ejemplo: toque «Recordar la fecha» dos días antes.'],
+      ['Registrar invitación ya hecha', 'Anota una invitación que usted hizo por fuera de la app.', 'Ejemplo: invitó en persona; registre fecha y hora.'],
+      ['🔒 Cerrar proceso · 🙏 Agradecer y cerrar', 'Cierra la invitación. Si la participación ya pasó, «Agradecer y cerrar» envía el agradecimiento por correo (una sola vez) y cierra. Pasada la fecha, el sistema lo hace solo.', 'Ejemplo: tras el sábado, toque «Agradecer y cerrar» si el correo automático no salió.'],
+      ['Editar · Eliminar', 'Corrige los datos de una persona o la quita de la base. No se puede eliminar a quien tenga un proceso abierto: ciérrelo antes.', 'Ejemplo: corrija un teléfono mal escrito con «Editar».'],
+      ['Programación de cada sábado', 'Dentro de un sábado puede pedir las intervenciones y el orden, y mandar la solicitud por correo o WhatsApp.', 'Ejemplo: pida a Marta sus intervenciones (mínimo 3) y el orden en que las presentará.']
+    ] },
+  { id: 'gestoractos', t: 'Eventos y ensayos (crear y editar)', i: '🗓', vistas: ['vista-formulario', 'vista-gestor-act'], tab: 'mas', perm: 'programar',
+    q: 'Para crear, modificar y eliminar eventos y ensayos, y armar el repertorio de cada uno.',
+    items: [
+      ['➕ Crear', 'Crea un evento o un ensayo nuevo.', 'Ejemplo: cree «Culto 16 de enero» con su fecha y hora.'],
+      ['📋 Copiar sus sets y cantos', 'Copia el repertorio de otro evento para no empezar de cero.', 'Ejemplo: copie el del sábado pasado y cambie solo dos cantos.'],
+      ['➕ Agregar función requerida', 'Define qué voces o instrumentos hacen falta.', 'Ejemplo: agregue «Guitarra» y «Bajo».'],
+      ['➕ Agregar set', 'Agrega un bloque de cantos (por ejemplo, alabanza o adoración).', 'Ejemplo: cree el set «Adoración» después del de «Alabanza».'],
+      ['↕ Ordenar todos los sets automáticamente', 'Reordena los cantos según el orden sugerido por energía y propósito.', 'Ejemplo: úselo después de agregar cantos para dejar la secuencia pareja.'],
+      ['⚡ Sugerir canciones', 'Propone cantos del catálogo según lo que se necesita.', 'Ejemplo: pida sugerencias para un set de cierre.'],
+      ['💾 Guardar evento · Cancelar edición', 'Guarda lo hecho o descarta los cambios.', 'Ejemplo: termine y toque «Guardar evento»; si se equivocó, «Cancelar edición».']
+    ] },
+  { id: 'elenco', t: 'Elenco del evento', i: '👥', vistas: ['vista-elenco'], tab: 'eventos', perm: 'programar',
+    q: 'Define quién participa en un evento.',
+    items: [
+      ['Todos · Cantantes · Instrumentistas · Otros', 'Filtran la lista por tipo de participante.', 'Ejemplo: toque «Instrumentistas» para armar solo la banda.'],
+      ['↺ Marcar a los confirmados', 'Selecciona a quienes ya confirmaron.', 'Ejemplo: úselo y luego revise quién falta.'],
+      ['☑ Marcar visibles · ☐ Quitar visibles', 'Selecciona o desmarca a todos los que se ven en el filtro.', 'Ejemplo: filtre «Cantantes» y toque «Marcar visibles».'],
+      ['➕ Agregar invitado', 'Suma a alguien que no es del grupo, solo para este evento.', 'Ejemplo: un invitado especial de otra iglesia.'],
+      ['💾 Guardar · ← Evento', 'Guarda el elenco o vuelve al evento.', 'Ejemplo: guarde antes de salir de la pantalla.']
+    ] },
+  { id: 'ensambles', t: 'Ensambles', i: '🎼', vistas: ['vista-ensambles'], tab: 'mas', perm: 'reordenar',
+    q: 'Esquemas de montaje: qué funciones forman cada tipo de grupo.',
+    items: [
+      ['➕ Nuevo ensamble', 'Crea un esquema nuevo.', 'Ejemplo: «Banda completa» con guitarra, bajo, batería y teclado.'],
+      ['➕ Crear función · ➕ Agregar función', 'Crea una función nueva o la agrega al esquema.', 'Ejemplo: cree «Percusión menor» y agréguela.'],
+      ['💾 Guardar ensamble · Cancelar', 'Guarda el esquema o descarta los cambios.', 'Ejemplo: guarde al terminar.']
+    ] },
+  { id: 'asistencia', t: 'Pasar lista', i: '📝', vistas: ['vista-asistencia', 'vista-lista-asist'], tab: 'ensayo', perm: 'asistencia',
+    q: 'Registrar quién asistió a cada ensayo o evento.',
+    items: [
+      ['Marcar a todos «Asistió»', 'Marca a todos presentes de una vez.', 'Ejemplo: vinieron casi todos; márquelos y quite solo a quien faltó.'],
+      ['Limpiar marcas', 'Borra las marcas de la pantalla para empezar de nuevo.', 'Ejemplo: se equivocó de fecha; límpielas.'],
+      ['Guardar asistencia · 💾 Guardar', 'Guarda la lista.', 'Ejemplo: guarde antes de salir; si no, se pierde.'],
+      ['← Volver', 'Regresa sin guardar.', 'Ejemplo: úselo si entró por error.']
+    ] },
+  { id: 'informe', t: 'Informe de asistencia', i: '✅', vistas: ['vista-asist-informe'], tab: 'ensayo', perm: 'programar',
+    q: 'Resumen de asistencia por sesión y por persona.',
+    items: [
+      ['Generar', 'Calcula el informe con las fechas y filtros elegidos.', 'Ejemplo: elija diciembre y toque «Generar» para ver quién ha faltado más.']
+    ] },
+  { id: 'tabgrupo', t: 'Tablero del grupo', i: '📊', vistas: ['vista-tabgrupo'], tab: 'mas', perm: 'programar',
+    q: 'Resumen de la agrupación o de una persona.',
+    items: [
+      ['Selector de persona', 'Cambia entre toda la agrupación o una persona.', 'Ejemplo: elija a un integrante para ver su participación.']
+    ] },
+  { id: 'seguimiento', t: 'Participación W1 / W2', i: '📋', vistas: ['vista-seguimiento'], tab: 'mas', perm: 'gestionar',
+    q: 'Seguimiento semanal de quién participa.',
+    items: [
+      ['Consultar', 'Calcula el seguimiento del periodo elegido.', 'Ejemplo: consulte las últimas cuatro semanas.'],
+      ['⬇ Descargar registro (Excel)', 'Baja el registro para abrirlo en Excel.', 'Ejemplo: descárguelo para la reunión de líderes.'],
+      ['Cerrar', 'Cierra el informe.', 'Ejemplo: ciérrelo al terminar.']
+    ] },
+  { id: 'clasif', t: 'Clasificar repertorio', i: '🏷️', vistas: ['vista-clasif'], tab: 'mas', perm: 'programar',
+    q: 'Asigna a cada canto su propósito y su energía, para poder sugerir y ordenar mejor.',
+    items: [
+      ['Tablero de cantos', 'Muestra los cantos para que elija su propósito y su energía.', 'Ejemplo: marque «Cuán grande es Él» como adoración, energía baja.']
+    ] },
+  { id: 'actualizar', t: 'Actualizar contenido', i: '🔄', tab: 'mas', perm: 'programar',
+    q: 'Está en el menú «Más». Trae a la app lo nuevo que se subió a Drive.',
+    items: [
+      ['🔄 Actualizar contenido', 'Busca partituras, audios o calentamientos nuevos y los agrega.', 'Ejemplo: subió una partitura a Drive; toque este botón y aparece en la app.']
+    ] },
+  { id: 'sync', t: 'Sincronizar catálogo', i: '🔄', tab: 'mas', perm: 'sincronizar',
+    q: 'Está en el menú «Más». Mantiene el catálogo de recursos al día con Drive.',
+    items: [
+      ['🔄 Sincronizar catálogo', 'Actualiza el catálogo completo de recursos y partituras.', 'Ejemplo: úselo después de subir muchos archivos.'],
+      ['🔎 Vista previa de sincronización', 'Muestra qué cambiaría, sin cambiar nada.', 'Ejemplo: úsela antes de sincronizar si tiene dudas.'],
+      ['🩺 Diagnóstico del catálogo', 'Revisa pestañas, columnas y carpetas para encontrar fallos.', 'Ejemplo: si algo no aparece, empiece por aquí.']
+    ] },
+  { id: 'publicidad', t: 'Publicidad del inicio', i: '🖼️', vistas: ['vista-publicidad'], tab: 'mas', perm: 'publicidad',
+    q: 'Imágenes que se muestran en el inicio.',
+    items: [
+      ['⬆ Subir a la carpeta de publicidad', 'Sube la imagen elegida.', 'Ejemplo: suba el afiche del concierto.'],
+      ['Quitar todas', 'Retira todas las imágenes actuales.', 'Ejemplo: úselo al terminar una campaña.'],
+      ['↻ Actualizar', 'Recarga la lista.', 'Ejemplo: úselo si no ve la imagen recién subida.']
+    ] },
+  { id: 'usuarios', t: 'Usuarios', i: '👥', vistas: ['vista-usuarios', 'vista-gestion', 'vista-tablero', 'vista-actividad'], tab: 'mas', perm: 'gestionar',
+    q: 'Gestión de integrantes, cargos y permisos.',
+    items: [
+      ['🛠️ Integrantes', 'Lista de personas: estado, cargos y permisos. Toque una para modificarla.', 'Ejemplo: asigne el cargo de programador a quien arma los cultos.'],
+      ['Agregar a este módulo', 'Suma a una persona de otro módulo a este.', 'Ejemplo: agregue a un cantante que ya está en otro grupo.'],
+      ['📊 Tablero del equipo', 'Resumen del equipo.', 'Ejemplo: revise cuántos están activos.'],
+      ['📈 Actividad de uso', 'Cuánto y cuándo usa cada persona la app.', 'Ejemplo: vea quién no ha entrado en un mes.'],
+      ['📝 Registro y pendientes', 'Controla quién se puede registrar y quién espera aprobación.', 'Ejemplo: abra el registro, comparta el enlace y active a los nuevos.', 'usuarios'],
+      ['🔓 Abrir registro · 🔒 Cerrar registro', 'Permiten o impiden que se registren personas nuevas.', 'Ejemplo: ábralo antes de una reunión y ciérrelo después.', 'usuarios'],
+      ['📋 Copiar enlace · ✅ Activar todos · ↻ Actualizar', 'Copia el enlace de registro, activa de una vez a todos los pendientes o recarga la lista.', 'Ejemplo: tras la reunión, toque «Activar todos».', 'usuarios']
+    ] },
+  { id: 'correo', t: 'Correo remitente', i: '✉️', vistas: ['vista-correo'], tab: 'mas', perm: 'usuarios',
+    q: 'Define la cuenta desde la que la app envía los correos.',
+    items: [
+      ['Cuenta de envío', 'Elige y autoriza la cuenta que enviará invitaciones, recordatorios y agradecimientos.', 'Ejemplo: use la cuenta de música de la iglesia para que los correos salgan de ahí.']
+    ] },
+  { id: 'rendimiento', t: 'Rendimiento', i: '⏱', vistas: ['vista-rendimiento'], tab: 'mas', perm: 'gestionar',
+    q: 'Informe técnico de esta sesión.',
+    items: [
+      ['Copiar informe', 'Copia el informe para enviarlo a quien lo pida.', 'Ejemplo: la app va lenta; copie el informe y envíelo.'],
+      ['Cerrar', 'Cierra el informe.', 'Ejemplo: ciérrelo al terminar.']
+    ] },
+  { id: 'instructivo', t: 'Este instructivo', i: '❓', tab: 'mas', perm: null,
+    q: 'La ayuda que está leyendo.',
+    items: [
+      ['❓ (botón flotante)', 'Abre la ayuda de la pantalla donde está, y la lista de las demás secciones que su perfil puede usar.', 'Ejemplo: en «Especiales», tóquelo para ver qué hace cada botón.'],
+      ['Mostrar el instructivo en mi cuenta', 'Lo enciende o apaga solo para usted. No afecta a los demás.', 'Ejemplo: cuando ya conozca la app, apáguelo para que el ❓ no estorbe; vuelva a encenderlo desde el menú «Más».'],
+      ['Instructivo de la App (menú Administración)', 'Lo enciende o apaga para todos. Si está apagado, nadie ve el ❓ ni la Guía de preparación.', 'Ejemplo: apáguelo cuando el equipo ya domine la app.', 'usuarios']
+    ] }
+];
+
+let INSTR_PERSONAL_OFF = false;
+function instrActivo() { return GUIA_ACTIVA && !INSTR_PERSONAL_OFF; }
+function instrPermiso(p) { if (!p) return true; if (p === 'estudio') return !!PUEDE_ESTUDIO; return !!(permisos && permisos[p]); }
+const INSTR_TAB_SEC = { inicio: 'inicio', mas: 'mas', eventos: 'eventos', ensayo: 'practica', lectura: 'estudio', calentar: 'calentar' };
+function instrSeccionActual() {
+  const vis = VISTAS.filter(v => $(v) && !$(v).classList.contains('oculto'));
+  let s = null;
+  if (vis.length) s = INSTRUCTIVO.filter(x => instrPermiso(x.perm) && (x.vistas || []).some(v => vis.indexOf(v) >= 0))[0] || null;
+  if (!s) { const t = ((document.querySelector('#tabbar .tab.on') || { dataset: {} }).dataset.tab) || 'inicio'; s = INSTRUCTIVO.filter(x => x.id === INSTR_TAB_SEC[t])[0] || null; }
+  return s;
+}
+function instrSec(s) {
+  const its = s.items.filter(it => instrPermiso(it[3]));
+  return '<p class="in-q">' + esc(s.q) + '</p><dl>' + its.map(it => '<dt>' + esc(it[0]) + '</dt><dd>' + esc(it[1]) + '<div class="in-ej">' + esc(it[2]) + '</div></dd>').join('') + '</dl>';
+}
+function pintarInstructivo() {
+  const tb = $('tabbar'), fab = $('instr-fab'); const conSesion = !!tb && !tb.classList.contains('oculto');
+  if (fab) fab.classList.toggle('oculto', !(conSesion && instrActivo()));
+  ['btn-instr-abrir', 'btn-instr-mio'].forEach(id => { const b = $(id); if (b) b.classList.toggle('oculto', !GUIA_ACTIVA); });
+  const m = $('btn-instr-mio'); if (m) { const sm = m.querySelector('small'); if (sm) sm.textContent = INSTR_PERSONAL_OFF ? 'APAGADO para mí · pulse para encenderlo' : 'ENCENDIDO · pulse para apagarlo para mí'; }
+  if (!GUIA_ACTIVA && $('instr-panel') && !$('instr-panel').classList.contains('oculto')) cerrarInstructivo();
+  if (typeof ajustarBloques === 'function') { try { ajustarBloques(); } catch (e) { } }
+}
+function abrirInstructivo() {
+  if (!GUIA_ACTIVA) return;
+  const act = instrSeccionActual(), otras = INSTRUCTIVO.filter(s => instrPermiso(s.perm) && (!act || s.id !== act.id));
+  const h = '<div class="in-cab"><b>❓ Instructivo de la App</b><button type="button" class="btn-secondary btn-small" data-in-x aria-label="Cerrar el instructivo">✕</button></div>' +
+    '<p class="in-nota">Explica cada botón de la pantalla donde está, con un ejemplo. Muestra solo lo que su perfil puede usar.</p>' +
+    (act ? '<div class="in-actual"><small>Esta pantalla</small><h4 style="margin-top:4px;">' + esc(act.i + ' ' + act.t) + '</h4>' + instrSec(act) + '</div>' : '') +
+    '<h4>Otras secciones</h4>' + otras.map(s => '<details class="in-det"><summary>' + esc(s.i + ' ' + s.t) + '</summary>' + instrSec(s) + '</details>').join('') +
+    '<div class="in-pie"><button type="button" class="btn-secondary btn-small" data-in-mio>' + (INSTR_PERSONAL_OFF ? 'Encender el ❓ en mi cuenta' : 'Apagar el ❓ en mi cuenta') + '</button>' +
+    (permisos && permisos.usuarios ? '<button type="button" class="btn-secondary btn-small" data-in-global>Apagar el instructivo para todos</button>' : '') + '<button type="button" class="btn-primary btn-small" data-in-x>Cerrar</button></div>';
+  const p = $('instr-panel'); p.innerHTML = '<div class="in-caja" role="dialog" aria-modal="true" aria-label="Instructivo de la App">' + h + '</div>'; p.classList.remove('oculto'); p.setAttribute('aria-hidden', 'false');
+  const x = p.querySelector('[data-in-x]'); if (x) x.focus();
+}
+function cerrarInstructivo() { const p = $('instr-panel'); if (!p) return; p.classList.add('oculto'); p.setAttribute('aria-hidden', 'true'); p.innerHTML = ''; }
+function instrAlternarMio() {
+  const nuevoOff = !INSTR_PERSONAL_OFF;
+  return conOcupado(async () => {
+    const r = await api('instructivo_pref', { off: nuevoOff });
+    if (r && r.ok) { INSTR_PERSONAL_OFF = !!r.instructivoOff; pintarInstructivo(); cerrarInstructivo(); alert(INSTR_PERSONAL_OFF ? 'Listo: el botón ❓ ya no aparece en su cuenta. Para volver a verlo: Más → Ayuda → Instructivo en mi cuenta.' : 'Listo: el botón ❓ vuelve a aparecer en su cuenta.'); }
+    else alert('No se pudo cambiar: ' + textoError(r && r.error));
+  });
+}
+$('instr-fab').addEventListener('click', abrirInstructivo);
+$('btn-instr-abrir').addEventListener('click', abrirInstructivo);
+$('btn-instr-mio').addEventListener('click', instrAlternarMio);
+$('instr-panel').addEventListener('click', e => {
+  if (e.target === $('instr-panel') || e.target.closest('[data-in-x]')) { cerrarInstructivo(); return; }
+  if (e.target.closest('[data-in-mio]')) { instrAlternarMio(); return; }
+  if (e.target.closest('[data-in-global]')) { cerrarInstructivo(); $('btn-guia-toggle').click(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-panel') && !$('instr-panel').classList.contains('oculto')) cerrarInstructivo(); });
+
   /* ---------------- v6.5.0: interruptor de la guía + seguimiento de participación ---------------- */
   function pintarToggleGuia() {
-    const b = $('btn-guia-toggle'); if (b) { const sm = b.querySelector('small'); if (sm) sm.textContent = GUIA_ACTIVA ? 'ENCENDIDA · pulse para apagarla' : 'APAGADA · pulse para encenderla'; }
+    const b = $('btn-guia-toggle'); if (b) { const sm = b.querySelector('small'); if (sm) sm.textContent = GUIA_ACTIVA ? 'ENCENDIDO PARA TODOS · pulse para apagarlo' : 'APAGADO PARA TODOS · pulse para encenderlo'; }
+    pintarInstructivo();
     if (!GUIA_ACTIVA) { document.querySelectorAll('#ini-guia,[data-guia-abrir]').forEach(x => x.classList.add('oculto')); $('vista-guia').classList.add('oculto'); }
   }
   $('btn-guia-toggle').onclick = () => conOcupado(async () => {
     const nuevo = !GUIA_ACTIVA;
-    if (!confirm(nuevo ? '¿Encender la Guía de preparación para todos?' : '¿Apagar la Guía de preparación para TODOS?\n\nDesaparecen sus botones; cada persona deja de verla al volver a abrir la app. Puede encenderla de nuevo desde este mismo botón.')) return;
+    if (!confirm(nuevo ? '¿Encender el Instructivo de la App para todos?' : '¿Apagar el Instructivo de la App para TODOS?\n\nDesaparecen el botón ❓ y la Guía de preparación; cada persona deja de verlos al volver a abrir la app. Puede encenderlo de nuevo desde este mismo botón.')) return;
     const r = await api('guia_activar', { on: nuevo });
     if (r && r.ok) { GUIA_ACTIVA = r.guiaActiva; pintarToggleGuia(); log(r.mensaje); try { await cargarInicio(); } catch (e) { } alert(r.mensaje); }
     else alert('No se pudo cambiar: ' + textoError(r && r.error));
