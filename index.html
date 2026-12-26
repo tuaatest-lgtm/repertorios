@@ -1587,9 +1587,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxv_h6xZMP2qZHufBBqsny5afw6wTvN_O_FWihrH5aEP7SWLWWkt_Beome27lF1Olfx/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzmxd-CUeebO4MRysnyLHFNXMadoFmaB-K9EiEP6WW_6DxXJFu__mVDkxQzmMmoXQCDdg/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.12.0';
+  const VERSION_SERVIDOR_ESPERADA = 'v7.12.1';
   const BUILD_PAGINA = 'página 2026-12-23 · 17:10';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
@@ -3621,7 +3621,7 @@ function himListar(lista, q, f, lim) {
 function himMas(hl, donde) { return hl.ocultos ? '<p class="aviso">Se muestran los primeros ' + HIM.lim[donde] + ' himnos. Escriba el número o el nombre, o <button type="button" class="btn-secondary btn-small" data-hi-mas="' + donde + '">mostrar más</button></p>' : ''; }
 function himAviso() {
   if (HIM.srv === 'viejo') return '⚠ El servidor todavía está en una versión anterior y no tiene el himnario. En Apps Script: Implementar → Administrar implementaciones → ✏ → Nueva versión → Implementar.';
-  if (HIM.srv === 'sin_datos') return '⚠ El servidor no encuentra los himnos: falta crear el archivo «Himnario.gs» en Apps Script (con el contenido entregado) y publicar una Nueva versión.';
+  if (HIM.srv === 'sin_datos') return '⚠ El servidor no encuentra los himnos: el Codigo.gs publicado no incluye la copia de los himnos. Pegue el Codigo.gs más reciente (ya los trae dentro) y publique una Nueva versión.';
   return '';
 }
 function himChips() {
