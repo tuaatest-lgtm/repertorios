@@ -471,7 +471,7 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
       </div></section>
       <section class="mn-grupo" id="mn-himnario"><div class="menu-tit">Himnario</div>
       <div class="menu-grid">
-        <button class="btn-primary" id="btn-himnario" type="button"><span class="mn-i" aria-hidden="true">📖</span><span class="mn-t"><b>Himnario</b><small>Letra y MP3 de los 612 himnos</small></span></button>
+        <button class="btn-primary oculto" id="btn-himnario" data-rol="sync" type="button"><span class="mn-i" aria-hidden="true">📖</span><span class="mn-t"><b>Himnario</b><small>MP3 y letra de los 612 himnos</small></span></button>
       </div></section>
       <section class="mn-grupo" id="mn-prog"><div class="menu-tit">Programar</div>
       <div class="menu-grid">
@@ -692,7 +692,7 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
 
   <div class="card oculto" id="vista-himnario">
     <h3>📖 Himnario</h3>
-    <div class="aviso">Escriba el número o el nombre. «LETRA» abre la letra grande para leerla; «Ensayar» abre el MP3 (si ya está cargado) junto con la letra. Uso interno de la congregación.</div>
+    <div class="aviso">Escriba el número o el nombre. «Ensayar» abre el himno igual que cualquier canto: MP3 en «Audio» y la letra en «Partitura o letra». Uso interno de la congregación.</div>
     <input type="search" id="hi-buscar" placeholder="Número o nombre del himno…" autocomplete="off" maxlength="60">
     <div id="hi-lista"></div>
     <details id="hi-admin" class="oculto hi-adm"><summary><b>⚙ Administrar himnario y MP3</b></summary>
@@ -1361,13 +1361,6 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     </div>
     <div id="sin-recursos" class="aviso oculto">Esta canción no tiene recursos disponibles para su parte.</div>
 
-    <div class="grupo oculto" id="bloque-letra">
-      <label>📝 LETRA</label>
-      <div id="letra-titulo" style="font-weight:bold;"></div>
-      <div id="letra-texto" class="letra-pre"></div>
-      <div id="letra-sin-mp3" class="aviso oculto">Este himno todavía no tiene MP3 cargado: puede leer la letra.</div>
-      <div class="botones"><button class="btn-primary" id="btn-letra-grande" type="button">🔎 Ver la letra en grande</button></div>
-    </div>
     <div class="grupo" id="bloque-audio">
       <label for="sel-audio">🎧 Audio (MP3)</label>
       <select id="sel-audio"></select>
@@ -1587,7 +1580,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbzmxd-CUeebO4MRysnyLHFNXMadoFmaB-K9EiEP6WW_6DxXJFu__mVDkxQzmMmoXQCDdg/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbym39XXOMbh_5o8Dd2PnJiCVUHUF-N5uCzAg3b-oJZBf4N7pPDWuDTNs6B1oC7rQC7MMg/exec';
 
   const VERSION_SERVIDOR_ESPERADA = 'v7.12.1';
   const BUILD_PAGINA = 'página 2026-12-23 · 17:10';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
@@ -2028,9 +2021,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   function pintarBiblioteca() {
     const q = $('buscar-biblioteca').value.trim().toLowerCase();
-    const hl = himListar(catalogo, q, HIM.f.bib, HIM.lim.bib), lista = hl.lista;
+    const hl = himListar(catalogo, q, HIM.lim.bib), lista = hl.lista;
     $('lista-biblioteca').innerHTML = lista.length
-      ? lista.map(c => '<div class="fila"><span class="nombre">' + esc(c.titulo) + '</span>' + btnLetra(c.idCancion) +
+      ? lista.map(c => '<div class="fila"><span class="nombre">' + esc(c.titulo) + '</span>' +
           '<button class="btn-accent btn-small" data-ensayo="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '">▶ Ensayar</button></div>').join('') + himMas(hl, 'bib')
       : '<p class="aviso">' + (catalogo.length ? 'Sin resultados.' :
           'No hay canciones con recursos. Un administrador debe sincronizar el catálogo con Drive.') + '</p>';
@@ -2091,10 +2084,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       s.canciones.forEach((c, n) => {
         html += '<div class="fila"><span class="nombre"><span class="pos-lista">' + (n + 1) + '.</span>' + esc(c.titulo) + (c.nota ? '<span class="nota-ev">' + esc(c.nota) + '</span>' : '') +
           ((c.presentadores || []).length ? '<span class="pres-ev">🎤 Presentan: ' + c.presentadores.map(x => esc(x.nombre)).join(' y ') + '</span>' : '') + '</span>' +
-          btnLetra(c.idCancion) + '<button class="btn-accent btn-small" data-ensayo="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '">▶ Ensayar</button></div>';
+          '<button class="btn-accent btn-small" data-ensayo="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '">▶ Ensayar</button></div>';
       });
     });
-    if (sets.some(st => st.canciones.some(c => esIdHim(c.idCancion)))) html += '<div class="botones"><button class="btn-primary" type="button" data-letras-ev="1">📝 LETRA de todos los himnos, en orden</button></div>';
     $('lista-repertorio').innerHTML = html || '<p class="aviso">Este ' + (esEns ? 'ensayo' : 'evento') + ' no tiene canciones con recursos disponibles.</p>';
     if (programa() && r.ocultas > 0) {
       $('lista-repertorio').innerHTML += '<p class="aviso">⚠ ' + r.ocultas + ' canción(es) del evento no tienen recursos y no se muestran.</p>';
@@ -2189,14 +2181,14 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   function pintarSelector() {
     const q = $('buscar-selector').value.trim().toLowerCase();
-    const hl = himListar(catalogo, q, HIM.f.sel, HIM.lim.sel), lista = hl.lista
+    const hl = himListar(catalogo, q, HIM.lim.sel), lista = hl.lista
       .sort((a, b) => (a.usos60 || 0) - (b.usos60 || 0) || a.titulo.localeCompare(b.titulo, 'es', { numeric: true }));   // v5.0.0: de menor a mayor uso en 60 días; empate = alfabético
     $('lista-selector').innerHTML = lista.length
       ? lista.map(c => {
           const en = setsDeCancion(c.idCancion), aqui = enSetActivo(c.idCancion);
           return '<div class="fila' + (en.length ? ' usada' : '') + '"><span class="nombre">' + esc(c.titulo) + ' <span class="badge-uso" title="Veces en eventos realizados en los últimos 60 días">' + (c.usos60 || 0) + '× / 60 d</span><span class="meta">' + esc(metaCancion(c)) +
             (en.length ? ' <span class="badge-usada">· ✓ Elegido en: ' + en.map(i => esc(setsEv[i].nombre || ('Set ' + (i + 1)))).join(', ') + '</span>' : '') + '</span></span>' +
-            btnLetra(c.idCancion) + '<button class="btn-accent btn-small" data-agregar="' + esc(c.idCancion) + '"' + (aqui ? ' disabled' : '') + '>' + (aqui ? '✓ En este set' : '＋ Agregar') + '</button></div>';
+            '<button class="btn-accent btn-small" data-agregar="' + esc(c.idCancion) + '"' + (aqui ? ' disabled' : '') + '>' + (aqui ? '✓ En este set' : '＋ Agregar') + '</button></div>';
         }).join('') + himMas(hl, 'sel')
       : '<span class="aviso">No hay canciones con recursos disponibles.</span>';
   }
@@ -3559,7 +3551,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       s.canciones.forEach((c, i) => {
         n++;
         filas += '<div class="guia-fila"><span style="flex:1;min-width:150px;">' + (i + 1) + '. ' + esc(c.titulo) + '</span>' +
-          btnLetra(c.idCancion) + '<button class="btn-accent btn-small" data-ensayo="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '" type="button">▶ Ensayar</button></div>';
+          '<button class="btn-accent btn-small" data-ensayo="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '" type="button">▶ Ensayar</button></div>';
       });
     });
     let h = '<div class="guia-paso"><h4>4 · Ensaya todos los temas</h4>';
@@ -3594,7 +3586,6 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 /* ---------------- v7.12.0: Himnario (letra «LETRA» y MP3 de los 612 himnos) ---------------- */
 var HIM = { n: 0, srv: '', f: { bib: 'rep', sel: 'rep' }, lim: { bib: 60, sel: 60, hi: 60 }, indice: null, letras: [], pos: 0, tam: 22, cache: {}, parar: false, sync: null };
 function esIdHim(id) { return /^HIM-\d{3}$/.test(String(id || '')); }
-function btnLetra(id) { return esIdHim(id) ? '<button class="btn-secondary btn-small" data-letra="' + esc(id) + '" type="button">📝 LETRA</button>' : ''; }
 function sinAc(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
 // Estrofas numeradas y «Coro:» con formato; todo escapado (la letra es texto, nunca HTML)
 function letraHtml(t) {
@@ -3606,14 +3597,11 @@ function letraHtml(t) {
     return '<div>' + esc(x) + '</div>';
   }).join('');
 }
-function himListar(lista, q, f, lim) {
+function himListar(lista, q, lim) {        // sin texto: solo el repertorio con arreglos (como siempre); con texto: repertorio y himnos juntos
   const nq = sinAc(q), out = [];
-  lista.forEach(c => {
-    const him = c.origen === 'himnario';
-    if (nq) { if (f === 'him' && !him) return; if (!(sinAc(c.titulo).indexOf(nq) >= 0 || (him && String(c.num) === nq))) return; }
-    else if (f === 'him' ? !him : (f === 'rep' ? him : false)) return;
-    out.push(c);
-  });
+  lista.forEach(c => { const him = c.origen === 'himnario';
+    if (!nq) { if (!him) out.push(c); return; }
+    if (sinAc(c.titulo).indexOf(nq) >= 0 || (him && String(c.num) === nq)) out.push(c); });
   if (nq) out.sort((a, b) => ((b.origen === 'himnario' && String(b.num) === nq) ? 1 : 0) - ((a.origen === 'himnario' && String(a.num) === nq) ? 1 : 0));
   let h = 0; const res = []; out.forEach(c => { if (c.origen === 'himnario' && ++h > lim) return; res.push(c); });
   return { lista: res, ocultos: Math.max(0, h - lim) };
@@ -3624,11 +3612,10 @@ function himAviso() {
   if (HIM.srv === 'sin_datos') return '⚠ El servidor no encuentra los himnos: el Codigo.gs publicado no incluye la copia de los himnos. Pegue el Codigo.gs más reciente (ya los trae dentro) y publique una Nueva versión.';
   return '';
 }
-function himChips() {
+function himChips() {        // ya no hay filtros: solo una línea de ayuda (o de diagnóstico si el servidor no tiene los himnos)
   document.querySelectorAll('[data-hi-chips]').forEach(el => {
-    const d = el.dataset.hiChips, av = himAviso();
-    el.innerHTML = [['rep', 'Repertorio'], ['him', '📖 Himnos' + (HIM.n ? ' (' + HIM.n + ')' : '')], ['todo', 'Todo']].map(x => '<button type="button" class="btn-small ' + (HIM.f[d] === x[0] ? 'btn-primary' : 'btn-secondary') + '" data-hf="' + d + ':' + x[0] + '" aria-pressed="' + (HIM.f[d] === x[0]) + '">' + x[1] + '</button>').join('') +
-      (av ? '<div class="aviso" style="flex-basis:100%;margin:4px 0;">' + esc(av) + '</div>' : '');
+    const av = himAviso(); el.classList.toggle('oculto', !av && !HIM.n);
+    el.innerHTML = av ? '<div class="aviso" style="flex-basis:100%;margin:4px 0;">' + esc(av) + '</div>' : '<div class="aviso" style="flex-basis:100%;margin:4px 0;">📖 También están los ' + HIM.n + ' himnos del himnario: escriba su número o nombre.</div>';
   });
 }
 /* Visor grande de letra (uno o varios himnos en orden) */
@@ -3653,6 +3640,17 @@ async function abrirLetras(ids, pos) {
   $('vista-letra').classList.remove('oculto'); $('vl-cuerpo').focus();
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { _wl = w; }).catch(() => { }); } catch (e) { }
 }
+// La letra del himno abierto: se muestra en el mismo visor que las partituras
+function mostrarLetraEnVisor() {
+  const L = HIM.letraPanel; if (!L) return;
+  const cont = $('visor-pdf'); cont.innerHTML = '<div class="letra-pre" style="max-height:none"><div style="font-weight:bold;margin-bottom:4px;">' + esc(L.titulo) + '</div>' + letraHtml(L.letra) + '</div><div class="botones"><button class="btn-primary btn-small" type="button" data-letra-panel="1">🔎 Ver la letra en grande</button></div>';
+  cont.classList.remove('oculto');
+}
+async function abrirLetraPanel() {
+  const L = HIM.letraPanel; if (!L || !esIdHim(cancionAbierta)) return;
+  HIM.cache[cancionAbierta] = { idCancion: cancionAbierta, tituloCompleto: L.titulo, letra: L.letra };
+  return abrirLetras([cancionAbierta]);
+}
 function cerrarLetras() { $('vista-letra').classList.add('oculto'); try { if (_wl) { _wl.release(); _wl = null; } } catch (e) { } }
 /* Pantalla «Himnario» */
 async function cargarHimnario() {
@@ -3670,7 +3668,7 @@ function pintarHimnario() {
   if (q) { l = l.filter(h => String(h[0]) === q || sinAc(h[1]).indexOf(q) >= 0 || String(h[0]).indexOf(q) === 0); l = l.slice().sort((a, b) => (String(b[0]) === q) - (String(a[0]) === q)); }
   const tot = l.length; l = l.slice(0, lim);
   $('hi-lista').innerHTML = tot ? l.map(h => { const id = 'HIM-' + ('000' + h[0]).slice(-3), t = 'Himno ' + h[0] + ' · ' + h[1];
-    return '<div class="fila"><span class="nombre"><b>' + h[0] + '</b> · ' + esc(h[1]) + (h[2] ? '<span class="meta">🎧 con MP3</span>' : '') + '</span>' + btnLetra(id) +
+    return '<div class="fila"><span class="nombre"><b>' + h[0] + '</b> · ' + esc(h[1]) + (h[2] ? '<span class="meta">🎧 con MP3</span>' : '') + '</span>' +
       '<button class="btn-accent btn-small" data-ensayo="' + id + '" data-titulo="' + esc(t) + '" type="button">▶ Ensayar</button></div>'; }).join('') +
     (tot > lim ? '<p class="aviso">Se muestran ' + lim + ' de ' + tot + '. <button type="button" class="btn-secondary btn-small" data-hi-mas="hi">mostrar más</button></p>' : '')
     : '<p class="aviso">' + (himAviso() || 'Ningún himno coincide.') + '</p>';
@@ -3703,7 +3701,6 @@ async function himAdmin(a) {
     HIM.indice = null; mostrar((HIM.parar ? 'Detenido. ' : 'Terminado. ') + 'Guardados en Drive: ' + ok + '. Fallidos: ' + (mal.length ? mal.slice(0, 40).join(', ') : 'ninguno') + '.'); return;
   }
 }
-$('btn-letra-grande').onclick = () => { if (cancionAbierta && esIdHim(cancionAbierta)) conOcupado(() => abrirLetras([cancionAbierta])); };
 $('vl-x').onclick = cerrarLetras;
 $('vl-ant').onclick = () => { if (HIM.pos > 0) { HIM.pos--; vlPintar(); } };
 $('vl-sig').onclick = () => { if (HIM.pos < HIM.letras.length - 1) { HIM.pos++; vlPintar(); } };
@@ -3714,9 +3711,7 @@ $('btn-himnario').onclick = () => conOcupado(async () => { cerrarPanel(); if (aw
 $('hi-buscar').oninput = () => { HIM.lim.hi = 60; pintarHimnario(); };
 document.addEventListener('click', e => {
   const t = e.target; let b;
-  if ((b = t.closest('button[data-letra]'))) conOcupado(() => abrirLetras([b.dataset.letra]));
-  else if ((b = t.closest('button[data-letras-ev]'))) conOcupado(() => { const ids = []; ((vistaEv && vistaEv.r && vistaEv.r.sets) || []).forEach(st => st.canciones.forEach(c => { if (esIdHim(c.idCancion) && ids.indexOf(c.idCancion) < 0) ids.push(c.idCancion); })); return abrirLetras(ids); });
-  else if ((b = t.closest('button[data-hf]'))) { const p = b.dataset.hf.split(':'); HIM.f[p[0]] = p[1]; HIM.lim[p[0]] = 60; himChips(); if (p[0] === 'bib') pintarBiblioteca(); else pintarSelector(); }
+  if ((b = t.closest('button[data-letra-panel]'))) conOcupado(() => abrirLetraPanel());
   else if ((b = t.closest('button[data-hi-mas]'))) { const d = b.dataset.hiMas; HIM.lim[d] += 120; if (d === 'bib') pintarBiblioteca(); else if (d === 'sel') pintarSelector(); else pintarHimnario(); }
   else if ((b = t.closest('button[data-hi-ad]'))) conOcupado(() => himAdmin(b.dataset.hiAd));
 });
@@ -3781,15 +3776,13 @@ const INSTRUCTIVO = [
       ['🎙 Calentamiento y técnica', 'Abre los ejercicios para calentar la voz o el instrumento antes de ensayar.', 'Ejemplo: cinco minutos antes de salir de casa, haga el calentamiento del día.'],
       ['🎧 Estudio de repertorio', 'Abre los cantos del repertorio para escucharlos y estudiarlos con su parte.', 'Ejemplo: elija el canto del sábado y repítalo hasta aprender su voz.']
     ] },
-  { id: 'himnario', t: 'Himnario (letra y MP3)', i: '📖', vistas: ['vista-himnario'], tab: 'mas', perm: null,
-    q: 'Los 612 himnos del Himnario Adventista, para ensayar y para programar igual que un canto con arreglos. Está en el menú «Más». Uso interno de la congregación.',
+  { id: 'himnario', t: 'Himnario (himnos con MP3 y letra)', i: '📖', vistas: ['vista-himnario'], tab: 'mas', perm: null,
+    q: 'Los 612 himnos del Himnario Adventista se usan igual que el repertorio: se buscan, se programan en un set y se ensayan con su audio y su letra. Uso interno de la congregación.',
     items: [
-      ['🔎 Buscar por número o nombre', 'Escriba «108» o parte del nombre; el himno con ese número sale primero.', 'Ejemplo: escriba «amigo fiel» y toque el resultado.'],
-      ['📝 LETRA', 'Abre la letra en pantalla completa, con las estrofas numeradas y el coro. Con A− y A＋ cambia el tamaño; con las flechas pasa al himno siguiente del evento.', 'Ejemplo: en el ensayo, toque «LETRA» y apoye el celular en el atril.'],
-      ['▶ Ensayar', 'Abre el himno con su letra y, si ya está cargado, su MP3 para escucharlo.', 'Ejemplo: escuche el himno 108 mientras sigue la letra.'],
-      ['📝 LETRA de todos los himnos, en orden', 'En el repertorio de un evento o ensayo: lee seguidas las letras de todos los himnos programados.', 'Ejemplo: el sábado, ábralo y avance con «Siguiente».'],
-      ['Filtro Repertorio · Himnos · Todo', 'En Práctica personal y al programar, separa los cantos con arreglos de los himnos. Al escribir en el buscador se buscan ambos.', 'Ejemplo: al armar el set, toque «Himnos», busque el 108 y pulse «＋ Agregar».'],
-      ['⚙ Administrar himnario y MP3', 'Crea la hoja «Himnario», importa enlaces de MP3 (número y enlace), guarda una plantilla de dirección, copia los MP3 a Drive por lotes, hace un respaldo y restaura desde la copia interna.', 'Ejemplo: pegue «108 https://…/108.mp3» y toque «Importar enlaces».', 'sincronizar']
+      ['🔎 Buscar un himno', 'En «Agregar cantos al set» y en «Estudio de repertorio», escriba el número («108») o parte del nombre. La lista normal no cambia; los himnos aparecen al escribir.', 'Ejemplo: escriba «amigo fiel» y pulse «＋ Agregar» para ponerlo en el set.'],
+      ['▶ Ensayar', 'Abre el himno como cualquier canto: en «Audio (MP3)» está su audio (si ya se cargó) y en «Partitura o letra» está la «Letra del himno».', 'Ejemplo: elija «Letra del himno», pulse «Abrir documento» y léala.'],
+      ['🔎 Ver la letra en grande', 'Dentro de la letra abierta: la muestra a pantalla completa. Con A− y A＋ cambia el tamaño.', 'Ejemplo: apoye el celular en el atril y cante.'],
+      ['⚙ Administrar himnario y MP3', 'Menú «Más → Himnario». Importa enlaces de MP3 (número y enlace), guarda una plantilla de dirección, copia los MP3 a Drive por lotes, hace un respaldo y restaura desde la copia interna.', 'Ejemplo: pegue «108 https://…/108.mp3» y toque «Importar enlaces».', 'sincronizar']
     ] },
   { id: 'calentar', t: 'Calentamientos', i: '🎙', vistas: ['vista-calent-lib'], tab: 'calentar', perm: null,
     q: 'Ejercicios de calentamiento en audio o video, organizados por grupo.',
@@ -5911,17 +5904,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const r = await api('recursos_cancion', Object.assign({ idCancion: idCancion }, ctxEns()));
     if (!r || !r.ok) { log('No se pudieron obtener los recursos: ' + textoError(r && r.error)); return; }
     recursos = r.recursos || []; cancionAbierta = idCancion;
-    const esHim = r.origen === 'himnario'; $('bloque-letra').classList.toggle('oculto', !esHim);
-    if (esHim) { $('letra-titulo').textContent = r.titulo || titulo; $('letra-texto').innerHTML = letraHtml(r.letra); $('letra-sin-mp3').classList.toggle('oculto', !!r.mp3); }
+    const esHim = r.origen === 'himnario'; HIM.letraPanel = esHim ? { titulo: r.titulo || titulo, letra: r.letra || '' } : null;
     $('titulo-ensayo').textContent = titulo;
     const opciones = tipo => '<option value="">— Seleccione —</option>' + recursos.filter(x => x.tipo === tipo)
       .map(x => '<option value="' + esc(x.idArchivo) + '">' + esc(x.nombre || x.nombreArchivo || x.parte) + '</option>').join('');
     $('sel-audio').innerHTML = opciones('MP3');
-    $('sel-pdf').innerHTML = opciones('PDF'); if (esHim && r.mp3) $('sel-audio').value = 'MP3'; refrescarListas();
+    $('sel-pdf').innerHTML = opciones('PDF'); refrescarListas();
     const hayA = recursos.some(x => x.tipo === 'MP3'), hayP = recursos.some(x => x.tipo === 'PDF');
     $('bloque-audio').classList.toggle('oculto', !hayA);
     $('bloque-pdf').classList.toggle('oculto', !hayP);
-    $('sin-recursos').classList.toggle('oculto', hayA || hayP || esHim);
+    $('sin-recursos').classList.toggle('oculto', hayA || hayP);
     seqCambiarCancion(idCancion);
     estadoGuardar({ cancion: { id: idCancion, titulo: titulo }, audio: '', pdf: '', t: 0 });
     $('panel-ensayo').classList.remove('oculto'); Object.values(listas).forEach(l => l.ajustar());
@@ -6199,6 +6191,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const id = $('sel-pdf').value;
     if (!id) { log('Seleccione un documento.'); return; }
     cerrarPdf();
+    if (id === 'LETRA' && esIdHim(cancionAbierta)) { ultimoPdf = null; $('sel-pdf').value = id; refrescarListas(); mostrarLetraEnVisor(); $('btn-desc-pdf').classList.add('oculto'); $('btn-estudiar').classList.add('oculto'); estadoGuardar({ pdf: id }); log('Letra abierta.'); return; }
+    refrescarBotonesDescarga(); $('btn-estudiar').classList.toggle('oculto', !PUEDE_ESTUDIO);
     log('Cargando documento…');
     const r = await api('pdf', Object.assign({ idCancion: cancionAbierta, idArchivo: id }, ctxEns()));
     if (!r || !r.ok) { log('No se pudo cargar el documento: ' + textoError(r && r.error)); return; }
