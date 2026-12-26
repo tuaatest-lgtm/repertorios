@@ -109,6 +109,7 @@
     .botones { display:flex; gap:8px; flex-wrap:wrap; }
     .botones button { margin-bottom:0; }
     #visor-pdf canvas { display:block; width:100%; margin:0 0 8px; border:1px solid var(--bd); border-radius:var(--r2); background:#fff; }
+    #lista-biblioteca { max-height:min(55vh,360px); overflow-y:auto; border:1px solid var(--bd); border-radius:var(--r2); padding:4px 10px; background:var(--s2); -webkit-overflow-scrolling:touch; }
     #lista-selector { max-height:220px; overflow-y:auto; border:1px solid var(--bd); border-radius:var(--r2); padding:8px; background:var(--s2); }
     .badge-uso { display:inline-block; font-size:12px; font-weight:700; padding:1px 7px; border-radius:10px; background:var(--s3,#e8eef5); color:var(--tx); margin-left:4px; white-space:nowrap; }
     #lista-selector label { display:block; font-size:15px; margin-bottom:8px; cursor:pointer; color:var(--tx); }
@@ -1583,7 +1584,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   const API_URL = 'https://script.google.com/macros/s/AKfycbym39XXOMbh_5o8Dd2PnJiCVUHUF-N5uCzAg3b-oJZBf4N7pPDWuDTNs6B1oC7rQC7MMg/exec';
 
   const VERSION_SERVIDOR_ESPERADA = 'v7.12.1';
-  const BUILD_PAGINA = 'página 2026-12-23 · 17:10';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const BUILD_PAGINA = 'página 2026-12-26 · 16:00';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
