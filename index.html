@@ -88,6 +88,21 @@
     .tb-hip { display:inline-block; font-size:11px; font-weight:bold; padding:1px 7px; border-radius:10px; background:var(--s3); color:var(--tx); border:1px dashed var(--mu); margin-right:4px; }
     .tb .meta { font-size:12px; color:var(--mu); }
     .set-titulo { margin:14px 0 2px; font-size:13px; font-weight:bold; color:var(--a); text-transform:uppercase; letter-spacing:.6px; }
+
+  /* v7.13.0 · Mensajería */
+  #vista-chat .ch-canal { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 12px; margin:6px 0; border:1px solid var(--bd); border-radius:12px; background:var(--s); color:inherit; font:inherit; cursor:pointer; }
+  #vista-chat .ch-canal .ch-ic { font-size:22px; flex:none; }
+  #vista-chat .ch-canal .ch-tx { flex:1; min-width:0; }
+  #vista-chat .ch-canal .ch-tx small { display:block; color:var(--mu); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #ch-hilo { max-height:55vh; overflow-y:auto; padding:6px 2px; display:flex; flex-direction:column; gap:6px; }
+  #ch-hilo .ch-m { max-width:85%; padding:7px 11px; border-radius:14px; background:var(--bg); border:1px solid var(--bd); align-self:flex-start; word-wrap:break-word; overflow-wrap:anywhere; }
+  #ch-hilo .ch-m.mio { align-self:flex-end; background:var(--a); color:#fff; border-color:transparent; }
+  #ch-hilo .ch-m .ch-q { display:block; font-size:11px; opacity:.75; }
+  #ch-hilo .ch-m .ch-h { display:block; font-size:11px; opacity:.7; text-align:right; }
+  #ch-hilo .ch-m.borrado { opacity:.55; font-style:italic; }
+  #ch-hilo .ch-m button { font-size:11px; padding:0 4px; background:none; border:0; color:inherit; text-decoration:underline; cursor:pointer; }
+  #ch-comp { display:flex; gap:6px; align-items:flex-end; margin-top:8px; flex-wrap:wrap; }
+  #ch-texto { flex:1; min-width:150px; }
     .aviso { font-size:13px; color:var(--mu); margin:6px 0; }
     .estado-ok { color:var(--ok); font-weight:bold; }
     pre { background:#080a12; color:#cbd5e1; padding:12px; border-radius:var(--r2); white-space:pre-wrap; overflow-wrap:anywhere; height:150px; overflow-y:auto; font-size:12px; font-family:monospace; margin:0; border:1px solid var(--bd); }
@@ -470,6 +485,10 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
         <button class="btn-secondary" id="btn-reportes" type="button"><span class="mn-i" aria-hidden="true">💬</span><span class="mn-t"><b>Tu opinión <span id="ins-opinion" class="insignia oculto" aria-live="polite"></span></b><small>Sugerencias y reportes</small></span></button>
         <button class="btn-secondary" id="btn-qr" type="button"><span class="mn-i" aria-hidden="true">📶</span><span class="mn-t"><b>Wi-Fi de la iglesia</b><small>Código QR para conectarse</small></span></button>
       </div></section>
+      <section class="mn-grupo" id="mn-chat"><div class="menu-tit">Mensajes</div>
+      <div class="menu-grid">
+        <button class="btn-primary" id="btn-chat" type="button"><span class="mn-i" aria-hidden="true">✉</span><span class="mn-t"><b>Mensajes <span id="ins-chat" class="insignia oculto" aria-live="polite"></span></b><small>Chat del equipo y conversaciones 1 a 1</small></span></button>
+      </div></section>
       <section class="mn-grupo" id="mn-himnario"><div class="menu-tit">Himnario</div>
       <div class="menu-grid">
         <button class="btn-primary oculto" id="btn-himnario" data-rol="sync" type="button"><span class="mn-i" aria-hidden="true">📖</span><span class="mn-t"><b>Himnario</b><small>MP3 y letra de los 612 himnos</small></span></button>
@@ -688,6 +707,28 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
       <div class="botones hi-chips" data-hi-chips="bib"></div>
       <input type="search" id="buscar-biblioteca" placeholder="Buscar canción… (himnos: número o nombre)" autocomplete="off">
       <div id="lista-biblioteca"></div>
+    </div>
+  </div>
+
+  <div class="card oculto" id="vista-chat">
+    <h3>✉ Mensajes</h3>
+    <div id="ch-lista-pant">
+      <div class="aviso">Chat del equipo (texto y audio). Las conversaciones 1 a 1 son privadas: solo las ven las dos personas que participan; ni el administrador puede leerlas.</div>
+      <div class="botones"><button class="btn-secondary btn-small" id="ch-nuevo" type="button">➕ Nueva conversación 1 a 1</button><button class="btn-secondary btn-small" id="ch-recargar" type="button">↻ Actualizar</button></div>
+      <div id="ch-contactos" class="oculto"><label for="ch-buscar-c">Buscar persona</label><input type="search" id="ch-buscar-c" maxlength="40" autocomplete="off" placeholder="Nombre…"><div id="ch-lista-c"></div></div>
+      <div id="ch-lista"></div>
+    </div>
+    <div id="ch-conv-pant" class="oculto">
+      <div class="botones"><button class="btn-secondary btn-small" id="ch-volver" type="button">← Conversaciones</button><b id="ch-titulo"></b></div>
+      <div class="botones"><button class="btn-secondary btn-small oculto" id="ch-mas" type="button">Ver mensajes anteriores</button></div>
+      <div id="ch-hilo" role="log" aria-live="polite"></div>
+      <div id="ch-comp">
+        <textarea id="ch-texto" rows="2" maxlength="1000" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea>
+        <button class="btn-primary btn-small" id="ch-enviar" type="button">Enviar</button>
+        <button class="btn-secondary btn-small" id="ch-grabar" type="button" aria-label="Grabar un audio">🎙 Audio</button>
+      </div>
+      <div id="ch-grab" class="aviso oculto"></div>
+      <div id="ch-msg" class="aviso" aria-live="polite"></div>
     </div>
   </div>
 
@@ -1581,10 +1622,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbxfkGKI_901FAS-8m7_IiydVE5xvgM2WTaBovYS2Cd3aLal8l3cgoISkz_-Cb6-BtCGnw/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzTp5dT_Z4h1UVwDz6qr1G8AyskgO3lOd7PD8yhSsjdY5xpdFZprNqQLjPAqFSL0hv3jw/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.12.6';
-  const BUILD_PAGINA = 'página 2026-12-27 · 14:10';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.13.0';
+  const BUILD_PAGINA = 'página 2026-12-27 · mensajería';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -1640,6 +1681,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   }
 
   const ERRORES = {
+    CANAL_NO_DISPONIBLE: 'Esa conversación no está disponible para tu cuenta.', TEXTO_MUY_LARGO: 'El mensaje es demasiado largo (máximo 1000 caracteres).', MENSAJE_VACIO: 'Escribe un mensaje o graba un audio.',
+    DEMASIADOS_MENSAJES: 'Estás enviando mensajes muy seguido. Espera un minuto.', AUDIO_NO_VALIDO: 'El audio no es válido o no se pudo leer.', AUDIO_DURACION: 'El audio debe durar entre 1 y 90 segundos.',
+    AUDIO_MUY_GRANDE: 'El audio es demasiado grande.', NO_SE_PUDO_GUARDAR_AUDIO: 'No se pudo guardar el audio. Intenta de nuevo.', NO_SE_PUDO_ENVIAR: 'No se pudo enviar el mensaje. Intenta de nuevo.',
+    PERSONA_NO_DISPONIBLE: 'Esa persona no está disponible para chatear.', AUDIO_NO_ENCONTRADO: 'El audio ya no está disponible.', MENSAJE_NO_ENCONTRADO: 'El mensaje ya no existe.', NO_SE_PUDO_BORRAR: 'No se pudo borrar el mensaje.',
     HIMNO_NO_ENCONTRADO: 'Ese himno no existe en el himnario.', SIN_MP3: 'Este himno todavía no tiene MP3 cargado.', MP3_NO_DISPONIBLE: 'No se pudo obtener el MP3 de este himno en este momento. Intente de nuevo más tarde.',
     MP3_NO_ACCESIBLE: 'El MP3 de este himno no está accesible.', ARCHIVO_MUY_GRANDE: 'El MP3 es demasiado grande para entregarlo (máximo 10 MB).', NADA_QUE_IMPORTAR: 'No hubo ninguna línea válida (formato: número, espacio y enlace https).',
     FALTA_MARCADOR: 'La plantilla debe llevar {n} o {nnn} donde va el número.', URL_NO_VALIDA: 'La dirección debe ser https de un sitio web (no una IP).', LETRA_MUY_LARGA: 'La letra es demasiado larga.', LETRA_MUY_CORTA: 'La letra es demasiado corta.',
@@ -1820,7 +1865,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     }
   }
 
-  const VISTAS = ['vista-estudio', 'vista-biblioteca', 'vista-eventos', 'vista-repertorio', 'vista-formulario', 'vista-usuarios', 'vista-gestion', 'vista-tablero', 'vista-actividad', 'vista-publicidad', 'vista-especiales', 'vista-correo', 'vista-ensambles', 'vista-frecuencia', 'vista-calent', 'vista-stats', 'vista-asistencia', 'vista-asist-informe', 'vista-calent-lib', 'vista-reportes', 'vista-qr', 'vista-tabgrupo', 'vista-gestor-act', 'vista-clasif', 'vista-lista-asist', 'vista-elenco', 'vista-guia', 'vista-seguimiento', 'vista-rendimiento', 'vista-himnario'];
+  const VISTAS = ['vista-estudio', 'vista-chat', 'vista-biblioteca', 'vista-eventos', 'vista-repertorio', 'vista-formulario', 'vista-usuarios', 'vista-gestion', 'vista-tablero', 'vista-actividad', 'vista-publicidad', 'vista-especiales', 'vista-correo', 'vista-ensambles', 'vista-frecuencia', 'vista-calent', 'vista-stats', 'vista-asistencia', 'vista-asist-informe', 'vista-calent-lib', 'vista-reportes', 'vista-qr', 'vista-tabgrupo', 'vista-gestor-act', 'vista-clasif', 'vista-lista-asist', 'vista-elenco', 'vista-guia', 'vista-seguimiento', 'vista-rendimiento', 'vista-himnario'];
   function mostrarVista(id) {
     const estabaOculta = $(id).classList.contains('oculto');
     VISTAS.forEach(v =>
@@ -1914,6 +1959,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         b.classList.toggle('oculto', !ok);
       });
       if (typeof ajustarBloques === 'function') ajustarBloques();
+      if (typeof chIniciarInsignia === 'function') chIniciarInsignia();
       const sinCalent = !permisos.programar && r.clasificacion && r.clasificacion.tipo === 'instrumentista';     // el calentamiento vocal no aplica a instrumentistas
       document.querySelector('#tabbar .tab[data-tab="calentar"]').classList.toggle('oculto', !!sinCalent);
       GUIA_ACTIVA = r.guiaActiva !== false; INSTR_PERSONAL_OFF = !!r.instructivoOff; pintarToggleGuia();
@@ -3264,7 +3310,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   /* ---- Barra inferior ---- */
   const SEC_DE_VISTA = {'vista-eventos': 'eventos', 'vista-repertorio': 'eventos', 'vista-formulario': 'eventos', 'vista-gestor-act': 'eventos', 'vista-ensambles': 'eventos', 'vista-biblioteca': 'ensayo', 'vista-himnario': 'ensayo', 'vista-asistencia': 'ensayo', 'vista-asist-informe': 'ensayo', 'vista-lista-asist': 'ensayo', 'vista-guia': 'ensayo', 'vista-elenco': 'eventos', 'vista-calent': 'calent', 'vista-calent-lib': 'calent', 'vista-estudio': 'estudio', 'vista-clasif': 'catalogo', 'vista-frecuencia': 'catalogo', 'vista-stats': 'stats', 'vista-tablero': 'stats', 'vista-tabgrupo': 'stats', 'vista-actividad': 'stats', 'vista-seguimiento': 'stats', 'vista-usuarios': 'admin', 'vista-gestion': 'admin', 'vista-correo': 'admin', 'vista-publicidad': 'admin'};
-  const TAB_DE_VISTA = { 'vista-estudio': 'lectura',  'vista-eventos': 'eventos', 'vista-repertorio': 'eventos', 'vista-formulario': 'eventos', 'vista-biblioteca': 'ensayo', 'vista-guia': 'ensayo', 'vista-calent-lib': 'calentar', 'vista-stats': 'mas', 'vista-frecuencia': 'mas', 'vista-qr': 'mas', 'vista-reportes': 'mas', 'vista-himnario': 'mas', 'vista-tabgrupo': 'mas', 'vista-gestor-act': 'mas', 'vista-clasif': 'mas' };
+  const TAB_DE_VISTA = { 'vista-estudio': 'lectura',  'vista-eventos': 'eventos', 'vista-repertorio': 'eventos', 'vista-formulario': 'eventos', 'vista-biblioteca': 'ensayo', 'vista-guia': 'ensayo', 'vista-calent-lib': 'calentar', 'vista-stats': 'mas', 'vista-frecuencia': 'mas', 'vista-qr': 'mas', 'vista-reportes': 'mas', 'vista-himnario': 'mas', 'vista-chat': 'mas', 'vista-tabgrupo': 'mas', 'vista-gestor-act': 'mas', 'vista-clasif': 'mas' };
   function marcarTab(vista) {
     document.body.dataset.sec = vista ? (SEC_DE_VISTA[vista] || 'inicio') : 'inicio'; if (vista !== 'vista-estudio') { document.body.classList.remove('leyendo'); if (typeof lecLiberar === 'function' && !$('est-lector').classList.contains('oculto')) lecLiberar(); }   // color de la sección activa
     const t = vista ? (TAB_DE_VISTA[vista] || 'mas') : 'inicio';
@@ -3752,6 +3798,130 @@ $('vl-sig').onclick = () => { if (HIM.pos < HIM.letras.length - 1) { HIM.pos++; 
 $('vl-menos').onclick = () => { HIM.tam = Math.max(14, HIM.tam - 2); vlPintar(); };
 $('vl-mas').onclick = () => { HIM.tam = Math.min(60, HIM.tam + 2); vlPintar(); };
 document.addEventListener('keydown', e => { if ($('vista-letra').classList.contains('oculto')) return; if (e.key === 'Escape') cerrarLetras(); else if (e.key === 'ArrowRight') $('vl-sig').click(); else if (e.key === 'ArrowLeft') $('vl-ant').click(); });
+/* ---------------- v7.13.0: Mensajería (chat del equipo, 1 a 1, texto y audio) ---------------- */
+const CH = { canal: null, yo: '', ult: 0, timer: null, timerIns: null, rec: null, recTimer: null, chunks: [], audioUrl: null, msgs: [] };
+function chHora(m) { return String(m.hora || '').slice(5, 16).replace('-', '/'); }
+function chPararSondeo() { if (CH.timer) { clearInterval(CH.timer); CH.timer = null; } }
+function chPintarInsignia(n) { const i = $('ins-chat'); if (!i) return; i.textContent = n; i.classList.toggle('oculto', !n); i.setAttribute('aria-label', n + ' mensajes sin leer'); }
+async function chActualizarInsignia() { if (!SESION && !ID_TOKEN) return; const r = await api('chat_resumen'); if (r && r.ok) chPintarInsignia(r.noLeidos || 0); }
+function chIniciarInsignia() { if (CH.timerIns) return; chActualizarInsignia(); CH.timerIns = setInterval(() => { if (!document.hidden && $('vista-chat').classList.contains('oculto')) chActualizarInsignia(); }, 60000); }
+async function chCargarLista() {
+  const r = await api('chat_resumen');
+  if (!r || !r.ok) { $('ch-lista').innerHTML = '<div class="aviso">No se pudo cargar: ' + esc(textoError(r && r.error)) + '</div>'; return; }
+  CH.yo = r.yo; chPintarInsignia(r.noLeidos || 0);
+  $('ch-lista').innerHTML = r.canales.map(c => '<button type="button" class="ch-canal" data-canal="' + esc(c.id) + '"><span class="ch-ic" aria-hidden="true">' + esc(c.icono || (c.tipo === 'directo' ? '👤' : '💬')) + '</span><span class="ch-tx"><b>' + esc(c.nombre) + '</b>' +
+    '<small>' + (c.ultimo ? esc((c.ultimo.borrado ? 'Mensaje borrado' : (c.ultimo.de + ': ' + c.ultimo.texto)).slice(0, 80)) : 'Sin mensajes todavía') + '</small></span>' +
+    (c.noLeidos ? '<span class="insignia" aria-label="' + c.noLeidos + ' sin leer">' + c.noLeidos + '</span>' : '') + '</button>').join('') || '<div class="aviso">No hay conversaciones.</div>';
+}
+function chPintarMensaje(m) {
+  const d = document.createElement('div'); d.className = 'ch-m' + (m.mio ? ' mio' : '') + (m.borrado ? ' borrado' : ''); d.dataset.id = m.id; d.dataset.ts = m.ts;
+  let h = '';
+  if (CH.canal && CH.canal.tipo === 'grupo' && !m.mio) h += '<span class="ch-q">' + esc(m.nombre) + '</span>';
+  if (m.borrado) h += 'Mensaje borrado';
+  else { if (m.texto) h += '<span>' + esc(m.texto) + '</span>'; if (m.audio) h += '<div><button type="button" data-ch-play="' + esc(m.id) + '">▶ Audio (' + esc(String(m.seg)) + ' s)</button></div>'; }
+  h += '<span class="ch-h">' + esc(chHora(m)) + (m.mio && !m.borrado ? ' · <button type="button" data-ch-del="' + esc(m.id) + '">borrar</button>' : '') + '</span>';
+  d.innerHTML = h; return d;
+}
+function chAgregar(ms, alInicio) {
+  const hilo = $('ch-hilo'), abajo = hilo.scrollHeight - hilo.scrollTop - hilo.clientHeight < 80;
+  ms.forEach(m => {
+    const ya = hilo.querySelector('[data-id="' + m.id + '"]'); const n = chPintarMensaje(m);
+    if (ya) { ya.replaceWith(n); return; }
+    if (alInicio) hilo.insertBefore(n, hilo.firstChild); else hilo.appendChild(n);
+    if (!alInicio && m.ts > CH.ult) CH.ult = m.ts;
+  });
+  if (!alInicio && abajo) hilo.scrollTop = hilo.scrollHeight;
+}
+async function chAbrir(id) {
+  const r = await api('chat_mensajes', { canal: id });
+  if (!r || !r.ok) { alert('No se pudo abrir: ' + textoError(r && r.error)); return; }
+  CH.canal = r.canal; CH.yo = r.yo; CH.ult = 0; $('ch-hilo').innerHTML = ''; $('ch-msg').textContent = '';
+  $('ch-titulo').textContent = (r.canal.icono || '') + ' ' + r.canal.nombre;
+  $('ch-lista-pant').classList.add('oculto'); $('ch-conv-pant').classList.remove('oculto');
+  $('ch-mas').classList.toggle('oculto', !r.hayMas);
+  CH.msgs = r.mensajes; chAgregar(r.mensajes, false); $('ch-hilo').scrollTop = $('ch-hilo').scrollHeight;
+  chPararSondeo(); CH.timer = setInterval(chSondear, 15000);
+}
+async function chSondear() {
+  if (document.hidden || !CH.canal || $('vista-chat').classList.contains('oculto') || CH.rec) return;
+  const r = await api('chat_mensajes', { canal: CH.canal.id, desde: CH.ult });
+  if (r && r.ok && r.mensajes.length) chAgregar(r.mensajes, false);
+}
+async function chMasAntiguos() {
+  const prim = $('ch-hilo').querySelector('.ch-m'); if (!prim) return;
+  const r = await api('chat_mensajes', { canal: CH.canal.id, antes: Number(prim.dataset.ts) });
+  if (r && r.ok) { chAgregar(r.mensajes.slice().reverse(), true); $('ch-mas').classList.toggle('oculto', !r.hayMas); }
+}
+async function chEnviar(audio) {
+  if (!CH.canal) return;
+  const texto = $('ch-texto').value.trim();
+  if (!audio && !texto) { $('ch-msg').textContent = textoError('MENSAJE_VACIO'); return; }
+  $('ch-enviar').disabled = true;
+  try {
+    const r = await api('chat_enviar', audio ? { canal: CH.canal.id, texto: texto, audio: audio } : { canal: CH.canal.id, texto: texto });
+    if (r && r.ok) { $('ch-texto').value = ''; $('ch-msg').textContent = ''; chAgregar([r.mensaje], false); $('ch-hilo').scrollTop = $('ch-hilo').scrollHeight; }
+    else $('ch-msg').textContent = '✖ ' + textoError(r && r.error);
+  } finally { $('ch-enviar').disabled = false; }
+}
+function chBlobABase64(blob) { return new Promise((ok, mal) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = () => mal(fr.error); fr.readAsDataURL(blob); }); }
+async function chGrabar() {
+  if (CH.rec) { CH.rec.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) { $('ch-msg').textContent = '✖ Este navegador no permite grabar audio.'; return; }
+  let flujo; try { flujo = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { $('ch-msg').textContent = '✖ No hay permiso para usar el micrófono.'; return; }
+  const tipos = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'], tipo = tipos.filter(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t))[0] || '';
+  const rec = new MediaRecorder(flujo, Object.assign({ audioBitsPerSecond: 24000 }, tipo ? { mimeType: tipo } : {})); CH.rec = rec; CH.chunks = [];
+  const t0 = Date.now(), pie = $('ch-grab'); pie.classList.remove('oculto'); $('ch-grabar').textContent = '⏹ Detener y enviar';
+  const tick = () => { const s = Math.round((Date.now() - t0) / 1000); pie.textContent = '🔴 Grabando… ' + s + ' s (máximo 90)'; if (s >= 90 && CH.rec) CH.rec.stop(); };
+  tick(); CH.recTimer = setInterval(tick, 500);
+  rec.ondataavailable = e => { if (e.data && e.data.size) CH.chunks.push(e.data); };
+  rec.onstop = async () => {
+    clearInterval(CH.recTimer); flujo.getTracks().forEach(t => t.stop()); CH.rec = null; $('ch-grabar').textContent = '🎙 Audio'; pie.classList.add('oculto');
+    const seg = Math.max(1, Math.round((Date.now() - t0) / 1000)), blob = new Blob(CH.chunks, { type: rec.mimeType || tipo || 'audio/webm' });
+    if (blob.size > 1500000) { $('ch-msg').textContent = '✖ ' + textoError('AUDIO_MUY_GRANDE'); return; }
+    try { await chEnviar({ mime: (blob.type || 'audio/webm').split(';')[0], seg: Math.min(seg, 90), base64: await chBlobABase64(blob) }); } catch (e) { $('ch-msg').textContent = '✖ ' + textoError('AUDIO_NO_VALIDO'); }
+  };
+  rec.start();
+}
+async function chReproducir(id, btn) {
+  if (CH.audioUrl) { try { URL.revokeObjectURL(CH.audioUrl); } catch (e) { } CH.audioUrl = null; }
+  btn.disabled = true;
+  try {
+    const r = await api('chat_audio', { id: id });
+    if (!r || !r.ok) { $('ch-msg').textContent = '✖ ' + textoError(r && r.error); return; }
+    const bin = atob(r.base64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    CH.audioUrl = URL.createObjectURL(new Blob([u8], { type: r.tipo || 'audio/webm' }));
+    const a = new Audio(CH.audioUrl); await a.play();
+  } catch (e) { $('ch-msg').textContent = '✖ No se pudo reproducir el audio.'; } finally { btn.disabled = false; }
+}
+async function chBorrar(id) {
+  if (!confirm('¿Borrar este mensaje?')) return;
+  const r = await api('chat_borrar', { id: id });
+  if (r && r.ok) { const el = $('ch-hilo').querySelector('[data-id="' + id + '"]'); if (el) el.replaceWith(chPintarMensaje({ id: id, mio: true, borrado: true, ts: Number(el.dataset.ts), hora: '' })); }
+  else $('ch-msg').textContent = '✖ ' + textoError(r && r.error);
+}
+async function chContactos() {
+  const caja = $('ch-contactos'); caja.classList.toggle('oculto');
+  if (caja.classList.contains('oculto')) return;
+  const r = await api('chat_contactos'); CH.contactos = r && r.ok ? r.contactos : []; chPintarContactos();
+}
+function chPintarContactos() {
+  const q = normBusq($('ch-buscar-c').value || ''), l = (CH.contactos || []).filter(c => !q || q.split(' ').every(p => normBusq(c.nombre).indexOf(p) >= 0));
+  $('ch-lista-c').innerHTML = l.map(c => '<button type="button" class="ch-canal" data-uid="' + esc(c.uid) + '"><span class="ch-ic" aria-hidden="true">👤</span><span class="ch-tx"><b>' + esc(c.nombre) + '</b><small>' + esc(c.funcion) + '</small></span></button>').join('') || '<div class="aviso">No hay personas con ese nombre.</div>';
+}
+function chVolver() { chPararSondeo(); CH.canal = null; $('ch-conv-pant').classList.add('oculto'); $('ch-lista-pant').classList.remove('oculto'); chCargarLista(); }
+$('btn-chat').onclick = () => conOcupado(async () => { cerrarPanel(); CH.canal = null; $('ch-conv-pant').classList.add('oculto'); $('ch-lista-pant').classList.remove('oculto'); $('ch-contactos').classList.add('oculto'); mostrarVista('vista-chat'); await chCargarLista(); });
+$('ch-lista').onclick = e => { const b = e.target.closest('[data-canal]'); if (b) conOcupado(() => chAbrir(b.dataset.canal)); };
+$('ch-lista-c').onclick = e => { const b = e.target.closest('[data-uid]'); if (!b) return; conOcupado(async () => { const r = await api('chat_directo', { uid: b.dataset.uid }); if (r && r.ok) await chAbrir(r.canal.id); else alert('No se pudo: ' + textoError(r && r.error)); }); };
+$('ch-buscar-c').oninput = chPintarContactos;
+$('ch-nuevo').onclick = () => conOcupado(chContactos);
+$('ch-recargar').onclick = () => conOcupado(chCargarLista);
+$('ch-volver').onclick = chVolver;
+$('ch-mas').onclick = () => conOcupado(chMasAntiguos);
+$('ch-enviar').onclick = () => chEnviar(null);
+$('ch-texto').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chEnviar(null); } };
+$('ch-grabar').onclick = chGrabar;
+$('ch-hilo').onclick = e => { const p = e.target.closest('[data-ch-play]'), d = e.target.closest('[data-ch-del]'); if (p) chReproducir(p.dataset.chPlay, p); else if (d) chBorrar(d.dataset.chDel); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && CH.canal) chSondear(); });
 $('btn-himnario').onclick = () => conOcupado(async () => { cerrarPanel(); if (await cargarHimnario() || HIM.indice) { mostrarVista('vista-himnario'); $('hi-admin').classList.toggle('oculto', !(permisos && permisos.sincronizar)); pintarHimnario(); } });
 $('hi-buscar').oninput = pintarHimnario;
 document.addEventListener('click', e => {
@@ -3819,6 +3989,15 @@ const INSTRUCTIVO = [
     items: [
       ['🎙 Calentamiento y técnica', 'Abre los ejercicios para calentar la voz o el instrumento antes de ensayar.', 'Ejemplo: cinco minutos antes de salir de casa, haga el calentamiento del día.'],
       ['🎧 Estudio de repertorio', 'Abre los cantos del repertorio para escucharlos y estudiarlos con su parte.', 'Ejemplo: elija el canto del sábado y repítalo hasta aprender su voz.']
+    ] },
+  { id: 'mensajes', t: 'Mensajes (chat del equipo)', i: '✉', vistas: ['vista-chat'], tab: 'mas', perm: null,
+    q: 'Un chat interno para coordinarse sin salir de la app: canales del equipo y conversaciones privadas 1 a 1, con texto y audio.',
+    items: [
+      ['✉ Abrir Mensajes', 'Menú «Más → Mensajes». Verás los canales a los que perteneces y, con un número rojo, los mensajes sin leer.', 'Ejemplo: toca «General» para hablar con todo el equipo.'],
+      ['👥 Canales', '«General» es de todo el equipo; «Administración», «Cantantes» e «Instrumentistas» solo aparecen si perteneces a ese grupo.', 'Ejemplo: un instrumentista ve «General» e «Instrumentistas».'],
+      ['🔒 Conversación 1 a 1', '«Nueva conversación 1 a 1», elige a la persona y escribe. Solo ustedes dos la ven: ni el administrador puede leerla.', 'Ejemplo: pregúntale en privado a un compañero por su tonalidad.'],
+      ['🎙 Audio', 'Toca «Audio», habla (máximo 90 segundos) y toca «Detener y enviar». Para oírlo, toca «▶ Audio». El navegador te pedirá permiso del micrófono.', 'Ejemplo: manda cómo suena tu voz en el coro.'],
+      ['🗑 Borrar', 'Puedes borrar tus mensajes. En los canales de grupo, el administrador también puede moderar.', 'Ejemplo: toca «borrar» bajo tu mensaje.']
     ] },
   { id: 'himnario', t: 'Himnario (himnos con MP3 y letra)', i: '📖', vistas: ['vista-himnario'], tab: 'mas', perm: null,
     q: 'Los 612 himnos del Himnario Adventista se usan igual que el repertorio: se buscan, se programan en un set y se ensayan con su audio y su letra. Uso interno de la congregación.',
@@ -8213,4 +8392,3 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
 </script>
 </body>
 </html>
-
