@@ -702,6 +702,8 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
         <button class="btn-secondary btn-small" data-hi-ad="sembrar" type="button">🧱 Crear/completar la hoja «Himnario»</button></div>
       <label for="hi-ad-texto">Enlaces de MP3 (una línea por himno: número, espacio y enlace https o de Drive)</label>
       <textarea id="hi-ad-texto" rows="5" placeholder="108 https://sitio.org/audio/108.mp3"></textarea>
+      <div class="botones"><button class="btn-accent btn-small" data-hi-ad="carpeta-mp3" type="button">📥 Importar los MP3 desde mi carpeta de Drive</button></div>
+      <div class="botones"><button class="btn-accent btn-small" data-hi-ad="carpetas" type="button">📁 Crear carpetas de los himnos (MP3 y letras)</button></div>
       <div class="botones"><button class="btn-accent btn-small" data-hi-ad="descubrir" type="button">🔎 Buscar los MP3 en adventista7.com</button></div>
       <button class="btn-primary btn-small" data-hi-ad="importar" type="button">⬆ Importar enlaces</button>
       <label for="hi-ad-plantilla">Plantilla de dirección (use {n} = 108 o {nnn} = 108/008)</label>
@@ -1582,10 +1584,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbx2hwaKhe8kicfuL9jvYVNrGB_H-D1CzSR6XayGM7FKJDSGG5U5BIHPuOHD1C01rqXZWg/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzaj1uSaEm8mO9Es2GAHeaqtMtFK2V30cMAkqnD_pEOYvmEQXgi0wCBcPQtxigcRikh2g/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.12.3';
-  const BUILD_PAGINA = 'página 2026-12-26 · 18:10';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.12.5';
+  const BUILD_PAGINA = 'página 2026-12-26 · 20:20';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -3686,13 +3688,39 @@ function pintarHimnario() {
 }
 async function himAdmin(a) {
   const R = $('hi-ad-res'), mostrar = t => { R.textContent = t; };
-  const estadoTxt = r => 'Copia interna: ' + r.copiaInterna + ' himnos · filas en la hoja: ' + r.filasHoja + ' · con MP3: ' + r.conMp3 + ' (enlace ' + r.conUrl + ', copia en Drive ' + r.conCopiaDrive + ') · letras corregidas: ' + r.letrasCorregidas + (r.plantilla ? '\nPlantilla: ' + r.plantilla : '') + (r.carpeta ? '\nCarpeta en Drive: ' + r.carpeta : '') + '\n' + r.aviso;
+  const estadoTxt = r => 'Copia interna: ' + r.copiaInterna + ' himnos · filas en la hoja: ' + r.filasHoja + ' · con MP3: ' + r.conMp3 + ' (enlace ' + r.conUrl + ', copia en Drive ' + r.conCopiaDrive + ') · letras corregidas: ' + r.letrasCorregidas + (r.plantilla ? '\nPlantilla: ' + r.plantilla : '') + (r.carpeta ? '\nCarpeta en Drive: ' + r.carpeta : '') + (r.carpetaHimnos ? '\nCarpetas de los himnos (aquí van los MP3 y las letras): ' + r.carpetaHimnos : '\nAún no se han creado las carpetas de los himnos: pulse «Crear carpetas de los himnos».') + '\n' + r.aviso;
   if (a === 'parar') { HIM.parar = true; mostrar('Se detendrá al terminar el lote en curso.'); return; }
   if (a === 'estado' || a === 'sembrar') { const r = await api(a === 'estado' ? 'himnario_estado' : 'himnario_sembrar'); mostrar(r && r.ok ? estadoTxt(r) : 'No se pudo: ' + textoError(r && r.error)); return; }
   if (a === 'importar') {
     const t = $('hi-ad-texto').value; if (!t.trim()) { mostrar('Pegue primero las líneas.'); return; }
     const r = await api('himnario_audios_importar', { texto: t }); if (!r || !r.ok) { mostrar('No se importó: ' + textoError(r && r.error) + (r && r.malas && r.malas.length ? '\nLíneas con problema: ' + r.malas.map(m => m.linea + ' (' + m.motivo + ')').join(', ') : '')); return; }
     HIM.indice = null; mostrar('Importados: ' + r.importados + (r.totalMalas ? '\nLíneas rechazadas: ' + r.malas.map(m => m.linea + ' (' + m.motivo + ')').join(', ') : '')); return;
+  }
+  if (a === 'carpeta-mp3') {
+    const v = prompt('Enlace de la carpeta de Drive con los MP3:', 'https://drive.google.com/drive/folders/1S2WcMVOFTvVjtm5Qq30lcQIP6s6nUB4a'); if (!v) return;
+    mostrar('Leyendo la carpeta…'); const r = await api('himnario_carpeta_mp3', { idCarpeta: v.trim() });
+    if (!r || !r.ok) { mostrar('✖ ' + ((r && r.mensaje) || textoError(r && r.error))); return; }
+    mostrar('Carpeta «' + r.carpeta + '»: ' + r.audiosEnCarpeta + ' audios · asignados a un himno: ' + r.asignados + ' · sin asignar: ' + r.sinAsignar + (r.repetidos ? ' · repetidos: ' + r.repetidos : '') + ' · himnos sin audio: ' + r.faltanHimnos +
+      '\nEjemplos: ' + (r.ejemplos || []).join(' | ') + (r.sinAsignar ? '\nSin asignar: ' + (r.ejemplosSin || []).join(' | ') : ''));
+    if (!r.asignados || !confirm('Se COPIARÁN ' + r.asignados + ' audios a las carpetas de los himnos (los originales no se tocan). ¿Continuar?')) return;
+    let desde = 0, tot = 0, ya = 0, fall = [], vueltas = 0;
+    while (vueltas++ < 60) {
+      mostrar('Copiando audios… ' + tot + ' listos');
+      const q = await api('himnario_carpeta_mp3', { idCarpeta: v.trim(), aplicar: true, desde: desde });
+      if (!q || !q.ok) { mostrar('✖ ' + ((q && q.mensaje) || textoError(q && q.error))); return; }
+      tot += q.copiados; ya += q.yaEstaban; fall = fall.concat(q.fallos || []); if (q.siguiente < 0) break; desde = q.siguiente;
+    }
+    mostrar('Listo: ' + tot + ' audios copiados' + (ya ? ' · ya estaban ' + ya : '') + (fall.length ? ' · con error ' + fall.length + ': ' + fall.slice(0, 4).join(' | ') : '') + '.'); return;
+  }
+  if (a === 'carpetas') {
+    HIM.parar = false; let desde = 1, cre = 0, vueltas = 0, url = '';
+    while (!HIM.parar && vueltas++ < 60) {
+      mostrar('Creando carpetas… ' + cre + ' nuevas (desde el himno ' + desde + ')');
+      const r = await api('himnario_carpetas', { desde: desde, max: 20 });
+      if (!r || !r.ok) { mostrar('Se detuvo: ' + textoError(r && r.error)); return; }
+      cre += r.creadas; url = r.url; if (!r.siguiente) break; desde = r.siguiente;
+    }
+    mostrar((HIM.parar ? 'Detenido. ' : 'Listo. ') + 'Carpetas nuevas: ' + cre + '.\nUbicación en Drive: ' + url + '\nCada himno tiene su carpeta «Himno 001 - Título» con «_Audios» (MP3) y «_PDF» (letras). Nombres: «MP3 - Himno 001.mp3» y «PDF - Letra - Himno 001.pdf».'); return;
   }
   if (a === 'descubrir') {
     mostrar('Leyendo adventista7.com desde el servidor…'); const r = await api('himnario_descubrir');
@@ -5929,11 +5957,15 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const opciones = tipo => '<option value="">— Seleccione —</option>' + recursos.filter(x => x.tipo === tipo)
       .map(x => '<option value="' + esc(x.idArchivo) + '">' + esc(x.nombre || x.nombreArchivo || x.parte) + '</option>').join('');
     $('sel-audio').innerHTML = opciones('MP3');
-    $('sel-pdf').innerHTML = opciones('PDF'); refrescarListas();
+    $('sel-pdf').innerHTML = opciones('PDF');
+    { const pdfs = recursos.filter(x => x.tipo === 'PDF'), pref = pdfs.find(x => x.idArchivo === r.preferido) || (esHim || pdfs.length === 1 ? pdfs[0] : null); if (pref) $('sel-pdf').value = pref.idArchivo; }   // v7.12.4: un solo documento (o la letra del himno) queda elegido; «Abrir» y «Estudiar» funcionan sin tocar la lista
+    { const mp3s = recursos.filter(x => x.tipo === 'MP3'); if (esHim && mp3s.length === 1) $('sel-audio').value = mp3s[0].idArchivo; }
+    refrescarListas();
     const hayA = recursos.some(x => x.tipo === 'MP3'), hayP = recursos.some(x => x.tipo === 'PDF');
-    $('bloque-audio').classList.toggle('oculto', !hayA);
+    $('bloque-audio').classList.toggle('oculto', !hayA && !esHim);          // v7.12.4: el himno siempre muestra la sección de audio (primero el MP3, luego la letra)
+    if (esHim && !hayA) $('sel-audio').innerHTML = '<option value="">— Este himno aún no tiene MP3 cargado —</option>';
     $('bloque-pdf').classList.toggle('oculto', !hayP);
-    $('sin-recursos').classList.toggle('oculto', hayA || hayP);
+    $('sin-recursos').classList.toggle('oculto', hayA || hayP || esHim);
     seqCambiarCancion(idCancion);
     estadoGuardar({ cancion: { id: idCancion, titulo: titulo }, audio: '', pdf: '', t: 0 });
     $('panel-ensayo').classList.remove('oculto'); Object.values(listas).forEach(l => l.ajustar());
