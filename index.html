@@ -400,6 +400,31 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
 .el-g input[data-gf=nombre]{flex:2 1 170px}
 .el-g button{background:transparent;border:1px solid var(--bd);color:var(--tx);padding:0 10px}
 .el-vacio{display:block;padding:10px 12px;color:var(--mu);font-size:13px}
+
+  /* v7.13.1 · ESTÁNDAR ÚNICO DE LISTAS: toda lista que puede crecer se muestra en una «ventana» con su propia barra de desplazamiento.
+     Para una lista nueva basta añadir la clase .ventana (o .ventana-tabla si es una tabla). Una sola altura para toda la app. */
+  :root { --vent-alto: min(60vh, 420px); --vent-alto-tabla: min(68vh, 520px); }
+  .ventana,
+  #hi-lista,
+  #ch-lista,
+  #ch-lista-c,
+  #lista-eventos,
+  #lista-repertorio,
+  #lista-pendientes,
+  #gu-lista,
+  #pub-lista,
+  #rp-lista,
+  #ga-lista,
+  #cal-lista,
+  #as-lista,
+  #seq-lista,
+  #ens-lista,
+  #fn-lista { max-height:var(--vent-alto); overflow-y:auto; overflow-x:hidden; border:1px solid var(--bd); border-radius:var(--r2); padding:4px 10px; background:var(--s2); -webkit-overflow-scrolling:touch; scrollbar-gutter:stable; margin:6px 0; }
+  .ventana-tabla { max-height:var(--vent-alto-tabla); overflow:auto; border:1px solid var(--bd); border-radius:var(--r2); -webkit-overflow-scrolling:touch; }
+  #lista-biblioteca, #lista-selector, #vista-elenco .el-lista, .uno-lista, #lec-lista { max-height:var(--vent-alto); }
+  #ch-hilo { max-height:var(--vent-alto); }
+  .la-scroll, .cl-wrap, #fq-tabla { max-height:var(--vent-alto-tabla) !important; }
+  .ventana:empty, #hi-lista:empty, #ch-lista:empty, #ch-lista-c:empty, #lista-eventos:empty, #lista-repertorio:empty, #lista-pendientes:empty, #gu-lista:empty, #pub-lista:empty, #rp-lista:empty, #ga-lista:empty, #cal-lista:empty, #as-lista:empty, #seq-lista:empty, #ens-lista:empty, #fn-lista:empty { display:none; }
 </style>
 
 </head>
@@ -1625,7 +1650,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   const API_URL = 'https://script.google.com/macros/s/AKfycbzTp5dT_Z4h1UVwDz6qr1G8AyskgO3lOd7PD8yhSsjdY5xpdFZprNqQLjPAqFSL0hv3jw/exec';
 
   const VERSION_SERVIDOR_ESPERADA = 'v7.13.0';
-  const BUILD_PAGINA = 'página 2026-12-27 · mensajería';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const BUILD_PAGINA = 'página 2026-12-27 · estándar de listas';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -3998,6 +4023,13 @@ const INSTRUCTIVO = [
       ['🔒 Conversación 1 a 1', '«Nueva conversación 1 a 1», elige a la persona y escribe. Solo ustedes dos la ven: ni el administrador puede leerla.', 'Ejemplo: pregúntale en privado a un compañero por su tonalidad.'],
       ['🎙 Audio', 'Toca «Audio», habla (máximo 90 segundos) y toca «Detener y enviar». Para oírlo, toca «▶ Audio». El navegador te pedirá permiso del micrófono.', 'Ejemplo: manda cómo suena tu voz en el coro.'],
       ['🗑 Borrar', 'Puedes borrar tus mensajes. En los canales de grupo, el administrador también puede moderar.', 'Ejemplo: toca «borrar» bajo tu mensaje.']
+    ] },
+  { id: 'listas', t: 'Listas y ventanas (en toda la app)', i: '🗂', vistas: ['vista-himnario', 'vista-biblioteca', 'vista-eventos', 'vista-repertorio', 'vista-usuarios', 'vista-reportes', 'vista-publicidad', 'vista-chat'], tab: 'mas', perm: null,
+    q: 'Todas las listas de la app funcionan igual: son una ventana con su propia barra para deslizar, y arriba de ella el buscador. Así la pantalla no se alarga aunque haya cientos de filas.',
+    items: [
+      ['↕ Deslizar la ventana', 'Pasa el dedo dentro del recuadro de la lista para recorrerla. Fuera del recuadro, la pantalla se desplaza normalmente.', 'Ejemplo: en el Himnario, recorre los 612 himnos dentro del recuadro.'],
+      ['🔎 Buscar primero', 'Cuando una lista es larga, escribe en el buscador de arriba: acepta palabras sueltas, en cualquier orden y sin signos ni tildes.', 'Ejemplo: «senor habla» encuentra «Habla, Señor».'],
+      ['▶ Botones de cada fila', 'Cada fila lleva su botón de acción al lado (Ensayar, Quitar, Abrir). Los botones principales son grandes y de colores; los secundarios, claros.', 'Ejemplo: «▶ Ensayar» abre el canto con su audio y su letra.']
     ] },
   { id: 'himnario', t: 'Himnario (himnos con MP3 y letra)', i: '📖', vistas: ['vista-himnario'], tab: 'mas', perm: null,
     q: 'Los 612 himnos del Himnario Adventista se usan igual que el repertorio: se buscan, se programan en un set y se ensayan con su audio y su letra. Uso interno de la congregación.',
