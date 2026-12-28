@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icono-192.png">
+  <meta name="theme-color" content="#6a4cf0">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Palermo Music">
   <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Palermo Music – Sistema de Repertorios</title>
   <style>
@@ -470,6 +476,15 @@ body.leyendo #chat-fab, body.leyendo #chat-popup { display:none !important; }
   #chat-panel #ch-lista-pant.oculto, #chat-panel #ch-conv-pant.oculto { display:flex !important; }
   #chat-panel #ch-volver { display:none; }
 }
+
+/* v7.16.0 · Avisos en el dispositivo */
+#push-banner { position:fixed; left:8px; right:8px; bottom:calc(70px + env(safe-area-inset-bottom)); margin:0 auto; max-width:520px; z-index:75; background:var(--s); color:var(--tx); border:2px solid var(--a); border-radius:16px; padding:10px 12px; box-shadow:0 12px 40px rgba(0,0,0,.5); }
+#push-banner .botones button { width:auto; margin:0; }
+#push-panel { position:fixed; inset:0; z-index:85; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:10px; }
+#push-panel .pp-caja { background:var(--s); color:var(--tx); border:1px solid var(--bd); border-radius:16px; width:min(560px,100%); max-height:min(88vh,680px); overflow-y:auto; padding:12px 14px; }
+#push-panel .botones button { width:auto; margin:0; }
+#push-panel details { border:1px solid var(--bd); border-radius:10px; padding:6px 10px; margin:6px 0; background:var(--s2); } #push-panel summary { cursor:pointer; font-weight:600; min-height:32px; }
+#push-panel ol, #push-panel ul { margin:6px 0 6px 18px; padding:0; font-size:14px; }
 </style>
 
 </head>
@@ -562,6 +577,7 @@ body.leyendo #chat-fab, body.leyendo #chat-popup { display:none !important; }
       <section class="mn-grupo" id="mn-chat"><div class="menu-tit">Mensajes</div>
       <div class="menu-grid">
         <button class="btn-primary" id="btn-chat" type="button"><span class="mn-i" aria-hidden="true">✉</span><span class="mn-t"><b>Mensajes <span id="ins-chat" class="insignia oculto" aria-live="polite"></span></b><small>Chat del equipo y conversaciones 1 a 1</small></span></button>
+        <button class="btn-secondary oculto" id="btn-push" type="button"><span class="mn-i" aria-hidden="true">🔔</span><span class="mn-t"><b>Avisos en este dispositivo</b><small>Recibe un aviso cuando te escriban</small></span></button>
       </div></section>
       <section class="mn-grupo" id="mn-himnario"><div class="menu-tit">Himnario</div>
       <div class="menu-grid">
@@ -817,6 +833,21 @@ body.leyendo #chat-fab, body.leyendo #chat-popup { display:none !important; }
     <div id="py-msg" class="aviso" aria-live="polite"></div>
   </div>
 
+  <div id="push-banner" class="oculto" role="dialog" aria-label="Avisos en este dispositivo"><b id="pb-t"></b><div class="aviso" id="pb-d"></div>
+    <div class="botones"><button class="btn-primary btn-small" id="pb-si" type="button">🔔 Activar avisos</button><button class="btn-secondary btn-small" id="pb-luego" type="button">Ahora no</button><button class="btn-secondary btn-small" id="pb-no" type="button">No volver a preguntar</button></div></div>
+  <div id="push-panel" class="oculto" role="dialog" aria-label="Avisos en este dispositivo"><div class="pp-caja">
+    <div class="botones" style="justify-content:space-between;"><b>🔔 Avisos en este dispositivo</b><button class="btn-secondary btn-small" id="pp-x" type="button" aria-label="Cerrar">✕</button></div>
+    <div class="aviso">Recibe una notificación cuando te escriban, te asignen una tarea o haya un aviso general, aunque la app esté cerrada. Es solo para <b>este</b> dispositivo y puedes quitarlo cuando quieras. Los avisos de conversaciones 1 a 1 nunca muestran lo que dice el mensaje.</div>
+    <div id="pp-estado" class="aviso" aria-live="polite" style="font-weight:600;"></div>
+    <div class="botones"><button class="btn-primary btn-small" id="pp-toggle" type="button">🔔 Activar avisos</button><button class="btn-secondary btn-small oculto" id="pp-prueba" type="button">📨 Enviar prueba</button></div>
+    <div id="pp-msg" class="aviso" aria-live="polite"></div>
+    <details><summary>🤖 Android (Chrome)</summary><ol><li>Abre la app en <b>Chrome</b> e inicia sesión.</li><li>Toca <b>Activar avisos</b> y, en la ventana del navegador, <b>Permitir</b>.</li><li>Si antes tocaste «Bloquear»: Chrome ⋮ → <b>Configuración</b> → <b>Configuración del sitio</b> → <b>Notificaciones</b> → permite este sitio.</li><li>Revisa también <b>Ajustes de Android → Aplicaciones → Chrome → Notificaciones</b> (activadas) y que no esté el modo «No molestar».</li><li>Opcional: ⋮ → <b>Instalar app</b> para abrirla como una aplicación.</li></ol></details>
+    <details><summary>🍎 iPhone y iPad (iOS 16.4 o superior)</summary><ol><li>En iOS, los avisos solo funcionan con la app <b>instalada</b>: abre la app en <b>Safari</b>.</li><li>Toca <b>Compartir</b> (cuadro con flecha) → <b>Añadir a pantalla de inicio</b> → <b>Añadir</b>.</li><li>Cierra Safari y abre la app desde el <b>ícono nuevo</b>. Inicia sesión otra vez (la app instalada guarda su propia sesión).</li><li>Toca <b>Activar avisos</b> → <b>Permitir</b>.</li><li>Si no aparece: <b>Ajustes → Notificaciones → Palermo Music</b> y actívalas.</li></ol></details>
+    <details><summary>🪟 Windows / 🍏 Mac / 🐧 Linux (Chrome, Edge, Firefox, Safari)</summary><ol><li>Abre la app e inicia sesión. Toca <b>Activar avisos</b> → <b>Permitir</b>.</li><li>Si lo bloqueaste: toca el <b>candado</b> junto a la dirección → <b>Notificaciones</b> → <b>Permitir</b>, y recarga la página.</li><li><b>Windows:</b> Configuración → Sistema → Notificaciones: activadas para Chrome/Edge y sin «Asistente de concentración».</li><li><b>Mac:</b> Ajustes del Sistema → Notificaciones → tu navegador → <b>Permitir notificaciones</b>. En Safari: Safari → Ajustes → Sitios web → Notificaciones.</li></ol></details>
+    <details><summary>❓ No me llegan los avisos</summary><ul><li>Toca <b>Enviar prueba</b>: si llega, todo funciona.</li><li>Verifica que el navegador tenga permitidas las notificaciones y que el celular no esté en «No molestar» o en ahorro de batería extremo.</li><li>Si cerraste sesión o cambiaste de cuenta, vuelve a tocar <b>Activar avisos</b>.</li><li>Puedes tener hasta 5 dispositivos activos; el más antiguo se retira solo.</li></ul></details>
+    <div id="pp-admin" class="oculto"><div class="set-titulo">Administrador</div><div id="pp-admin-estado" class="aviso"></div>
+      <label for="pp-d-tit">Aviso general a todos (título)</label><input id="pp-d-tit" maxlength="60"><label for="pp-d-txt">Texto</label><input id="pp-d-txt" maxlength="120"><button class="btn-secondary btn-small" id="pp-d-ok" type="button">📣 Enviar a todos</button></div>
+  </div></div>
   <button id="chat-fab" class="oculto" type="button" aria-label="Abrir mensajes">💬<span id="chat-fab-n" class="insignia oculto"></span></button>
   <div id="chat-panel" class="oculto" role="dialog" aria-label="Mensajes">
     <div class="ch-cab"><b>💬 Mensajes</b><span><button class="ch-ib" id="ch-ayuda" type="button" aria-label="Ayuda del chat">?</button> <button class="ch-ib" id="ch-cerrar" type="button" aria-label="Cerrar mensajes">✕</button></span></div>
@@ -1740,10 +1771,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycby80aug0SoUnP621Km5SfaZZ_wLyVfVhlSCY9wx4DoGUwcbW2CXqxLdMJP1KeV8QEfogQ/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxtvF4zJXeBTSWdi_p0DDFIDDLV8yXCp6pYZi18djyBLNT1woKcDNzkX5011q7qMOF1pg/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.15.0';
-  const BUILD_PAGINA = 'página 2026-12-27 · chat flotante';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.16.0';
+  const BUILD_PAGINA = 'página 2026-12-28 · avisos';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -1799,6 +1830,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   }
 
   const ERRORES = {
+    AVISOS_NO_CONFIGURADOS: 'Los avisos todavía no están configurados en el servidor.', SIN_DISPOSITIVOS: 'Todavía no has activado los avisos en ningún dispositivo.', AVISO_NO_ENVIADO: 'No se pudo enviar el aviso. Intenta de nuevo en un momento.',
     PROYECTO_NO_ENCONTRADO: 'Ese proyecto ya no existe.', TAREA_NO_ENCONTRADA: 'Esa tarea ya no existe.', CARGO_NO_ENCONTRADO: 'Ese cargo ya no existe.', NOMBRE_VACIO: 'Escribe un nombre.',
     PROYECTO_REPETIDO: 'Ya existe un proyecto con ese nombre.', DEMASIADOS_PROYECTOS: 'Se alcanzó el máximo de proyectos (200). Archiva o ajusta alguno.', DEMASIADAS_TAREAS: 'Ese proyecto ya tiene el máximo de tareas (300).',
     FECHA_NO_VALIDA: 'La fecha no es válida.', DATOS_NO_VALIDOS: 'Los datos enviados no son válidos.',
@@ -2081,6 +2113,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       });
       if (typeof ajustarBloques === 'function') ajustarBloques();
       if (typeof chIniciarInsignia === 'function') chIniciarInsignia();
+      if (typeof pushIniciar === 'function') pushIniciar();
       if (typeof pyActualizarInsignia === 'function') pyActualizarInsignia();
       const sinCalent = !permisos.programar && r.clasificacion && r.clasificacion.tipo === 'instrumentista';     // el calentamiento vocal no aplica a instrumentistas
       document.querySelector('#tabbar .tab[data-tab="calentar"]').classList.toggle('oculto', !!sinCalent);
@@ -2165,7 +2198,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   }
 
   $('btn-salir').onclick = () => {
-    if (SESION) { try { fetch(API_URL, { method: 'POST', redirect: 'follow', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'cerrar_sesion', sesion: SESION }) }).catch(() => {}); } catch (e) {} }   // revoca ESTA sesión en el servidor
+    try { window.__pushTokSalida = lsGet('pm_push_tok') || ''; pushAlSalir(); } catch (e) { }
+    if (SESION) { try { fetch(API_URL, { method: 'POST', redirect: 'follow', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'cerrar_sesion', sesion: SESION, pushToken: window.__pushTokSalida || undefined }) }).catch(() => {}); } catch (e) {} }   // revoca ESTA sesión en el servidor
     SESION = null; ID_TOKEN = null; lsDel('pm_sesion'); lsDel(ESTADO_CLAVE); est = {}; restaurado = false; try { estLimpiarCaches(true); sonCerrar(); SON.pag = {}; SON.tok = -1; } catch (e) { }   // las secuencias (seq_*) se conservan
     mostrarGoogle(true); $('btn-reintentar').classList.add('oculto'); cerrarPanel(); $('menu').classList.add('oculto'); $('btn-salir').classList.add('oculto'); $('btn-modulo').classList.add('oculto'); $('vista-modulos').classList.add('oculto'); MODULO = ''; lsDel('pm_modulo');
     VISTAS.forEach(v => $(v).classList.add('oculto'));
@@ -4001,6 +4035,91 @@ $('py-tareas').onclick = e => { const ed = e.target.closest('[data-py-edit]'), d
   else if (de && confirm('¿Borrar esta tarea?')) conOcupado(async () => { const r = await api('tarea_borrar', { id: de.dataset.pyDel }); if (r && r.ok) await pyRefrescar(); else pyMsg('✖ ' + textoError(r && r.error)); }); };
 $('py-cargos').onchange = e => { const s = e.target.closest('[data-py-cargo]'); if (s) conOcupado(async () => { const r = await api('cargo_asignar', { id: s.dataset.pyCargo, uid: s.value }); if (r && r.ok) { await pyRefrescar(); pyMsg('✔ Cargo actualizado.'); } else pyMsg('✖ ' + textoError(r && r.error)); }); };
 $('py-cargos').onclick = e => { const d = e.target.closest('[data-py-cdel]'); if (d && confirm('¿Borrar este cargo?')) conOcupado(async () => { const r = await api('cargo_borrar', { id: d.dataset.pyCdel }); if (r && r.ok) await pyRefrescar(); else pyMsg('✖ ' + textoError(r && r.error)); }); };
+/* ---------------- v7.16.0: Avisos en el dispositivo (notificaciones con Firebase) ---------------- */
+const PUSH = { cfg: null, token: '', msg: null, cargado: null, mod: null, enCurso: false, escucha: false };
+const PUSH_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const pushSoporte = () => 'serviceWorker' in navigator && 'Notification' in window && 'PushManager' in window && window.isSecureContext;
+const pushEsiOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const pushInstalada = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+function pushPlataforma() { const u = navigator.userAgent; return (/Android/.test(u) ? 'Android' : pushEsiOS() ? 'iPhone' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : 'Otro') + (pushInstalada() ? ' app' : ''); }
+function pushPref() { try { return JSON.parse(lsGet('pm_push') || '{}') || {}; } catch (e) { return {}; } }
+function pushGuardarPref(e) { lsSet('pm_push', JSON.stringify({ e: e, t: Date.now() })); }
+function pushCargarSdk() {
+  if (PUSH.cargado) return PUSH.cargado;
+  PUSH.cargado = new Promise((ok, mal) => { const a = [PUSH_SDK + 'firebase-app-compat.js', PUSH_SDK + 'firebase-messaging-compat.js']; let i = 0;
+    const sig = () => { if (i >= a.length) return ok(); const sc = document.createElement('script'); sc.src = a[i++]; sc.onload = sig; sc.onerror = () => { PUSH.cargado = null; mal(new Error('SDK')); }; document.head.appendChild(sc); }; sig(); });
+  return PUSH.cargado;
+}
+// Devuelve 'ok' | 'pendiente' | 'denegado' | 'sin-soporte' | 'error'. Solo pide permiso si pedir=true (siempre tras un toque de la persona).
+async function pushActivar(pedir) {
+  try {
+    if (!pushSoporte()) return 'sin-soporte'; if (!PUSH.cfg) return 'error';
+    if (Notification.permission === 'denied') return 'denegado';
+    if (Notification.permission === 'default') { if (!pedir) return 'pendiente'; const p = await Notification.requestPermission(); if (p !== 'granted') return p === 'denied' ? 'denegado' : 'pendiente'; }
+    await pushCargarSdk(); if (!firebase.apps.length) firebase.initializeApp(PUSH.cfg.web);
+    const reg = await navigator.serviceWorker.register('firebase-messaging-sw.js?c=' + encodeURIComponent(JSON.stringify(PUSH.cfg.web)), { scope: './' }); await navigator.serviceWorker.ready;
+    PUSH.msg = firebase.messaging(); const token = await PUSH.msg.getToken({ vapidKey: PUSH.cfg.vapid, serviceWorkerRegistration: reg }); if (!token) return 'error';
+    const r = await api('push_registrar', { token: token, plataforma: pushPlataforma() }); if (!r || !r.ok) return 'error';
+    PUSH.token = token; lsSet('pm_push_tok', token); pushGuardarPref('on');
+    if (!PUSH.escucha) { PUSH.escucha = true; PUSH.msg.onMessage(() => { try { chActualizarInsignia(false); } catch (e) { } }); }
+    return 'ok';
+  } catch (e) { return 'error'; }
+}
+async function pushDesactivar() {
+  const t = PUSH.token || lsGet('pm_push_tok'); try { if (t) await api('push_baja', { token: t }); } catch (e) { }
+  try { if (PUSH.msg) await PUSH.msg.deleteToken(); } catch (e) { }
+  PUSH.token = ''; lsDel('pm_push_tok'); pushGuardarPref('off');
+}
+function pushAlSalir() { const t = lsGet('pm_push_tok'); if (SESION && t) { try { fetch(API_URL, { method: 'POST', redirect: 'follow', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'push_baja', sesion: SESION, token: t, modulo: MODULO || undefined }) }).catch(() => { }); } catch (e) { } } PUSH.token = ''; PUSH.mod = null; lsDel('pm_push_tok'); }
+function pushBanner(tipo) {
+  $('pb-t').textContent = tipo === 'ios' ? '🔔 Recibe avisos en tu iPhone o iPad' : '🔔 ¿Quieres recibir avisos en este dispositivo?';
+  $('pb-d').textContent = tipo === 'ios' ? 'En iOS hay que instalar la app: Compartir → Añadir a pantalla de inicio. Toca «Ver pasos».' : 'Te avisaremos cuando te escriban, te asignen una tarea o haya un aviso general, aunque la app esté cerrada. Puedes quitarlo cuando quieras.';
+  $('pb-si').textContent = tipo === 'ios' ? '📖 Ver pasos' : '🔔 Activar avisos'; $('pb-si').dataset.tipo = tipo; $('push-banner').classList.remove('oculto');
+}
+function pushEstadoTexto() {
+  if (!pushSoporte()) return pushEsiOS() && !pushInstalada() ? '⚠ En iPhone/iPad los avisos solo funcionan con la app instalada (mira los pasos abajo).' : '⚠ Este navegador no admite avisos.';
+  if (Notification.permission === 'denied') return '🚫 Bloqueaste los avisos en este navegador. Mira abajo cómo permitirlos y luego toca «Activar avisos».';
+  return Notification.permission === 'granted' && (PUSH.token || lsGet('pm_push_tok')) && pushPref().e !== 'off' ? '✅ Avisos activados en este dispositivo.' : '⭕ Avisos desactivados en este dispositivo.';
+}
+async function pushPintarPanel() {
+  $('pp-estado').textContent = pushEstadoTexto(); const on = $('pp-estado').textContent.indexOf('✅') === 0;
+  $('pp-toggle').textContent = on ? '🔕 Desactivar en este dispositivo' : '🔔 Activar avisos'; $('pp-toggle').dataset.on = on ? '1' : ''; $('pp-toggle').disabled = !pushSoporte() || !PUSH.cfg; $('pp-prueba').classList.toggle('oculto', !on);
+  const adm = !!(permisos && permisos.usuarios); $('pp-admin').classList.toggle('oculto', !adm);
+  if (adm) { const r = await api('push_estado'); $('pp-admin-estado').textContent = r && r.ok ? (r.configurado ? 'Avisos configurados. Dispositivos activos: ' + r.dispositivos + ' (' + r.personas + ' de ' + r.activos + ' personas).' : '⚠ Avisos sin configurar en el servidor. Falta: ' + r.faltan.join(', ') + '. Sigue la guía «INSTRUCCIONES_AVISOS».') : 'No se pudo consultar el estado.'; }
+}
+function pushAbrirDesdeUrl() {
+  try { const q = new URLSearchParams(location.search); if (q.get('abrir') !== 'chat') return; const c = q.get('canal') || ''; history.replaceState(null, '', location.pathname + location.hash); chAbrirPanel(/^[A-Za-z0-9:._\-]{1,60}$/.test(c) ? c : undefined); } catch (e) { }
+}
+async function pushIniciar() {
+  if (PUSH.enCurso || PUSH.mod === (MODULO || '-')) return; PUSH.enCurso = true;
+  try {
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }       // pide al navegador no borrar la sesión guardada
+    pushAbrirDesdeUrl();
+    if (!PUSH.escucha2 && 'serviceWorker' in navigator) { PUSH.escucha2 = true; navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.tipo === 'abrir-chat') chAbrirPanel(/^[A-Za-z0-9:._\-]{1,60}$/.test(e.data.canal || '') ? e.data.canal : undefined); }); }
+    const c = await api('push_config'); PUSH.mod = MODULO || '-';
+    PUSH.cfg = c && c.ok && c.activo ? c : null;
+    $('btn-push').classList.toggle('oculto', !(PUSH.cfg || (permisos && permisos.usuarios)));
+    if (!PUSH.cfg) return;
+    const pref = pushPref();
+    if (!pushSoporte()) { if (pushEsiOS() && !pushInstalada() && pref.e !== 'no' && !(pref.e === 'luego' && Date.now() - pref.t < 3 * 86400000)) pushBanner('ios'); return; }
+    if (Notification.permission === 'granted') { if (pref.e !== 'off') pushActivar(false); return; }       // ya autorizó antes: se renueva el registro en silencio
+    if (Notification.permission === 'default' && pref.e !== 'no' && !(pref.e === 'luego' && Date.now() - pref.t < 3 * 86400000)) pushBanner('pedir');
+  } finally { PUSH.enCurso = false; }
+}
+$('pb-si').onclick = async () => { const tipo = $('pb-si').dataset.tipo; $('push-banner').classList.add('oculto'); if (tipo === 'ios') { $('btn-push').click(); return; }
+  const r = await pushActivar(true); if (r === 'ok') { $('btn-push').classList.remove('oculto'); } else if (r === 'denegado') { pushGuardarPref('no'); $('btn-push').click(); } else if (r === 'pendiente') pushGuardarPref('luego'); else { $('btn-push').click(); $('pp-msg').textContent = '✖ No se pudo activar. Intenta de nuevo.'; } };
+$('pb-luego').onclick = () => { pushGuardarPref('luego'); $('push-banner').classList.add('oculto'); };
+$('pb-no').onclick = () => { pushGuardarPref('no'); $('push-banner').classList.add('oculto'); };
+$('btn-push').onclick = () => { cerrarPanel(); $('push-banner').classList.add('oculto'); $('pp-msg').textContent = ''; $('push-panel').classList.remove('oculto'); pushPintarPanel(); };
+$('pp-x').onclick = () => $('push-panel').classList.add('oculto');
+$('push-panel').onclick = e => { if (e.target === $('push-panel')) $('push-panel').classList.add('oculto'); };
+$('pp-toggle').onclick = () => conOcupado(async () => {
+  if ($('pp-toggle').dataset.on) { await pushDesactivar(); $('pp-msg').textContent = 'Avisos desactivados en este dispositivo.'; }
+  else { const r = await pushActivar(true); $('pp-msg').textContent = r === 'ok' ? '✔ Avisos activados. Toca «Enviar prueba» para comprobarlo.' : r === 'denegado' ? '✖ El navegador tiene los avisos bloqueados. Sigue los pasos de tu sistema.' : r === 'pendiente' ? 'No diste el permiso. Puedes intentarlo cuando quieras.' : r === 'sin-soporte' ? '✖ Este navegador no admite avisos.' : '✖ No se pudo activar. Intenta de nuevo.'; }
+  pushPintarPanel(); });
+$('pp-prueba').onclick = () => conOcupado(async () => { const r = await api('push_probar'); $('pp-msg').textContent = r && r.ok ? '✔ Prueba enviada: debería llegar en unos segundos.' : '✖ ' + textoError(r && r.error); });
+$('pp-d-ok').onclick = () => conOcupado(async () => { if (!confirm('¿Enviar este aviso a todas las personas con avisos activados?')) return; const r = await api('push_difundir', { titulo: $('pp-d-tit').value, cuerpo: $('pp-d-txt').value }); $('pp-msg').textContent = r && r.ok ? '✔ Aviso enviado a ' + r.enviados + ' dispositivos.' : '✖ ' + textoError(r && r.error); if (r && r.ok) { $('pp-d-tit').value = ''; $('pp-d-txt').value = ''; } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('push-panel').classList.contains('oculto')) $('push-panel').classList.add('oculto'); });
 /* ---------------- v7.15.0: Chat flotante (burbuja, panel de dos columnas, imágenes, audio y ventana emergente) ---------------- */
 const CH = { canal: null, yo: '', ult: 0, timer: null, timerIns: null, rec: null, recTimer: null, chunks: [], audioUrl: null, lista: [], img: null, cache: new Map(), cola: [], activos: 0, avisado: {}, abierto: false, tick: 0, contactos: [], popTimer: null };
 const chDesk = () => window.matchMedia && window.matchMedia('(min-width:760px)').matches;
@@ -4273,6 +4392,15 @@ const INSTRUCTIVO = [
       ['➕ Crear y asignar (administradores y programadores)', '«Nuevo proyecto», luego «Nueva tarea»: título, responsable, prioridad y fecha límite. También pueden editar, borrar y archivar.', 'Ejemplo: asigna «Ensayar el sábado» a la directora con prioridad Alta.'],
       ['📥 Importar objetivos y cargos', 'Pega el texto de tus objetivos: cada línea o número es una tarea. Bajo un encabezado «Cargos», cada línea es un cargo con «Nombre: funciones». Revisa la vista previa y toca «Guardar». Repetir la importación no duplica nada.', 'Ejemplo: «Cargos» y debajo «- Director de música: dirige los ensayos».'],
       ['🏷 Cargos del departamento', 'Cada cargo se puede asignar a una persona desde su lista.', 'Ejemplo: asigna «Operador de sonido» a quien corresponda.']
+    ] },
+  { id: 'avisos', t: 'Avisos en el dispositivo (notificaciones)', i: '🔔', vistas: [], tab: 'mas', perm: null,
+    q: 'La app puede avisarte en tu celular o computador cuando te escriban, te asignen una tarea o haya un aviso general, aunque la app esté cerrada. Tú decides si lo activas, y solo en ese dispositivo.',
+    items: [
+      ['🔔 Activarlos', 'La primera vez que entres, la app te preguntará si quieres los avisos. Toca «Activar avisos» y luego «Permitir» en la ventana del navegador. También puedes hacerlo en «Más → Avisos en este dispositivo».', 'Ejemplo: toca «Permitir» y listo, no tendrás que repetirlo.'],
+      ['📱 iPhone y iPad', 'Solo funcionan con la app instalada: en Safari, Compartir → «Añadir a pantalla de inicio»; abre la app desde el ícono nuevo y activa los avisos desde allí.', 'Ejemplo: después de instalarla, inicia sesión de nuevo en la app instalada.'],
+      ['🔒 Privacidad', 'Los avisos de conversaciones 1 a 1 solo dicen quién te escribió, nunca lo que dice. Los mensajes «⚠ Importante» sí muestran el texto.', 'Ejemplo: «Ana · Te envió un mensaje».'],
+      ['🔕 Desactivarlos', 'En «Más → Avisos en este dispositivo» toca «Desactivar». Al cerrar sesión, ese dispositivo deja de recibir tus avisos.', 'Ejemplo: cierras sesión en un computador prestado y ya no recibe nada tuyo.'],
+      ['🧪 Probar', 'Toca «Enviar prueba» para comprobar que te llegan.', 'Ejemplo: si no llega, mira «No me llegan los avisos» en el mismo panel.']
     ] },
   { id: 'mensajes', t: 'Mensajes (chat del equipo)', i: '💬', vistas: [], tab: 'mas', perm: null,
     q: 'Un chat flotante, parecido al chat de Google: la burbuja 💬 queda sobre la app en cualquier pantalla y se abre sin salir de donde estás.',
