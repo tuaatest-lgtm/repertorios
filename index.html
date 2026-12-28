@@ -510,6 +510,10 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
         <button class="btn-secondary" id="btn-reportes" type="button"><span class="mn-i" aria-hidden="true">💬</span><span class="mn-t"><b>Tu opinión <span id="ins-opinion" class="insignia oculto" aria-live="polite"></span></b><small>Sugerencias y reportes</small></span></button>
         <button class="btn-secondary" id="btn-qr" type="button"><span class="mn-i" aria-hidden="true">📶</span><span class="mn-t"><b>Wi-Fi de la iglesia</b><small>Código QR para conectarse</small></span></button>
       </div></section>
+      <section class="mn-grupo" id="mn-proy"><div class="menu-tit">Proyectos y tareas</div>
+      <div class="menu-grid">
+        <button class="btn-primary" id="btn-proy" type="button"><span class="mn-i" aria-hidden="true">✅</span><span class="mn-t"><b>Proyectos y tareas <span id="ins-proy" class="insignia oculto" aria-live="polite"></span></b><small>Objetivos, tareas, responsables y cargos</small></span></button>
+      </div></section>
       <section class="mn-grupo" id="mn-chat"><div class="menu-tit">Mensajes</div>
       <div class="menu-grid">
         <button class="btn-primary" id="btn-chat" type="button"><span class="mn-i" aria-hidden="true">✉</span><span class="mn-t"><b>Mensajes <span id="ins-chat" class="insignia oculto" aria-live="polite"></span></b><small>Chat del equipo y conversaciones 1 a 1</small></span></button>
@@ -733,6 +737,39 @@ table.la tfoot td{font-weight:700;background:var(--s2);position:sticky;bottom:0;
       <input type="search" id="buscar-biblioteca" placeholder="Buscar canción… (himnos: número o nombre)" autocomplete="off">
       <div id="lista-biblioteca"></div>
     </div>
+  </div>
+
+  <div class="card oculto" id="vista-proy">
+    <h3>✅ Proyectos y tareas</h3>
+    <div id="py-lista-pant">
+      <div class="aviso">Cada proyecto reúne tareas con responsable, prioridad y fecha. Cada responsable cambia el estado de SUS tareas.</div>
+      <div class="botones"><button class="btn-accent btn-small" id="py-mias" type="button">👤 Mis tareas</button>
+        <button class="btn-secondary btn-small oculto" id="py-nuevo" data-py-gest type="button">➕ Nuevo proyecto</button>
+        <button class="btn-secondary btn-small oculto" id="py-imp-abrir" data-py-gest type="button">📥 Importar objetivos y cargos</button></div>
+      <div id="py-nuevo-caja" class="oculto"><label for="py-nuevo-nom">Nombre del proyecto</label><input id="py-nuevo-nom" maxlength="80"><label for="py-nuevo-desc">Descripción (opcional)</label><input id="py-nuevo-desc" maxlength="400"><button class="btn-primary btn-small" id="py-nuevo-ok" type="button">Crear proyecto</button></div>
+      <div id="py-imp" class="oculto">
+        <div class="set-titulo">Importar objetivos y cargos</div>
+        <div class="aviso">Pega el texto. Los objetivos se vuelven tareas; bajo un encabezado «Cargos» cada línea es un cargo («Cargo: funciones»). Verás una vista previa antes de guardar.</div>
+        <label for="py-imp-proy">Dónde guardarlos</label><select id="py-imp-proy"></select>
+        <div id="py-imp-nom-caja"><label for="py-imp-nom">Nombre del proyecto nuevo</label><input id="py-imp-nom" maxlength="80"></div>
+        <label for="py-imp-texto">Texto</label><textarea id="py-imp-texto" rows="7" maxlength="20000" placeholder="Objetivos&#10;1. Preparar el culto&#10;Cargos&#10;- Director de música: dirige los ensayos"></textarea>
+        <div class="botones"><button class="btn-secondary btn-small" id="py-imp-vista" type="button">👁 Vista previa</button><button class="btn-primary btn-small oculto" id="py-imp-ok" type="button">✔ Guardar</button></div>
+        <div id="py-imp-res" class="ventana"></div>
+      </div>
+      <div id="py-lista" class="ventana"></div>
+    </div>
+    <div id="py-det-pant" class="oculto">
+      <div class="botones"><button class="btn-secondary btn-small" id="py-volver" type="button">← Proyectos</button><b id="py-titulo"></b></div>
+      <div class="aviso" id="py-prog"></div>
+      <div id="py-gest-bar" class="botones oculto"><button class="btn-secondary btn-small" id="py-tarea-nueva" type="button">➕ Nueva tarea</button><button class="btn-secondary btn-small" id="py-archivar" type="button">🗄 Archivar</button></div>
+      <div id="py-form" class="oculto"><label for="py-t-tit">Tarea</label><input id="py-t-tit" maxlength="120"><label for="py-t-det">Detalle (opcional)</label><input id="py-t-det" maxlength="600">
+        <label for="py-t-resp">Responsable</label><select id="py-t-resp"></select>
+        <label for="py-t-prio">Prioridad</label><select id="py-t-prio"><option>Alta</option><option selected>Media</option><option>Baja</option></select>
+        <label for="py-t-vence">Fecha límite (opcional)</label><input type="date" id="py-t-vence"><button class="btn-primary btn-small" id="py-t-ok" type="button">Guardar tarea</button></div>
+      <div class="set-titulo">Tareas</div><div id="py-tareas" class="ventana"></div>
+      <div class="set-titulo">Cargos del departamento</div><div id="py-cargos" class="ventana"></div>
+    </div>
+    <div id="py-msg" class="aviso" aria-live="polite"></div>
   </div>
 
   <div class="card oculto" id="vista-chat">
@@ -1647,10 +1684,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbzTp5dT_Z4h1UVwDz6qr1G8AyskgO3lOd7PD8yhSsjdY5xpdFZprNqQLjPAqFSL0hv3jw/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxfiuc4e71oGuXpvLpvDi1Rt1QzIGOtUXgqvQd265rzxdA6UyB6uDoAWrvtX8iFVEM0ZQ/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.13.0';
-  const BUILD_PAGINA = 'página 2026-12-27 · estándar de listas';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.14.0';
+  const BUILD_PAGINA = 'página 2026-12-27 · proyectos y tareas';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -1706,6 +1743,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   }
 
   const ERRORES = {
+    PROYECTO_NO_ENCONTRADO: 'Ese proyecto ya no existe.', TAREA_NO_ENCONTRADA: 'Esa tarea ya no existe.', CARGO_NO_ENCONTRADO: 'Ese cargo ya no existe.', NOMBRE_VACIO: 'Escribe un nombre.',
+    PROYECTO_REPETIDO: 'Ya existe un proyecto con ese nombre.', DEMASIADOS_PROYECTOS: 'Se alcanzó el máximo de proyectos (200). Archiva o ajusta alguno.', DEMASIADAS_TAREAS: 'Ese proyecto ya tiene el máximo de tareas (300).',
+    FECHA_NO_VALIDA: 'La fecha no es válida.', DATOS_NO_VALIDOS: 'Los datos enviados no son válidos.',
     CANAL_NO_DISPONIBLE: 'Esa conversación no está disponible para tu cuenta.', TEXTO_MUY_LARGO: 'El mensaje es demasiado largo (máximo 1000 caracteres).', MENSAJE_VACIO: 'Escribe un mensaje o graba un audio.',
     DEMASIADOS_MENSAJES: 'Estás enviando mensajes muy seguido. Espera un minuto.', AUDIO_NO_VALIDO: 'El audio no es válido o no se pudo leer.', AUDIO_DURACION: 'El audio debe durar entre 1 y 90 segundos.',
     AUDIO_MUY_GRANDE: 'El audio es demasiado grande.', NO_SE_PUDO_GUARDAR_AUDIO: 'No se pudo guardar el audio. Intenta de nuevo.', NO_SE_PUDO_ENVIAR: 'No se pudo enviar el mensaje. Intenta de nuevo.',
@@ -1890,7 +1930,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     }
   }
 
-  const VISTAS = ['vista-estudio', 'vista-chat', 'vista-biblioteca', 'vista-eventos', 'vista-repertorio', 'vista-formulario', 'vista-usuarios', 'vista-gestion', 'vista-tablero', 'vista-actividad', 'vista-publicidad', 'vista-especiales', 'vista-correo', 'vista-ensambles', 'vista-frecuencia', 'vista-calent', 'vista-stats', 'vista-asistencia', 'vista-asist-informe', 'vista-calent-lib', 'vista-reportes', 'vista-qr', 'vista-tabgrupo', 'vista-gestor-act', 'vista-clasif', 'vista-lista-asist', 'vista-elenco', 'vista-guia', 'vista-seguimiento', 'vista-rendimiento', 'vista-himnario'];
+  const VISTAS = ['vista-estudio', 'vista-proy', 'vista-chat', 'vista-biblioteca', 'vista-eventos', 'vista-repertorio', 'vista-formulario', 'vista-usuarios', 'vista-gestion', 'vista-tablero', 'vista-actividad', 'vista-publicidad', 'vista-especiales', 'vista-correo', 'vista-ensambles', 'vista-frecuencia', 'vista-calent', 'vista-stats', 'vista-asistencia', 'vista-asist-informe', 'vista-calent-lib', 'vista-reportes', 'vista-qr', 'vista-tabgrupo', 'vista-gestor-act', 'vista-clasif', 'vista-lista-asist', 'vista-elenco', 'vista-guia', 'vista-seguimiento', 'vista-rendimiento', 'vista-himnario'];
   function mostrarVista(id) {
     const estabaOculta = $(id).classList.contains('oculto');
     VISTAS.forEach(v =>
@@ -1985,6 +2025,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       });
       if (typeof ajustarBloques === 'function') ajustarBloques();
       if (typeof chIniciarInsignia === 'function') chIniciarInsignia();
+      if (typeof pyActualizarInsignia === 'function') pyActualizarInsignia();
       const sinCalent = !permisos.programar && r.clasificacion && r.clasificacion.tipo === 'instrumentista';     // el calentamiento vocal no aplica a instrumentistas
       document.querySelector('#tabbar .tab[data-tab="calentar"]').classList.toggle('oculto', !!sinCalent);
       GUIA_ACTIVA = r.guiaActiva !== false; INSTR_PERSONAL_OFF = !!r.instructivoOff; pintarToggleGuia();
@@ -3335,7 +3376,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   /* ---- Barra inferior ---- */
   const SEC_DE_VISTA = {'vista-eventos': 'eventos', 'vista-repertorio': 'eventos', 'vista-formulario': 'eventos', 'vista-gestor-act': 'eventos', 'vista-ensambles': 'eventos', 'vista-biblioteca': 'ensayo', 'vista-himnario': 'ensayo', 'vista-asistencia': 'ensayo', 'vista-asist-informe': 'ensayo', 'vista-lista-asist': 'ensayo', 'vista-guia': 'ensayo', 'vista-elenco': 'eventos', 'vista-calent': 'calent', 'vista-calent-lib': 'calent', 'vista-estudio': 'estudio', 'vista-clasif': 'catalogo', 'vista-frecuencia': 'catalogo', 'vista-stats': 'stats', 'vista-tablero': 'stats', 'vista-tabgrupo': 'stats', 'vista-actividad': 'stats', 'vista-seguimiento': 'stats', 'vista-usuarios': 'admin', 'vista-gestion': 'admin', 'vista-correo': 'admin', 'vista-publicidad': 'admin'};
-  const TAB_DE_VISTA = { 'vista-estudio': 'lectura',  'vista-eventos': 'eventos', 'vista-repertorio': 'eventos', 'vista-formulario': 'eventos', 'vista-biblioteca': 'ensayo', 'vista-guia': 'ensayo', 'vista-calent-lib': 'calentar', 'vista-stats': 'mas', 'vista-frecuencia': 'mas', 'vista-qr': 'mas', 'vista-reportes': 'mas', 'vista-himnario': 'mas', 'vista-chat': 'mas', 'vista-tabgrupo': 'mas', 'vista-gestor-act': 'mas', 'vista-clasif': 'mas' };
+  const TAB_DE_VISTA = { 'vista-estudio': 'lectura',  'vista-eventos': 'eventos', 'vista-repertorio': 'eventos', 'vista-formulario': 'eventos', 'vista-biblioteca': 'ensayo', 'vista-guia': 'ensayo', 'vista-calent-lib': 'calentar', 'vista-stats': 'mas', 'vista-frecuencia': 'mas', 'vista-qr': 'mas', 'vista-reportes': 'mas', 'vista-himnario': 'mas', 'vista-chat': 'mas', 'vista-proy': 'mas', 'vista-tabgrupo': 'mas', 'vista-gestor-act': 'mas', 'vista-clasif': 'mas' };
   function marcarTab(vista) {
     document.body.dataset.sec = vista ? (SEC_DE_VISTA[vista] || 'inicio') : 'inicio'; if (vista !== 'vista-estudio') { document.body.classList.remove('leyendo'); if (typeof lecLiberar === 'function' && !$('est-lector').classList.contains('oculto')) lecLiberar(); }   // color de la sección activa
     const t = vista ? (TAB_DE_VISTA[vista] || 'mas') : 'inicio';
@@ -3823,6 +3864,87 @@ $('vl-sig').onclick = () => { if (HIM.pos < HIM.letras.length - 1) { HIM.pos++; 
 $('vl-menos').onclick = () => { HIM.tam = Math.max(14, HIM.tam - 2); vlPintar(); };
 $('vl-mas').onclick = () => { HIM.tam = Math.min(60, HIM.tam + 2); vlPintar(); };
 document.addEventListener('keydown', e => { if ($('vista-letra').classList.contains('oculto')) return; if (e.key === 'Escape') cerrarLetras(); else if (e.key === 'ArrowRight') $('vl-sig').click(); else if (e.key === 'ArrowLeft') $('vl-ant').click(); });
+/* ---------------- v7.14.0: Proyectos y tareas ---------------- */
+const PY = { gestor: false, yo: '', proy: null, contactos: null, lista: [], ver: null };
+const PY_EST = ['Pendiente', 'En curso', 'Hecha'];
+function pyMsg(t) { $('py-msg').textContent = t || ''; }
+function pyPintarInsignia(n) { const i = $('ins-proy'); if (!i) return; i.textContent = n; i.classList.toggle('oculto', !n); i.setAttribute('aria-label', n + ' tareas pendientes tuyas'); }
+async function pyActualizarInsignia() { if (!SESION && !ID_TOKEN) return; const r = await api('proy_resumen'); if (r && r.ok) pyPintarInsignia(r.misPendientes || 0); }
+async function pyContactos() { if (PY.contactos) return PY.contactos; const r = await api('chat_contactos'); PY.contactos = r && r.ok ? r.contactos : []; return PY.contactos; }
+function pyOpcionesResp(sel) { const l = [{ uid: PY.yo, nombre: 'Yo' }].concat(PY.contactos || []); return '<option value="">Sin responsable</option>' + l.map(c => '<option value="' + esc(c.uid) + '"' + (c.uid === sel ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join(''); }
+async function pyCargarLista() {
+  const r = await api('proy_resumen'); if (!r || !r.ok) { $('py-lista').innerHTML = '<div class="aviso">No se pudo cargar: ' + esc(textoError(r && r.error)) + '</div>'; return; }
+  PY.gestor = r.gestor; PY.yo = r.yo; PY.lista = r.proyectos; pyPintarInsignia(r.misPendientes || 0);
+  document.querySelectorAll('[data-py-gest]').forEach(b => b.classList.toggle('oculto', !r.gestor));
+  $('py-lista').innerHTML = r.proyectos.map(p => '<div class="fila"><span class="nombre"><b>' + esc(p.nombre) + '</b>' + (p.estado === 'Archivado' ? ' <span class="meta">🗄 archivado</span>' : '') + '<span class="meta">' + p.hechas + ' de ' + p.total + ' tareas hechas · ' + p.cargos + ' cargos</span></span>' +
+    '<button class="btn-accent btn-small" data-py-abrir="' + esc(p.id) + '" type="button">Abrir</button></div>').join('') || '<div class="aviso">Todavía no hay proyectos.' + (r.gestor ? ' Crea uno o importa tus objetivos.' : '') + '</div>';
+  $('py-imp-proy').innerHTML = '<option value="">➕ Proyecto nuevo</option>' + r.proyectos.filter(p => p.estado !== 'Archivado').map(p => '<option value="' + esc(p.id) + '">' + esc(p.nombre) + '</option>').join('');
+}
+function pyFila(t) {
+  const puede = PY.gestor || t.mia;
+  const est = puede ? '<select data-py-est="' + esc(t.id) + '" aria-label="Estado de la tarea">' + PY_EST.map(e => '<option' + (e === t.estado ? ' selected' : '') + '>' + e + '</option>').join('') + '</select>' : '<span class="meta">' + esc(t.estado) + '</span>';
+  return '<div class="fila" style="display:block;"><b' + (t.estado === 'Hecha' ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(t.titulo) + '</b>' + (t.mia ? ' <span class="meta">· tuya</span>' : '') +
+    '<span class="meta" style="display:block;">' + esc(t.prioridad) + (t.respNombre ? ' · ' + esc(t.respNombre) : ' · sin responsable') + (t.vence ? ' · vence ' + esc(t.vence) + (t.vencida ? ' ⚠ vencida' : '') : '') + (t.proyectoNombre ? ' · ' + esc(t.proyectoNombre) : '') + '</span>' +
+    (t.detalle ? '<span class="meta" style="display:block;">' + esc(t.detalle) + '</span>' : '') + '<div class="botones">' + est +
+    (PY.gestor ? '<button class="btn-secondary btn-small" data-py-edit="' + esc(t.id) + '" type="button">✎ Editar</button><button class="btn-danger btn-small" data-py-del="' + esc(t.id) + '" type="button">🗑</button>' : '') + '</div></div>';
+}
+async function pyAbrir(id) {
+  await pyContactos(); const r = await api('tarea_listar', { proyecto: id });
+  if (!r || !r.ok) { alert('No se pudo abrir: ' + textoError(r && r.error)); return; }
+  PY.proy = id === 'mias' ? { id: 'mias', nombre: 'Mis tareas' } : PY.lista.filter(p => p.id === id)[0] || { id: id, nombre: 'Proyecto' }; PY.ver = r.tareas;
+  $('py-titulo').textContent = PY.proy.nombre; $('py-lista-pant').classList.add('oculto'); $('py-det-pant').classList.remove('oculto'); $('py-form').classList.add('oculto'); pyMsg('');
+  const es = id === 'mias';
+  $('py-gest-bar').classList.toggle('oculto', es || !PY.gestor); $('py-archivar').textContent = PY.proy.estado === 'Archivado' ? '↩ Reactivar' : '🗄 Archivar';
+  const hechas = r.tareas.filter(t => t.estado === 'Hecha').length; $('py-prog').textContent = r.tareas.length ? hechas + ' de ' + r.tareas.length + ' tareas hechas (' + Math.round(hechas * 100 / r.tareas.length) + ' %)' : 'Sin tareas todavía.';
+  $('py-tareas').innerHTML = r.tareas.map(pyFila).join('') || '<div class="aviso">' + (es ? 'No tienes tareas asignadas.' : 'Este proyecto no tiene tareas.') + '</div>';
+  const cs = r.cargos || []; $('py-cargos').parentElement; $('py-cargos').previousElementSibling.classList.toggle('oculto', es); $('py-cargos').classList.toggle('oculto', es);
+  $('py-cargos').innerHTML = cs.map(c => '<div class="fila" style="display:block;"><b>' + esc(c.nombre) + '</b>' + (c.funciones ? '<span class="meta" style="display:block;">' + esc(c.funciones) + '</span>' : '') +
+    (PY.gestor ? '<div class="botones"><select data-py-cargo="' + esc(c.id) + '" aria-label="Persona del cargo">' + pyOpcionesResp(c.persona) + '</select><button class="btn-danger btn-small" data-py-cdel="' + esc(c.id) + '" type="button">🗑</button></div>' : '<span class="meta" style="display:block;">' + (c.personaNombre ? esc(c.personaNombre) : 'sin asignar') + '</span>') + '</div>').join('') || '<div class="aviso">No hay cargos.</div>';
+}
+function pyVolver() { PY.proy = null; $('py-det-pant').classList.add('oculto'); $('py-lista-pant').classList.remove('oculto'); pyCargarLista(); }
+function pyRefrescar() { return pyAbrir(PY.proy.id); }
+function pyFormTarea(t) {
+  $('py-form').classList.remove('oculto'); $('py-form').dataset.id = t ? t.id : ''; $('py-t-tit').value = t ? t.titulo : ''; $('py-t-det').value = t ? t.detalle : ''; $('py-t-resp').innerHTML = pyOpcionesResp(t ? t.resp : '');
+  $('py-t-prio').value = t ? t.prioridad : 'Media'; $('py-t-vence').value = t ? t.vence : ''; $('py-t-tit').focus();
+}
+async function pyGuardarTarea() {
+  const t = PY.ver.filter(x => x.id === $('py-form').dataset.id)[0];
+  const r = await api('tarea_guardar', { id: $('py-form').dataset.id || undefined, proyecto: PY.proy.id, titulo: $('py-t-tit').value, detalle: $('py-t-det').value, resp: $('py-t-resp').value, prioridad: $('py-t-prio').value, vence: $('py-t-vence').value, estado: t ? t.estado : 'Pendiente' });
+  if (r && r.ok) { await pyRefrescar(); pyMsg('✔ Tarea guardada.'); } else pyMsg('✖ ' + textoError(r && r.error));
+}
+async function pyImportar(guardar) {
+  const texto = $('py-imp-texto').value, proy = $('py-imp-proy').value, nombre = $('py-imp-nom').value;
+  if (!guardar) {
+    const r = await api('proy_importar_vista', { texto: texto });
+    if (!r || !r.ok) { $('py-imp-res').innerHTML = '<div class="aviso">✖ ' + esc(textoError(r && r.error)) + '</div>'; $('py-imp-ok').classList.add('oculto'); return; }
+    $('py-imp-res').innerHTML = '<div class="set-titulo">Tareas (' + r.objetivos.length + ')</div>' + r.objetivos.map(o => '<div class="fila" style="display:block;"><b>' + esc(o.titulo) + '</b>' + (o.detalle ? '<span class="meta" style="display:block;">' + esc(o.detalle) + '</span>' : '') + '</div>').join('') +
+      '<div class="set-titulo">Cargos (' + r.cargos.length + ')</div>' + r.cargos.map(c => '<div class="fila" style="display:block;"><b>' + esc(c.nombre) + '</b>' + (c.funciones ? '<span class="meta" style="display:block;">' + esc(c.funciones) + '</span>' : '') + '</div>').join('') + (r.avisos || []).map(a => '<div class="aviso">⚠ ' + esc(a) + '</div>').join('');
+    $('py-imp-ok').classList.remove('oculto'); return;
+  }
+  const r = await api('proy_importar', proy ? { texto: texto, proyecto: proy } : { texto: texto, nombre: nombre });
+  if (r && r.ok) { $('py-imp-texto').value = ''; $('py-imp-res').innerHTML = ''; $('py-imp-ok').classList.add('oculto'); $('py-imp').classList.add('oculto'); await pyCargarLista(); pyMsg('✔ Se crearon ' + r.tareas + ' tareas y ' + r.cargos + ' cargos' + (r.repetidas ? ' (' + r.repetidas + ' ya existían y se omitieron)' : '') + '.'); }
+  else pyMsg('✖ ' + textoError(r && r.error));
+}
+$('btn-proy').onclick = () => conOcupado(async () => { cerrarPanel(); PY.proy = null; $('py-det-pant').classList.add('oculto'); $('py-lista-pant').classList.remove('oculto'); mostrarVista('vista-proy'); pyMsg(''); await pyCargarLista(); });
+$('py-lista').onclick = e => { const b = e.target.closest('[data-py-abrir]'); if (b) conOcupado(() => pyAbrir(b.dataset.pyAbrir)); };
+$('py-mias').onclick = () => conOcupado(() => pyAbrir('mias'));
+$('py-volver').onclick = pyVolver;
+$('py-nuevo').onclick = () => $('py-nuevo-caja').classList.toggle('oculto');
+$('py-nuevo-ok').onclick = () => conOcupado(async () => { const r = await api('proy_guardar', { nombre: $('py-nuevo-nom').value, descripcion: $('py-nuevo-desc').value }); if (r && r.ok) { $('py-nuevo-nom').value = ''; $('py-nuevo-desc').value = ''; $('py-nuevo-caja').classList.add('oculto'); await pyCargarLista(); pyMsg('✔ Proyecto creado.'); } else pyMsg('✖ ' + textoError(r && r.error)); });
+$('py-imp-abrir').onclick = () => $('py-imp').classList.toggle('oculto');
+$('py-imp-proy').onchange = () => $('py-imp-nom-caja').classList.toggle('oculto', !!$('py-imp-proy').value);
+$('py-imp-vista').onclick = () => conOcupado(() => pyImportar(false));
+$('py-imp-ok').onclick = () => conOcupado(() => pyImportar(true));
+$('py-imp-texto').oninput = () => $('py-imp-ok').classList.add('oculto');
+$('py-tarea-nueva').onclick = () => conOcupado(async () => { await pyContactos(); pyFormTarea(null); });
+$('py-t-ok').onclick = () => conOcupado(pyGuardarTarea);
+$('py-archivar').onclick = () => conOcupado(async () => { const arch = PY.proy.estado !== 'Archivado'; const r = await api('proy_archivar', { id: PY.proy.id, archivar: arch }); if (r && r.ok) pyVolver(); else pyMsg('✖ ' + textoError(r && r.error)); });
+$('py-tareas').onchange = e => { const s = e.target.closest('[data-py-est]'); if (!s) return; conOcupado(async () => { const r = await api('tarea_estado', { id: s.dataset.pyEst, estado: s.value }); if (r && r.ok) { await pyRefrescar(); pyActualizarInsignia(); } else { pyMsg('✖ ' + textoError(r && r.error)); await pyRefrescar(); } }); };
+$('py-tareas').onclick = e => { const ed = e.target.closest('[data-py-edit]'), de = e.target.closest('[data-py-del]');
+  if (ed) { const t = PY.ver.filter(x => x.id === ed.dataset.pyEdit)[0]; if (t) conOcupado(async () => { await pyContactos(); pyFormTarea(t); }); }
+  else if (de && confirm('¿Borrar esta tarea?')) conOcupado(async () => { const r = await api('tarea_borrar', { id: de.dataset.pyDel }); if (r && r.ok) await pyRefrescar(); else pyMsg('✖ ' + textoError(r && r.error)); }); };
+$('py-cargos').onchange = e => { const s = e.target.closest('[data-py-cargo]'); if (s) conOcupado(async () => { const r = await api('cargo_asignar', { id: s.dataset.pyCargo, uid: s.value }); if (r && r.ok) { await pyRefrescar(); pyMsg('✔ Cargo actualizado.'); } else pyMsg('✖ ' + textoError(r && r.error)); }); };
+$('py-cargos').onclick = e => { const d = e.target.closest('[data-py-cdel]'); if (d && confirm('¿Borrar este cargo?')) conOcupado(async () => { const r = await api('cargo_borrar', { id: d.dataset.pyCdel }); if (r && r.ok) await pyRefrescar(); else pyMsg('✖ ' + textoError(r && r.error)); }); };
 /* ---------------- v7.13.0: Mensajería (chat del equipo, 1 a 1, texto y audio) ---------------- */
 const CH = { canal: null, yo: '', ult: 0, timer: null, timerIns: null, rec: null, recTimer: null, chunks: [], audioUrl: null, msgs: [] };
 function chHora(m) { return String(m.hora || '').slice(5, 16).replace('-', '/'); }
@@ -4014,6 +4136,15 @@ const INSTRUCTIVO = [
     items: [
       ['🎙 Calentamiento y técnica', 'Abre los ejercicios para calentar la voz o el instrumento antes de ensayar.', 'Ejemplo: cinco minutos antes de salir de casa, haga el calentamiento del día.'],
       ['🎧 Estudio de repertorio', 'Abre los cantos del repertorio para escucharlos y estudiarlos con su parte.', 'Ejemplo: elija el canto del sábado y repítalo hasta aprender su voz.']
+    ] },
+  { id: 'proyectos', t: 'Proyectos y tareas', i: '✅', vistas: ['vista-proy'], tab: 'mas', perm: null,
+    q: 'Organiza el trabajo del departamento: cada proyecto tiene tareas con responsable, prioridad y fecha, y los cargos del departamento.',
+    items: [
+      ['✅ Abrir un proyecto', 'Menú «Más → Proyectos y tareas». Toca «Abrir» en un proyecto para ver sus tareas y cargos. Un número rojo en el menú indica cuántas tareas pendientes son tuyas.', 'Ejemplo: abre «Plan 2027» y mira cuánto falta.'],
+      ['👤 Mis tareas', 'Reúne en una sola lista todas tus tareas de todos los proyectos. Puedes cambiar su estado: Pendiente, En curso o Hecha.', 'Ejemplo: al terminar, cambia la tarea a «Hecha».'],
+      ['➕ Crear y asignar (administradores y programadores)', '«Nuevo proyecto», luego «Nueva tarea»: título, responsable, prioridad y fecha límite. También pueden editar, borrar y archivar.', 'Ejemplo: asigna «Ensayar el sábado» a la directora con prioridad Alta.'],
+      ['📥 Importar objetivos y cargos', 'Pega el texto de tus objetivos: cada línea o número es una tarea. Bajo un encabezado «Cargos», cada línea es un cargo con «Nombre: funciones». Revisa la vista previa y toca «Guardar». Repetir la importación no duplica nada.', 'Ejemplo: «Cargos» y debajo «- Director de música: dirige los ensayos».'],
+      ['🏷 Cargos del departamento', 'Cada cargo se puede asignar a una persona desde su lista.', 'Ejemplo: asigna «Operador de sonido» a quien corresponda.']
     ] },
   { id: 'mensajes', t: 'Mensajes (chat del equipo)', i: '✉', vistas: ['vista-chat'], tab: 'mas', perm: null,
     q: 'Un chat interno para coordinarse sin salir de la app: canales del equipo y conversaciones privadas 1 a 1, con texto y audio.',
