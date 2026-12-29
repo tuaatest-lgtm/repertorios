@@ -568,6 +568,19 @@ html.pm2 #pm-bu .pm-v{padding:18px;color:#8B9BB4;text-align:center}
   html.pm2 #instr-fab{bottom:24px}
 }
 </style>
+<style id="pm-partituras">
+/* v7.18.0 · Partituras: mismo orden que Práctica (pestañas, buscador, lista con botón a la derecha) pero en violeta */
+#vista-estudio .pt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+#vista-estudio .est-claro button.pt-chip{flex:0 0 auto;min-height:44px;padding:6px 16px;margin:0;border-radius:12px;background:#1a1530;color:#d9ceff;border:1px solid #4c3a8c;font-weight:600}
+#vista-estudio .est-claro button.pt-chip.on{background:#7c3aed;color:#fff;border-color:#a78bfa;box-shadow:0 2px 12px rgba(124,58,237,.35)}
+#vista-estudio .est-claro #uno-buscar:focus,#vista-estudio .est-claro #est-buscar:focus{border-color:#a78bfa;outline:0;box-shadow:0 0 0 2px rgba(167,139,250,.35)}
+#vista-estudio .est-claro .uno-fila{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 8px 4px 12px}
+#vista-estudio .est-claro .uno-fila .nom{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vista-estudio .est-claro .uno-fila .meta{flex:none;margin-left:6px;font-size:11px;opacity:.8}
+#vista-estudio .est-claro .uno-fila.on{box-shadow:inset 3px 0 0 #a78bfa}
+#vista-estudio .est-claro button.pt-abrir{flex:none;min-height:44px;min-width:64px;background:#7c3aed;color:#fff;border-color:#a78bfa}
+#vista-estudio .est-claro .pt-aviso{display:block;margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(124,58,237,.14);border:1px solid #4c3a8c;color:#e6defd;font-size:13px}
+</style>
 <style id="pm-tema-v3">
 /* ===== Palermo Music · tema v3 (capa aditiva sobre pm-tema-v2; todo bajo html.pm2) =====
    Encabezado compacto con selector de módulo, inicio ordenado como la maqueta, pestaña Eventos completa. Solo presentación. */
@@ -1035,7 +1048,7 @@ html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
 
   <div class="card oculto" id="vista-himnario">
     <h3>📖 Himnario</h3>
-    <div class="aviso">Escriba el número o el nombre. «Ensayar» abre el himno igual que cualquier canto: MP3 en «Audio» y la letra en «Partitura o letra». Uso interno de la congregación.</div>
+    <div class="aviso">Escriba el número o el nombre. «Ensayar» abre el himno igual que cualquier canto: MP3 en «Audio» y la letra o la partitura en «Partitura o letra» (🎼 marca los himnos que ya tienen partitura). Uso interno de la congregación.</div>
     <input type="search" id="hi-buscar" placeholder="Número o nombre del himno…" autocomplete="off" maxlength="60">
     <div id="hi-lista"></div>
     <details id="hi-admin" class="oculto hi-adm"><summary><b>⚙ Administrar himnario y MP3</b></summary>
@@ -1520,7 +1533,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       <div id="est-p-uno" class="oculto">
         <h3>Un canto del catálogo</h3>
         <div id="uno-grupos" aria-label="Grupo del canto"></div>
-        <input type="search" id="uno-buscar" placeholder="Buscar canción…" aria-label="Buscar canción en el catálogo">
+        <div class="botones hi-chips pt-chips" data-pt-chips="uno"></div>
+        <input type="search" id="uno-buscar" placeholder="Buscar canción… (himnos: número o nombre)" aria-label="Buscar canción o himno en el catálogo">
         <div id="uno-lista" class="uno-lista"></div>
         <div id="uno-det" class="oculto">
           <div class="uno-tit"></div>
@@ -1532,8 +1546,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         <h3>Mis sets (máximo 10 temas)</h3>
         <div class="est-row"><select id="est-rep" aria-label="Set"></select><input type="text" id="est-nombre" placeholder="Nombre del set" maxlength="60" aria-label="Nombre del set"></div>
         <div class="est-row"><button class="eb" data-est="nuevo" type="button">Nuevo</button><button class="eb" data-est="guardar" type="button">Guardar</button><button class="eb" data-est="borrar" type="button">Eliminar</button></div>
-        <h3>Catálogo del repertorio</h3>
-        <div class="est-row"><input type="search" id="est-buscar" placeholder="Buscar canción…" aria-label="Buscar canción en el catálogo"><select id="est-cat" aria-label="Canción"></select></div>
+        <h3>Catálogo: repertorio e himnos</h3>
+        <div class="botones hi-chips pt-chips" data-pt-chips="cat"></div>
+        <div class="est-row"><input type="search" id="est-buscar" placeholder="Buscar canción… (himnos: número o nombre)" aria-label="Buscar canción o himno en el catálogo"><select id="est-cat" aria-label="Canción"></select></div>
         <div class="est-row"><button class="eb" data-est="anadir" type="button">Añadir al set</button><button class="eb" data-est="abrir-cat" type="button">📖 Abrir ahora</button><span id="est-cuenta" style="font-size:13px"></span></div>
         <div id="est-items"></div>
         <div class="est-row"><button class="eb" data-est="leer-cat" type="button">📖 Leer este set</button></div>
@@ -1943,10 +1958,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbwTLxL2JvtN6kp5280xZXMnQevJY4QDj3xWNUfLId5s4AX7GYgy-lL2sd0RqW84CtuBEA/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzL0KhJ0s17KgbgAmrAJdM-w8wFwLuvvuc-wP0BlC5sIbeMe0B44wXU-iDK5rlV1ZDdcA/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.17.0';
-  const BUILD_PAGINA = 'página 2026-12-28 · eventos y diseño v3';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.18.0';
+  const BUILD_PAGINA = 'página 2026-12-29 · himnos en partituras';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -4082,13 +4097,13 @@ function pintarHimnario() {
   let l = (HIM.indice || []).filter(h => himCoincide(h[1], h[0], q));
   if (/^\d+$/.test(nq)) l = l.slice().sort((a, b) => (String(b[0]) === nq) - (String(a[0]) === nq));
   $('hi-lista').innerHTML = l.length ? l.map(h => { const id = 'HIM-' + ('000' + h[0]).slice(-3), t = 'Himno ' + h[0] + ' · ' + h[1];
-    return '<div class="fila"><span class="nombre"><b>' + h[0] + '</b> · ' + esc(h[1]) + (h[2] ? '<span class="meta">🎧 con MP3</span>' : '') + '</span>' +
+    return '<div class="fila"><span class="nombre"><b>' + h[0] + '</b> · ' + esc(h[1]) + (h[2] ? '<span class="meta">🎧 con MP3</span>' : '') + (h[3] ? '<span class="meta">🎼 con partitura</span>' : '') + '</span>' +
       '<button class="btn-accent btn-small" data-ensayo="' + id + '" data-titulo="' + esc(t) + '" type="button">▶ Ensayar</button></div>'; }).join('')
     : '<p class="aviso">' + (himAviso() || 'Ningún himno coincide.') + '</p>';
 }
 async function himAdmin(a) {
   const R = $('hi-ad-res'), mostrar = t => { R.textContent = t; };
-  const estadoTxt = r => 'Copia interna: ' + r.copiaInterna + ' himnos · filas en la hoja: ' + r.filasHoja + ' · con MP3: ' + r.conMp3 + ' (enlace ' + r.conUrl + ', copia en Drive ' + r.conCopiaDrive + ') · letras corregidas: ' + r.letrasCorregidas + (r.plantilla ? '\nPlantilla: ' + r.plantilla : '') + (r.carpeta ? '\nCarpeta en Drive: ' + r.carpeta : '') + (r.carpetaHimnos ? '\nCarpetas de los himnos (aquí van los MP3 y las letras): ' + r.carpetaHimnos : '\nAún no se han creado las carpetas de los himnos: pulse «Crear carpetas de los himnos».') + '\n' + r.aviso;
+  const estadoTxt = r => 'Copia interna: ' + r.copiaInterna + ' himnos · filas en la hoja: ' + r.filasHoja + ' · con MP3: ' + r.conMp3 + (r.conPartitura !== undefined ? ' · con partitura: ' + r.conPartitura : '') + ' (enlace ' + r.conUrl + ', copia en Drive ' + r.conCopiaDrive + ') · letras corregidas: ' + r.letrasCorregidas + (r.plantilla ? '\nPlantilla: ' + r.plantilla : '') + (r.carpeta ? '\nCarpeta en Drive: ' + r.carpeta : '') + (r.carpetaHimnos ? '\nCarpetas de los himnos (aquí van los MP3 y las letras): ' + r.carpetaHimnos : '\nAún no se han creado las carpetas de los himnos: pulse «Crear carpetas de los himnos».') + '\n' + r.aviso;
   if (a === 'parar') { HIM.parar = true; mostrar('Se detendrá al terminar el lote en curso.'); return; }
   if (a === 'estado' || a === 'sembrar') { const r = await api(a === 'estado' ? 'himnario_estado' : 'himnario_sembrar'); mostrar(r && r.ok ? estadoTxt(r) : 'No se pudo: ' + textoError(r && r.error)); return; }
   if (a === 'importar') {
@@ -4574,8 +4589,10 @@ const INSTRUCTIVO = [
     q: 'Para leer partituras en pantalla y armar sus propios repertorios de estudio.',
     items: [
       ['📅 Eventos y ensayos', 'Busca partituras a partir de lo programado.', 'Ejemplo: elija el evento del sábado y abra la partitura del primer canto.'],
-      ['🎵 Un canto', 'Busca un canto suelto del catálogo.', 'Ejemplo: escriba «Cuán grande es Él» para ver sus partituras.'],
-      ['📚 Mi set', 'Sus repertorios personales: listas de cantos que usted arma.', 'Ejemplo: cree «Mis solos de enero» y agregue allí los cantos que más practica.'],
+      ['🎵 Un canto', 'Busca un canto o un himno suelto. Las pestañas son las mismas de «Práctica»: Repertorio · Himnos · Todo (aquí en violeta). Se busca por nombre o por número de himno; «Ver ›» muestra sus partituras, letras y audios.', 'Ejemplo: toque «Himnos», escriba «108» y «Ver ›»: aparecen la letra, la partitura completa (🎼) y el MP3 (🎧) para leer o escuchar.'],
+      ['📖 Himnos en Partituras', 'Un himno se lee, se anota y se guarda en «Mi set» igual que un canto del repertorio. Si su partitura aún no está en la carpeta de los MP3 se avisa, y mientras tanto se lee la letra.', 'Ejemplo: añada «Himno 1» a su set y use «📖 Leer este set».'],
+      ['🎹 Estudio Sonoro', 'Reproduce las notas de la partitura y sigue su voz. Solo lee partituras digitales (PDF con notas). Las partituras escaneadas, como las del himnario, no se pueden leer con el Sonoro: se leen y se anotan, y el himno se escucha con su MP3.', 'Ejemplo: en un himno, abra la partitura, anótela y escuche el MP3; el Sonoro lo avisa en vez de fallar.'],
+      ['📚 Mi set', 'Sus repertorios personales: listas de cantos e himnos que usted arma (pestañas Repertorio · Himnos · Todo).', 'Ejemplo: cree «Mis solos de enero» y agregue allí los cantos que más practica.'],
       ['Nuevo · Guardar · Eliminar', 'Crea un set nuevo, guarda sus cambios o borra el set.', 'Ejemplo: toque «Nuevo», póngale nombre y «Guardar».'],
       ['Añadir al set', 'Agrega a su set el canto que tiene a la vista.', 'Ejemplo: abre un canto, toca «Añadir al set» y queda en su lista.'],
       ['📖 Abrir ahora · 📖 Leer este set', 'Abre la partitura, o todo el set en orden, para leerla en pantalla.', 'Ejemplo: en el ensayo, «Leer este set» pasa los cantos uno tras otro.'],
@@ -4623,12 +4640,12 @@ const INSTRUCTIVO = [
       ['🔎 Buscar primero', 'Cuando una lista es larga, escribe en el buscador de arriba: acepta palabras sueltas, en cualquier orden y sin signos ni tildes.', 'Ejemplo: «senor habla» encuentra «Habla, Señor».'],
       ['▶ Botones de cada fila', 'Cada fila lleva su botón de acción al lado (Ensayar, Quitar, Abrir). Los botones principales son grandes y de colores; los secundarios, claros.', 'Ejemplo: «▶ Ensayar» abre el canto con su audio y su letra.']
     ] },
-  { id: 'himnario', t: 'Himnario (himnos con MP3 y letra)', i: '📖', vistas: ['vista-himnario'], tab: 'mas', perm: null,
-    q: 'Los 612 himnos del Himnario Adventista se usan igual que el repertorio: se buscan, se programan en un set y se ensayan con su audio y su letra. Uso interno de la congregación.',
+  { id: 'himnario', t: 'Himnario (himnos con MP3, letra y partitura)', i: '📖', vistas: ['vista-himnario'], tab: 'mas', perm: null,
+    q: 'Los 612 himnos del Himnario Adventista se usan igual que el repertorio: se buscan, se programan en un set y se ensayan con su audio, su letra y su partitura. Uso interno de la congregación.',
     items: [
       ['Pestañas Repertorio · Himnos · Todo', 'En «Agregar cantos al set» y en «Estudio de repertorio»: «Repertorio» muestra los cantos con arreglos, «Himnos» los 612 del himnario en orden de número (se recorre la lista para reconocer los temas) y «Todo» ambos mezclados por nombre.', 'Ejemplo: toque «Himnos» y recorra la lista hasta encontrar el que busca.'],
       ['🔎 Buscar', 'Escriba una o varias palabras del título, en cualquier orden, sin tildes ni signos; también sirve el número del himno.', 'Ejemplo: «habla senor» encuentra «Habla, Señor, a mi alma»; «108» trae el himno 108.'],
-      ['▶ Ensayar', 'Abre el himno como cualquier canto: en «Audio (MP3)» está su audio (si ya se cargó) y en «Partitura o letra» está la «Letra del himno».', 'Ejemplo: elija «Letra del himno», pulse «Abrir documento» y léala.'],
+      ['▶ Ensayar', 'Abre el himno como cualquier canto: en «Audio (MP3)» está su audio (si ya se cargó) y en «Partitura o letra» está la «Letra del himno» y, si ya se cargó, su «Partitura completa» (el listado marca 🎼 los himnos que la tienen). Quien toca un instrumento la recibe abierta primero. Se puede leer, anotar y descargar igual que cualquier partitura.', 'Ejemplo: elija «Himno 001 · Partitura completa», pulse «Abrir documento» y léala.'],
       ['🔎 Ver la letra en grande', 'Dentro de la letra abierta: la muestra a pantalla completa. Con A− y A＋ cambia el tamaño.', 'Ejemplo: apoye el celular en el atril y cante.'],
       ['⚙ Administrar himnario y MP3', 'Menú «Más → Himnario». Importa enlaces de MP3 (número y enlace), guarda una plantilla de dirección, copia los MP3 a Drive por lotes, hace un respaldo y restaura desde la copia interna.', 'Ejemplo: pegue «108 https://…/108.mp3» y toque «Importar enlaces».', 'sincronizar']
     ] },
@@ -7242,16 +7259,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const b2 = det.querySelector('[data-est="ev-leer"]'), tot = estItemsDe(id, undefined, m).length;
     if (b2) b2.textContent = tot ? '📖 Leer todo el evento (' + tot + ')' : '📖 Leer todo el evento';
   }
-  const estTit = (m, id) => EST.cat[(m || MODULO) + '|' + id] || id;
+  const estTit = (m, id) => EST.cat[(m || MODULO) + '|' + id] || (esIdHim(id) ? ptTituloHim(id) : '') || id;
   const estMods = () => (EST_MODS && EST_MODS.length ? EST_MODS : [MODULO]);
   // Catálogo de TODAS las agrupaciones autorizadas (un solo repertorio personal vale para todas)
   async function estCatalogoGlobal() {
     const mods = estMods(), cat = []; let reps = null, ok = false, err = '';
-    const resp = await Promise.all(mods.map(m => api('me_mis_repertorios', { modulo: m })));          // v6.2.0: en paralelo (antes, una agrupación tras otra)
+    const resp = await Promise.all(mods.map((m, k) => api('me_mis_repertorios', k === 0 && !EST.himnos ? { modulo: m, himnos: true } : { modulo: m })));          // v6.2.0: en paralelo (antes, una agrupación tras otra)
     for (let k = 0; k < mods.length; k++) {
       const m = mods[k], r = resp[k];
       if (!r || !r.ok) { if (!err) err = r && r.error; continue; }
-      ok = true; if (!reps) reps = r.repertorios || [];
+      ok = true; if (!reps) reps = r.repertorios || []; if (r.himnos && !EST.himnos) EST.himnos = ptHimnos(r.himnos);
       (r.catalogo || []).forEach(c => { EST.cat[m + '|' + c.idCancion] = c.titulo; cat.push({ idCancion: c.idCancion, titulo: c.titulo, modulo: m }); });
     }
     if (!ok) { log('Partituras: ' + textoError(err)); return null; }
@@ -7261,6 +7278,27 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
 
   /* ---- Un canto (v6.1.5): un solo canto del catálogo, de una agrupación habilitada para la persona; TODOS sus PDF y MP3 ---- */
   EST.uno = { mod: '', cat: {}, sel: null, url: '' };
+  /* ---- v7.18.0: los himnos se eligen en Partituras igual que en Práctica (Repertorio · Himnos · Todo) ---- */
+  EST.himnos = null;                                  // [{idCancion:'HIM-001', titulo:'Himno 1 · …', origen:'himnario', num, mp3, par}] (una sola vez; común a todas las agrupaciones)
+  const PT = { f: { uno: 'rep', cat: 'rep' } };
+  function ptHimnos(a) { return (a || []).map(h => ({ idCancion: 'HIM-' + ('000' + h[0]).slice(-3), titulo: 'Himno ' + h[0] + ' · ' + h[1], origen: 'himnario', num: h[0], mp3: !!h[2], par: !!h[3] })); }
+  function ptTituloHim(id) {
+    const n = +String(id).slice(4), h = (EST.himnos || []).filter(x => x.num === n)[0]; if (h) return h.titulo;
+    const c = (catalogo || []).filter(x => x.idCancion === id)[0]; if (c) return c.titulo;
+    const i = (HIM.indice || []).filter(x => x[0] === n)[0]; return i ? 'Himno ' + n + ' · ' + i[1] : 'Himno ' + n;
+  }
+  function ptChips() {
+    document.querySelectorAll('[data-pt-chips]').forEach(el => {
+      const d = el.dataset.ptChips, n = EST.himnos ? EST.himnos.length : 0;
+      el.innerHTML = [['rep', 'Repertorio'], ['him', '📖 Himnos' + (n ? ' (' + n + ')' : '')], ['todo', 'Todo']].map(x => '<button type="button" class="eb pt-chip' + (PT.f[d] === x[0] ? ' on' : '') + '" data-ptf="' + d + ':' + x[0] + '" aria-pressed="' + (PT.f[d] === x[0]) + '">' + x[1] + '</button>').join('');
+    });
+  }
+  function ptAvisoSinHimnos() { return EST.himnos ? '' : '<span class="pt-aviso">Los himnos todavía no llegaron del servidor. Si el aviso persiste, publique la última versión de Codigo.gs (Implementar → Administrar implementaciones → Nueva versión).</span>'; }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button[data-ptf]'); if (!b) return;
+    const p = b.dataset.ptf.split(':'); PT.f[p[0]] = p[1]; ptChips();
+    if (p[0] === 'uno') estUnoFiltrar(); else estFiltrarCat();
+  });
   // El nombre que se muestra es el que sigue al prefijo (ABC-001 - …); «Otro» nunca es nombre ni etiqueta.
   const estNombreRec = r => {
     const n = String(r.nombre || '').trim(); if (n && !/^otro$/i.test(n)) return n;
@@ -7286,22 +7324,28 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const m = U.mod;
     if (!U.cat[m]) {
       $('uno-lista').innerHTML = '<i class="uno-vacio">Cargando catálogo…</i>';
-      const r = await api('me_mis_repertorios', { modulo: m });
+      const r = await api('me_mis_repertorios', EST.himnos ? { modulo: m } : { modulo: m, himnos: true });
+      if (r && r.ok && r.himnos && !EST.himnos) EST.himnos = ptHimnos(r.himnos);
       if (!r || !r.ok) { $('uno-lista').innerHTML = '<div class="aviso">No se pudo leer el catálogo de ' + esc(nombreMod(m)) + ': ' + esc(textoError(r && r.error)) + '</div>'; return; }
       U.cat[m] = (r.catalogo || []).map(c => ({ idCancion: c.idCancion, titulo: c.titulo })); U.cat[m].forEach(c => { EST.cat[m + '|' + c.idCancion] = c.titulo; });
     }
-    if (U.mod === m) estUnoFiltrar();
+    ptChips(); if (U.mod === m) estUnoFiltrar();
   }
   function estUnoFiltrar() {
-    const U = EST.uno, l = U.cat[U.mod] || [], q = estNorm($('uno-buscar').value).trim();
-    const f = l.filter(c => himCoincide(c.titulo + ' ' + c.idCancion, '', $('uno-buscar').value));
-    $('uno-lista').innerHTML = f.length
-      ? f.map(c => '<button type="button" class="uno-fila' + (U.sel === c.idCancion ? ' on' : '') + '" data-est="uno-sel" data-cid="' + esc(c.idCancion) + '">' + esc(c.titulo) + '</button>').join('')
-      : '<i class="uno-vacio">' + (l.length ? 'Ninguna canción coincide con la búsqueda.' : 'Este grupo no tiene canciones activas.') + '</i>';
+    const U = EST.uno, f = PT.f.uno, hl = himListar((U.cat[U.mod] || []).concat(EST.himnos || []), $('uno-buscar').value, f).lista, aviso = f !== 'rep' ? ptAvisoSinHimnos() : '';
+    const fila = c => {
+      const him = c.origen === 'himnario';
+      return '<div class="uno-fila' + (U.sel === c.idCancion ? ' on' : '') + '"><span class="nom" title="' + esc(c.titulo) + '">' + (him ? '<b>' + c.num + '</b> · ' + esc(c.titulo.replace(/^Himno \d+\s*·\s*/, '')) : esc(c.titulo)) + '</span>'
+        + (him ? '<span class="meta">' + (c.mp3 ? '🎧' : '') + (c.par ? '🎼' : '') + '</span>' : '')
+        + '<button type="button" class="eb pt-abrir" data-est="uno-sel" data-cid="' + esc(c.idCancion) + '" aria-label="Ver recursos de ' + esc(c.titulo) + '">Ver ›</button></div>';
+    };
+    $('uno-lista').innerHTML = aviso + (hl.length
+      ? hl.slice(0, 400).map(fila).join('') + (hl.length > 400 ? '<i class="uno-vacio">Hay ' + hl.length + ' resultados: escriba más del nombre o el número para acotar.</i>' : '')
+      : '<i class="uno-vacio">' + ((U.cat[U.mod] || []).length || EST.himnos ? 'Nada coincide con la búsqueda.' : 'Este grupo no tiene canciones activas.') + '</i>');
   }
   async function estUnoVer(id) {
     const U = EST.uno, m = U.mod; U.sel = id; estUnoFiltrar(); estUnoDetener();
-    $('uno-det').classList.remove('oculto'); $('uno-det').querySelector('.uno-tit').textContent = EST.cat[m + '|' + id] || id;
+    $('uno-det').classList.remove('oculto'); $('uno-det').querySelector('.uno-tit').textContent = estTit(m, id);
     $('uno-recs').innerHTML = '<i class="uno-vacio">Cargando recursos…</i>';
     const r = await api('recursos_cancion', { idCancion: id, modulo: m });
     if (U.sel !== id || U.mod !== m) return;                      // eligió otro canto mientras cargaba
@@ -7312,7 +7356,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
       + (estParteRec(x) ? '<span class="par">' + esc(estParteRec(x)) + '</span>' : '') + '<button type="button" class="eb" data-est="' + acc + '" data-aid="' + esc(x.idArchivo) + '">' + rot + '</button>'
       + (PUEDE_DESCARGAR ? '<button type="button" class="eb" data-est="uno-desc" data-tipo="' + (x.tipo === 'MP3' ? 'mp3' : 'pdf') + '" data-aid="' + esc(x.idArchivo) + '" title="Descargar con marca de agua" aria-label="Descargar ' + esc(estNombreRec(x)) + '">⬇</button>' : '') + '</div>';
     $('uno-recs').innerHTML = '<h3>Partituras y letras (' + pdf.length + ')</h3>' + (pdf.length ? pdf.map(x => fila(x, '📄', 'uno-leer', 'Leer')).join('') : '<i class="uno-vacio">Sin PDF disponibles para usted.</i>')
-      + '<h3>Audios (' + mp3.length + ')</h3>' + (mp3.length ? mp3.map(x => fila(x, '🎧', 'uno-audio', '▶ Escuchar')).join('') : '<i class="uno-vacio">Sin audios disponibles para usted.</i>');
+      + '<h3>Audios (' + mp3.length + ')</h3>' + (mp3.length ? mp3.map(x => fila(x, '🎧', 'uno-audio', '▶ Escuchar')).join('') : '<i class="uno-vacio">Sin audios disponibles para usted.</i>')
+      + (r.origen === 'himnario' && !pdf.some(x => x.parteBase === 'CoroCompleto') ? '<span class="pt-aviso">🎼 La partitura de este himno todavía no está en la carpeta de los MP3 (debe llamarse «Himno ' + ('000' + r.num).slice(-3) + ' · Partitura completa.pdf»). Mientras tanto puede leer la letra.</span>' : '');
   }
   async function estUnoAudio(aid) {
     const U = EST.uno, id = U.sel; if (!id) return;
@@ -7436,15 +7481,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   /* ---- Mi set del catálogo (máximo 10 temas, una partitura por tema) ---- */
   async function estCargarCat() {
     const g = await estCatalogoGlobal(); if (!g) return;
-    EST.reps = g.reps; EST.catLista = g.cat; EST.catMulti = g.multi; if ($('est-buscar')) $('est-buscar').value = '';
+    EST.reps = g.reps; EST.catLista = g.cat; EST.catMulti = g.multi; if ($('est-buscar')) $('est-buscar').value = ''; ptChips();
     estFiltrarCat();
     estPintarReps(EST.rep ? EST.rep.idRepertorio : '');
   }
   const estNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  function estFiltrarCat() {          // buscador del catálogo: por título, sin acentos ni mayúsculas
-    const q = estNorm(($('est-buscar') || {}).value).trim(), previo = $('est-cat').value;
-    const l = (EST.catLista || []).filter(c => himCoincide(c.titulo, '', ($('est-buscar') || {}).value));
-    $('est-cat').innerHTML = l.map(c => '<option value="' + esc(c.modulo + '|' + c.idCancion) + '">' + esc(c.titulo) + (EST.catMulti ? ' · ' + esc(nombreMod(c.modulo)) : '') + '</option>').join('') || '<option value="">Sin resultados</option>';
+  function estFiltrarCat() {          // buscador del catálogo: repertorio, himnos o todo; por título o número, sin acentos ni mayúsculas
+    const previo = $('est-cat').value, f = PT.f.cat;
+    const base = (EST.catLista || []).concat((EST.himnos || []).map(h => Object.assign({}, h, { modulo: MODULO })));
+    const l = himListar(base, ($('est-buscar') || {}).value, f).lista;
+    $('est-cat').innerHTML = l.map(c => '<option value="' + esc(c.modulo + '|' + c.idCancion) + '">' + esc(c.titulo) + (EST.catMulti && c.origen !== 'himnario' ? ' · ' + esc(nombreMod(c.modulo)) : '') + '</option>').join('') || '<option value="">' + (f !== 'rep' && !EST.himnos ? 'Himnos no disponibles (publique la última versión de Codigo.gs)' : 'Sin resultados') + '</option>';
     if (previo && l.some(c => c.modulo + '|' + c.idCancion === previo)) $('est-cat').value = previo;
   }
   function estPintarReps(sel) {
@@ -7732,7 +7778,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   async function estDescargarOriginal() {
     if (!PUEDE_DESCARGAR) { log('Su cuenta no tiene permiso de descarga.'); return; }
     if (!EST.pdf || !EST.bytes) { log('Abra una partitura primero.'); return; }
-    await estEntregar('pdf', EST.bytes, EST.cancion, EST.mod, EST.cat[EST.mod + '|' + EST.cancion] || 'partitura');
+    await estEntregar('pdf', EST.bytes, EST.cancion, EST.mod, EST.cat[EST.mod + '|' + EST.cancion] || (esIdHim(EST.cancion) ? ptTituloHim(EST.cancion) : '') || 'partitura');
   }
   async function estUnoDescargar(aid, tipo) {
     const U = EST.uno, id = U.sel, m = U.mod; if (!id || !aid) return;
@@ -7741,7 +7787,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     log('Preparando la descarga…');
     const r = await api(tipo === 'mp3' ? 'mp3' : 'pdf', { idCancion: id, idArchivo: aid, modulo: m });
     if (!r || !r.ok) { log('No se pudo leer el archivo: ' + textoError(r && r.error)); return; }
-    await estEntregar(tipo === 'mp3' ? 'audio' : 'pdf', aBytes(r.base64), id, m, (EST.cat[m + '|' + id] || id) + (rec ? ' - ' + estNombreRec(rec) : ''));
+    await estEntregar(tipo === 'mp3' ? 'audio' : 'pdf', aBytes(r.base64), id, m, estTit(m, id) + (rec ? ' - ' + estNombreRec(rec) : ''));
   }
   async function estExportarPdf() {
     if (!EST.pdf || !EST.bytes) { log('Abra una partitura primero.'); return; }
@@ -7754,7 +7800,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
       const PL = await cargarPdfLib(), sil = await prepararMarca();
       const doc = await PL.PDFDocument.load(await estamparPdf(PL, EST.bytes, texto, sil), { ignoreEncryption: true }), fuente = await doc.embedFont(PL.StandardFonts.HelveticaBold), pgs = doc.getPages();
       Object.keys(EST.anot.pages).forEach(n => { const pg = pgs[Number(n) - 1]; if (pg) EST.anot.pages[n].forEach(s => estDibujarPdf(PL, pg, fuente, s, pg.getWidth(), pg.getHeight())); });
-      const base = soloLatin(EST.cat[EST.mod + '|' + EST.cancion] || 'partitura').replace(/[^A-Za-z0-9._ -]+/g, '_').slice(0, 50) || 'partitura';
+      const base = soloLatin(estTit(EST.mod, EST.cancion) === EST.cancion ? 'partitura' : estTit(EST.mod, EST.cancion)).replace(/[^A-Za-z0-9._ -]+/g, '_').slice(0, 50) || 'partitura';
       descargarBlob(new Blob([await doc.save()], { type: 'application/pdf' }), base + ' (anotada).pdf');
       log('PDF anotado listo, con marca de agua. El original no se modificó.');
     } catch (e) { log('No se pudo exportar: ' + e.message); }
@@ -8425,15 +8471,19 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     $('son-bpm').onchange = async e => { SON.bpm = Math.max(30, Math.min(220, +e.target.value || 0)); if (SON.tocando) sonDetener(); await sonPrepararPagina(); };
     return p;
   }
+  function sonSinNotasTexto(r) {          // v7.18.0: dice POR QUÉ no hay notas, en vez de un aviso genérico
+    if (r && !(r.pent || []).length) return 'Esta partitura es una imagen escaneada' + (esIdHim(EST.cancion) ? ' (así vienen las del himnario)' : '') + ': el Estudio Sonoro todavía solo lee partituras digitales (PDF con notas). Sí puede leerla, anotarla y escuchar el MP3.';
+    return 'No encontré notas legibles en esta página. Pruebe con otra página o con otra partitura del mismo canto.';
+  }
   async function sonAbrir() {
     if (!SONORO_OK || !EST.pdf) { lecAviso('Abra primero una partitura'); return; }
     SON.on = true; sonPanel().classList.remove('oculto'); $('est-lector').classList.add('son'); estHerramienta('mano'); lecMenu(false);
     sonEstado('Leyendo la página…'); const r = await sonPrepararPagina();
-    if (r && !r.notas.length) sonEstado('No encontré notas legibles en esta página (¿es un escaneo?). Este módulo solo lee PDF vectoriales.');
+    if (r && !r.notas.length) sonEstado(sonSinNotasTexto(r));
     sonRepintar();
   }
   function sonCerrar() { sonDetener(); sonCantoOff(); const cc = $('son-cantar'); if (cc) cc.checked = false; sonMin(false); SON.on = false; SON.sel = null; const p = $('son-panel'); if (p) p.classList.add('oculto'); $('est-lector').classList.remove('son'); sonRepintar(); }
-  async function sonPaginaCambio() { if (!SON.on) return; if (SON.res && SON.pagN === EST.page && SON.tokN === EST.tok) { sonRepintar(); return; } if (SON.tocando) sonDetener(); SON.sel = null; SON.res = null; sonRepintar(); await sonPrepararPagina(); sonRepintar(); }
+  async function sonPaginaCambio() { if (!SON.on) return; if (SON.res && SON.pagN === EST.page && SON.tokN === EST.tok) { sonRepintar(); return; } if (SON.tocando) sonDetener(); SON.sel = null; SON.res = null; sonRepintar(); await sonPrepararPagina(); if (SON.res && !SON.res.notas.length) sonEstado(sonSinNotasTexto(SON.res)); sonRepintar(); }
   $('est-wrap').addEventListener('pointerdown', sonToque, true);
   const TQ = { n: 0, d: 0, t: null, orig: null };
   let undoT = 0;
