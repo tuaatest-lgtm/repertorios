@@ -964,7 +964,7 @@ html.pm2 #pm-bu .pm-v{padding:18px;color:#8B9BB4;text-align:center}
 
   <div class="card oculto" id="vista-himnario">
     <h3>📖 Himnario</h3>
-    <div class="aviso">Escriba el número o el nombre. «Ensayar» abre el himno igual que cualquier canto: MP3 en «Audio» y la letra o la partitura en «Partitura o letra» (🎼 marca los himnos que ya tienen partitura). Uso interno de la congregación.</div>
+    <div class="aviso">Escriba el número o el nombre. «Ensayar» abre el himno igual que cualquier canto: MP3 en «Audio» y la letra en «Partitura o letra». Uso interno de la congregación.</div>
     <input type="search" id="hi-buscar" placeholder="Número o nombre del himno…" autocomplete="off" maxlength="60">
     <div id="hi-lista"></div>
     <details id="hi-admin" class="oculto hi-adm"><summary><b>⚙ Administrar himnario y MP3</b></summary>
@@ -981,6 +981,8 @@ html.pm2 #pm-bu .pm-v{padding:18px;color:#8B9BB4;text-align:center}
         <button class="btn-secondary btn-small" data-hi-ad="parar" type="button">⏹ Parar</button></div>
       <div class="botones"><button class="btn-secondary btn-small" data-hi-ad="respaldo" type="button">📦 Respaldo del himnario (JSON en Drive)</button>
         <button class="btn-danger btn-small" data-hi-ad="restaurar" type="button">♻ Restaurar desde la copia interna</button></div>
+      <div class="aviso">Partituras: el PDF «HIMNARIO…pdf» de la carpeta de los himnos se corta en un PDF por himno (hágalo desde un computador; tarda unos minutos y se puede repetir: solo hace los que faltan).</div>
+      <div class="botones"><button class="btn-accent btn-small" data-hi-ad="partituras" type="button">✂ Separar las partituras del himnario</button></div>
       <div id="hi-ad-res" class="hi-res" aria-live="polite"></div>
     </details>
   </div>
@@ -1852,10 +1854,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbzC0rheMPnCpLECM0XHnYfEDdX7Z-R3DH5A-MVw4-gnYwKbphKcmdJBFVzJ-gRot97eig/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzQqXn2-kdjbIhwhVsrG64dGIMW26fJsvorINLBKz_X3hmRGdztlO_4kLc1Q8fV45pxuA/exec';
 
   const VERSION_SERVIDOR_ESPERADA = 'v7.17.0';
-  const BUILD_PAGINA = 'página 2026-12-28 · rediseño v2';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const BUILD_PAGINA = 'página 2026-12-28 · partituras himnario';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -3962,13 +3964,48 @@ function pintarHimnario() {
   let l = (HIM.indice || []).filter(h => himCoincide(h[1], h[0], q));
   if (/^\d+$/.test(nq)) l = l.slice().sort((a, b) => (String(b[0]) === nq) - (String(a[0]) === nq));
   $('hi-lista').innerHTML = l.length ? l.map(h => { const id = 'HIM-' + ('000' + h[0]).slice(-3), t = 'Himno ' + h[0] + ' · ' + h[1];
-    return '<div class="fila"><span class="nombre"><b>' + h[0] + '</b> · ' + esc(h[1]) + (h[2] ? '<span class="meta">🎧 con MP3</span>' : '') + (h[3] ? '<span class="meta">🎼 con partitura</span>' : '') + '</span>' +
+    return '<div class="fila"><span class="nombre"><b>' + h[0] + '</b> · ' + esc(h[1]) + (h[2] ? '<span class="meta">🎧 con MP3</span>' : '') + '</span>' +
       '<button class="btn-accent btn-small" data-ensayo="' + id + '" data-titulo="' + esc(t) + '" type="button">▶ Ensayar</button></div>'; }).join('')
     : '<p class="aviso">' + (himAviso() || 'Ningún himno coincide.') + '</p>';
 }
 async function himAdmin(a) {
   const R = $('hi-ad-res'), mostrar = t => { R.textContent = t; };
-  const estadoTxt = r => 'Copia interna: ' + r.copiaInterna + ' himnos · filas en la hoja: ' + r.filasHoja + ' · con MP3: ' + r.conMp3 + (r.conPartitura !== undefined ? ' · con partitura: ' + r.conPartitura : '') + ' (enlace ' + r.conUrl + ', copia en Drive ' + r.conCopiaDrive + ') · letras corregidas: ' + r.letrasCorregidas + (r.plantilla ? '\nPlantilla: ' + r.plantilla : '') + (r.carpeta ? '\nCarpeta en Drive: ' + r.carpeta : '') + (r.carpetaHimnos ? '\nCarpetas de los himnos (aquí van los MP3 y las letras): ' + r.carpetaHimnos : '\nAún no se han creado las carpetas de los himnos: pulse «Crear carpetas de los himnos».') + '\n' + r.aviso;
+  const estadoTxt = r => 'Copia interna: ' + r.copiaInterna + ' himnos · filas en la hoja: ' + r.filasHoja + ' · con MP3: ' + r.conMp3 + ' (enlace ' + r.conUrl + ', copia en Drive ' + r.conCopiaDrive + ') · letras corregidas: ' + r.letrasCorregidas + (r.plantilla ? '\nPlantilla: ' + r.plantilla : '') + (r.carpeta ? '\nCarpeta en Drive: ' + r.carpeta : '') + (r.carpetaHimnos ? '\nCarpetas de los himnos (aquí van los MP3 y las letras): ' + r.carpetaHimnos : '\nAún no se han creado las carpetas de los himnos: pulse «Crear carpetas de los himnos».') + '\n' + r.aviso;
+  if (a === 'partituras') {
+    mostrar('Buscando el PDF del himnario en Drive…'); const e = await api('himnario_partituras', { paso: 'estado' });
+    if (!e || !e.ok) { mostrar('No se pudo: ' + (e && e.error ? (ERRORES[e.error] || e.error) : 'sin respuesta del servidor') + '\n(Si dice que el servidor no conoce la acción, publique el Codigo.gs v7.17.0 como NUEVA VERSIÓN.)'); return; }
+    const falt = Object.keys(e.indice).map(Number).filter(n => (e.hechos || []).indexOf(n) < 0).sort((x, y) => x - y);
+    if (!falt.length) { mostrar('Las ' + e.hechos.length + ' partituras ya están separadas. Nada que hacer.'); return; }
+    if (!confirm('PDF encontrado: «' + e.nombre + '» (' + (e.bytes / 1048576).toFixed(1) + ' MB).\nSe separarán ' + falt.length + ' himnos (ya hechos: ' + (e.hechos || []).length + ').\nMantenga esta pantalla abierta hasta terminar. ¿Continuar?')) return;
+    HIM.parar = false;
+    let lib; try { lib = await cargarPdfLib(); } catch (x) { mostrar(x.message); return; }
+    const total = e.bytes, buf = new Uint8Array(total); let pos = 0;
+    while (pos < total) {
+      if (HIM.parar) { mostrar('Detenido antes de terminar la descarga.'); return; }
+      const r = await api('himnario_partituras', { paso: 'trozo', id: e.id, desde: pos, largo: 4 * 1048576 });
+      if (!r || !r.ok) { mostrar('Falló la lectura del PDF en ' + (pos / 1048576).toFixed(0) + ' MB: ' + (r && r.error ? r.error : 'sin respuesta')); return; }
+      const bin = atob(r.base64); for (let i = 0; i < bin.length; i++) buf[pos + i] = bin.charCodeAt(i);
+      pos += bin.length; mostrar('Leyendo el PDF… ' + (pos / 1048576).toFixed(0) + ' de ' + (total / 1048576).toFixed(0) + ' MB'); if (r.completo) break;
+    }
+    mostrar('Abriendo el PDF…'); let src; try { src = await lib.PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false }); } catch (x) { mostrar('No se pudo abrir el PDF: ' + x.message); return; }
+    const np = src.getPageCount(); let hechos = 0; const fallos = [];
+    for (const n of falt) {
+      if (HIM.parar) break;
+      const [p1, p2] = e.indice[n];
+      if (p2 > np) { fallos.push(n + ' (páginas ' + p1 + '-' + p2 + ' fuera del PDF de ' + np + ')'); continue; }
+      try {
+        const d = await lib.PDFDocument.create(), idx = []; for (let p = p1; p <= p2; p++) idx.push(p - 1);
+        (await d.copyPages(src, idx)).forEach(pg => d.addPage(pg)); d.setTitle('Himno ' + n);
+        const by = await d.save(); let b = ''; for (let i = 0; i < by.length; i += 0x8000) b += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000));
+        const g = await api('himnario_partituras', { paso: 'guardar', n: n, base64: btoa(b) });
+        if (!g || !g.ok) { fallos.push(n + ' (' + (g && g.error ? g.error : 'sin respuesta') + ')'); continue; }
+        hechos++; if (hechos % 5 === 0 || n === falt[falt.length - 1]) mostrar('Separando partituras… ' + hechos + ' de ' + falt.length + ' (himno ' + n + ')');
+      } catch (x) { fallos.push(n + ' (' + x.message + ')'); }
+    }
+    await api('himnario_partituras', { paso: 'fin' });
+    mostrar((HIM.parar ? 'Detenido. ' : 'Listo. ') + 'Partituras creadas: ' + hechos + '.' + (fallos.length ? '\nCon problema: ' + fallos.slice(0, 20).join(' · ') : '') + '\nYa aparecen en cada himno como «Partitura completa». Revise algunos himnos (sobre todo los de 2 páginas y los últimos): si alguno quedó mal cortado, avíseme el número.');
+    return;
+  }
   if (a === 'parar') { HIM.parar = true; mostrar('Se detendrá al terminar el lote en curso.'); return; }
   if (a === 'estado' || a === 'sembrar') { const r = await api(a === 'estado' ? 'himnario_estado' : 'himnario_sembrar'); mostrar(r && r.ok ? estadoTxt(r) : 'No se pudo: ' + textoError(r && r.error)); return; }
   if (a === 'importar') {
@@ -4501,12 +4538,12 @@ const INSTRUCTIVO = [
       ['🔎 Buscar primero', 'Cuando una lista es larga, escribe en el buscador de arriba: acepta palabras sueltas, en cualquier orden y sin signos ni tildes.', 'Ejemplo: «senor habla» encuentra «Habla, Señor».'],
       ['▶ Botones de cada fila', 'Cada fila lleva su botón de acción al lado (Ensayar, Quitar, Abrir). Los botones principales son grandes y de colores; los secundarios, claros.', 'Ejemplo: «▶ Ensayar» abre el canto con su audio y su letra.']
     ] },
-  { id: 'himnario', t: 'Himnario (himnos con MP3, letra y partitura)', i: '📖', vistas: ['vista-himnario'], tab: 'mas', perm: null,
-    q: 'Los 612 himnos del Himnario Adventista se usan igual que el repertorio: se buscan, se programan en un set y se ensayan con su audio, su letra y su partitura. Uso interno de la congregación.',
+  { id: 'himnario', t: 'Himnario (himnos con MP3 y letra)', i: '📖', vistas: ['vista-himnario'], tab: 'mas', perm: null,
+    q: 'Los 612 himnos del Himnario Adventista se usan igual que el repertorio: se buscan, se programan en un set y se ensayan con su audio y su letra. Uso interno de la congregación.',
     items: [
       ['Pestañas Repertorio · Himnos · Todo', 'En «Agregar cantos al set» y en «Estudio de repertorio»: «Repertorio» muestra los cantos con arreglos, «Himnos» los 612 del himnario en orden de número (se recorre la lista para reconocer los temas) y «Todo» ambos mezclados por nombre.', 'Ejemplo: toque «Himnos» y recorra la lista hasta encontrar el que busca.'],
       ['🔎 Buscar', 'Escriba una o varias palabras del título, en cualquier orden, sin tildes ni signos; también sirve el número del himno.', 'Ejemplo: «habla senor» encuentra «Habla, Señor, a mi alma»; «108» trae el himno 108.'],
-      ['▶ Ensayar', 'Abre el himno como cualquier canto: en «Audio (MP3)» está su audio (si ya se cargó) y en «Partitura o letra» está la «Letra del himno» y, si ya se cargó, su «Partitura completa» (el listado marca 🎼 los himnos que la tienen). Quien toca un instrumento la recibe abierta primero. Se puede leer, anotar y descargar igual que cualquier partitura.', 'Ejemplo: elija «Himno 001 · Partitura completa», pulse «Abrir documento» y léala.'],
+      ['▶ Ensayar', 'Abre el himno como cualquier canto: en «Audio (MP3)» está su audio (si ya se cargó) y en «Partitura o letra» está la «Letra del himno».', 'Ejemplo: elija «Letra del himno», pulse «Abrir documento» y léala.'],
       ['🔎 Ver la letra en grande', 'Dentro de la letra abierta: la muestra a pantalla completa. Con A− y A＋ cambia el tamaño.', 'Ejemplo: apoye el celular en el atril y cante.'],
       ['⚙ Administrar himnario y MP3', 'Menú «Más → Himnario». Importa enlaces de MP3 (número y enlace), guarda una plantilla de dirección, copia los MP3 a Drive por lotes, hace un respaldo y restaura desde la copia interna.', 'Ejemplo: pegue «108 https://…/108.mp3» y toque «Importar enlaces».', 'sincronizar']
     ] },
@@ -4659,6 +4696,13 @@ const INSTRUCTIVO = [
     items: [
       ['Copiar informe', 'Copia el informe para enviarlo a quien lo pida.', 'Ejemplo: la app va lenta; copie el informe y envíelo.'],
       ['Cerrar', 'Cierra el informe.', 'Ejemplo: ciérrelo al terminar.']
+    ] },
+  { id: 'himpartitura', t: 'Partituras del himnario', i: '🎼', tab: 'mas', perm: null,
+    q: 'Cada himno tiene su MP3, su letra y su partitura, con el mismo número y nombre. Se escogen igual que un canto del repertorio.',
+    items: [
+      ['Ensayar un himno', 'En Práctica (o al ensayar un evento) el himno muestra el audio, la letra y la «Partitura completa»; se abren con el visor, las anotaciones y Sonoro como cualquier partitura.', 'Ejemplo: busque «Himno 25», abra la partitura y anote la entrada del coro.'],
+      ['Partituras (estudio personal)', 'El catálogo de «Partituras» incluye los 612 himnos: puede añadirlos a un set junto a cantos del repertorio y elegir letra o partitura.', 'Ejemplo: arme un set con 3 himnos y 2 cantos para estudiar.', 'estudio'],
+      ['✂ Separar las partituras del himnario (Himnario → Administrar)', 'Corta el PDF único del himnario en un PDF por himno. Se hace una vez, desde un computador; si se interrumpe, al repetirlo solo hace los que faltan.', 'Ejemplo: tras subir un HIMNARIO.pdf nuevo a la carpeta, vuelva a pulsarlo.', 'sincronizar']
     ] },
   { id: 'diseno', t: 'Diseño y navegación', i: '🎨', tab: 'mas', perm: null,
     q: 'La app tiene un diseño moderno en azul sobre fondo oscuro. Cambia solo el aspecto: las funciones y permisos son los mismos.',
@@ -7130,7 +7174,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
       const m = mods[k], r = resp[k];
       if (!r || !r.ok) { if (!err) err = r && r.error; continue; }
       ok = true; if (!reps) reps = r.repertorios || [];
-      (r.catalogo || []).forEach(c => { EST.cat[m + '|' + c.idCancion] = c.titulo; cat.push({ idCancion: c.idCancion, titulo: c.titulo, modulo: m }); });
+      (r.catalogo || []).forEach(c => { if (c.origen === 'himnario' && cat.some(x => x.idCancion === c.idCancion)) return; EST.cat[m + '|' + c.idCancion] = c.titulo; cat.push({ idCancion: c.idCancion, titulo: c.titulo, modulo: m }); });
     }
     if (!ok) { log('Partituras: ' + textoError(err)); return null; }
     return { reps: reps || [], cat: cat, multi: mods.length > 1 };
