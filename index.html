@@ -1065,6 +1065,8 @@ html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
         <button class="btn-secondary btn-small" data-hi-ad="parar" type="button">⏹ Parar</button></div>
       <div class="botones"><button class="btn-secondary btn-small" data-hi-ad="respaldo" type="button">📦 Respaldo del himnario (JSON en Drive)</button>
         <button class="btn-danger btn-small" data-hi-ad="restaurar" type="button">♻ Restaurar desde la copia interna</button></div>
+      <div class="aviso">Partituras: el PDF «HIMNARIO….pdf» de la carpeta de los himnos se corta en un PDF por himno (hágalo desde un computador; tarda unos minutos y se puede repetir: solo hace los que faltan).</div>
+      <div class="botones"><button class="btn-accent btn-small" data-hi-ad="partituras" type="button">✂ Separar las partituras del himnario</button></div>
       <div id="hi-ad-res" class="hi-res" aria-live="polite"></div>
     </details>
   </div>
@@ -1958,10 +1960,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycbzL0KhJ0s17KgbgAmrAJdM-w8wFwLuvvuc-wP0BlC5sIbeMe0B44wXU-iDK5rlV1ZDdcA/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyb_VshYvNxoxT0H2shCni0t3ZJy1_mnRon6xslfMOLJPEmQxnBMte22dSMZ3OoEQPQew/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.18.0';
-  const BUILD_PAGINA = 'página 2026-12-29 · himnos en partituras';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.19.0';
+  const BUILD_PAGINA = 'página 2026-12-29 · partituras y audios del himnario';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -4104,6 +4106,41 @@ function pintarHimnario() {
 async function himAdmin(a) {
   const R = $('hi-ad-res'), mostrar = t => { R.textContent = t; };
   const estadoTxt = r => 'Copia interna: ' + r.copiaInterna + ' himnos · filas en la hoja: ' + r.filasHoja + ' · con MP3: ' + r.conMp3 + (r.conPartitura !== undefined ? ' · con partitura: ' + r.conPartitura : '') + ' (enlace ' + r.conUrl + ', copia en Drive ' + r.conCopiaDrive + ') · letras corregidas: ' + r.letrasCorregidas + (r.plantilla ? '\nPlantilla: ' + r.plantilla : '') + (r.carpeta ? '\nCarpeta en Drive: ' + r.carpeta : '') + (r.carpetaHimnos ? '\nCarpetas de los himnos (aquí van los MP3 y las letras): ' + r.carpetaHimnos : '\nAún no se han creado las carpetas de los himnos: pulse «Crear carpetas de los himnos».') + '\n' + r.aviso;
+  if (a === 'partituras') {
+    mostrar('Buscando el PDF del himnario en Drive…'); const e = await api('himnario_partituras', { paso: 'estado' });
+    if (!e || !e.ok) { mostrar('No se pudo: ' + (e && e.error ? (ERRORES[e.error] || e.error) : 'sin respuesta del servidor') + '\n(Si dice que el servidor no conoce la acción, publique el Codigo.gs v7.17.0 como NUEVA VERSIÓN.)'); return; }
+    const falt = Object.keys(e.indice).map(Number).filter(n => (e.hechos || []).indexOf(n) < 0).sort((x, y) => x - y);
+    if (!falt.length) { mostrar('Las ' + e.hechos.length + ' partituras ya están separadas. Nada que hacer.'); return; }
+    if (!confirm('PDF encontrado: «' + e.nombre + '» (' + (e.bytes / 1048576).toFixed(1) + ' MB).\nSe separarán ' + falt.length + ' himnos (ya hechos: ' + (e.hechos || []).length + ').\nMantenga esta pantalla abierta hasta terminar. ¿Continuar?')) return;
+    HIM.parar = false;
+    let lib; try { lib = await cargarPdfLib(); } catch (x) { mostrar(x.message); return; }
+    const total = e.bytes, buf = new Uint8Array(total); let pos = 0;
+    while (pos < total) {
+      if (HIM.parar) { mostrar('Detenido antes de terminar la descarga.'); return; }
+      const r = await api('himnario_partituras', { paso: 'trozo', id: e.id, desde: pos, largo: 4 * 1048576 });
+      if (!r || !r.ok) { mostrar('Falló la lectura del PDF en ' + (pos / 1048576).toFixed(0) + ' MB: ' + (r && r.error ? r.error : 'sin respuesta')); return; }
+      const bin = atob(r.base64); for (let i = 0; i < bin.length; i++) buf[pos + i] = bin.charCodeAt(i);
+      pos += bin.length; mostrar('Leyendo el PDF… ' + (pos / 1048576).toFixed(0) + ' de ' + (total / 1048576).toFixed(0) + ' MB'); if (r.completo) break;
+    }
+    mostrar('Abriendo el PDF…'); let src; try { src = await lib.PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false }); } catch (x) { mostrar('No se pudo abrir el PDF: ' + x.message); return; }
+    const np = src.getPageCount(); let hechos = 0; const fallos = [];
+    for (const n of falt) {
+      if (HIM.parar) break;
+      const [p1, p2] = e.indice[n];
+      if (p2 > np) { fallos.push(n + ' (páginas ' + p1 + '-' + p2 + ' fuera del PDF de ' + np + ')'); continue; }
+      try {
+        const d = await lib.PDFDocument.create(), idx = []; for (let p = p1; p <= p2; p++) idx.push(p - 1);
+        (await d.copyPages(src, idx)).forEach(pg => d.addPage(pg)); d.setTitle('Himno ' + n);
+        const by = await d.save(); let b = ''; for (let i = 0; i < by.length; i += 0x8000) b += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000));
+        const g = await api('himnario_partituras', { paso: 'guardar', n: n, base64: btoa(b) });
+        if (!g || !g.ok) { fallos.push(n + ' (' + (g && g.error ? g.error : 'sin respuesta') + ')'); continue; }
+        hechos++; if (hechos % 5 === 0 || n === falt[falt.length - 1]) mostrar('Separando partituras… ' + hechos + ' de ' + falt.length + ' (himno ' + n + ')');
+      } catch (x) { fallos.push(n + ' (' + x.message + ')'); }
+    }
+    await api('himnario_partituras', { paso: 'fin' });
+    mostrar((HIM.parar ? 'Detenido. ' : 'Listo. ') + 'Partituras creadas: ' + hechos + '.' + (fallos.length ? '\nCon problema: ' + fallos.slice(0, 20).join(' · ') : '') + '\nYa aparecen en cada himno como «Partitura completa». Revise algunos himnos (sobre todo los de 2 páginas y los últimos): si alguno quedó mal cortado, avíseme el número.');
+    return;
+  }
   if (a === 'parar') { HIM.parar = true; mostrar('Se detendrá al terminar el lote en curso.'); return; }
   if (a === 'estado' || a === 'sembrar') { const r = await api(a === 'estado' ? 'himnario_estado' : 'himnario_sembrar'); mostrar(r && r.ok ? estadoTxt(r) : 'No se pudo: ' + textoError(r && r.error)); return; }
   if (a === 'importar') {
@@ -4798,6 +4835,13 @@ const INSTRUCTIVO = [
     items: [
       ['Copiar informe', 'Copia el informe para enviarlo a quien lo pida.', 'Ejemplo: la app va lenta; copie el informe y envíelo.'],
       ['Cerrar', 'Cierra el informe.', 'Ejemplo: ciérrelo al terminar.']
+    ] },
+  { id: 'himpartitura', t: 'Himnario: audios y partitura', i: '🎼', tab: 'mas', perm: null,
+    q: 'Cada himno ofrece, con su número y nombre: «001 - Cantado», «001 - Instrumental» y «001 - Partitura completa», más la letra. Se usan igual que un canto del repertorio.',
+    items: [
+      ['Escuchar y ensayar un himno', 'Elija el himno; en Audio escoja la versión Cantado o Instrumental y use la repetición y la secuencia como siempre. La partitura se abre en el visor con anotaciones y Sonoro.', 'Ejemplo: abra el himno 25, escuche el instrumental y anote la entrada.'],
+      ['✂ Separar las partituras del himnario (Himnario → Administrar)', 'Corta el PDF único del himnario en un PDF por himno. Se hace una vez, desde un computador; si se interrumpe, al repetirlo solo hace los que faltan.', 'Ejemplo: tras subir un HIMNARIO.pdf nuevo a la carpeta, vuelva a pulsarlo.', 'sincronizar'],
+      ['Nombres de los MP3', 'Un himno con dos audios se reconoce por el número al inicio del nombre del archivo y la palabra Cantado o Instrumental, por ejemplo «001 - Cantado.mp3».', 'Ejemplo: «025 - Instrumental.mp3».', 'sincronizar']
     ] },
   { id: 'diseno', t: 'Diseño y navegación', i: '🎨', tab: 'mas', perm: null,
     q: 'La app tiene un diseño moderno en azul sobre fondo oscuro. Cambia solo el aspecto: las funciones y permisos son los mismos.',
