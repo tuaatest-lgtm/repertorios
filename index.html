@@ -2228,7 +2228,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         if (!/^SESION_/.test(String(r.error))) anotarPerdidaSesion(r.error, accion);
         ID_TOKEN = null; SESION = null; lsDel('pm_sesion');
         $('menu').classList.add('oculto'); mostrarGoogle(true); $('btn-reintentar').classList.add('oculto');
-        $('estado-sesion').textContent = 'La sesión venció (' + String(r.error).split(':')[0] + '). Pulse el botón de Google para entrar de nuevo.';
+        { const cod = String(r.error).split(':')[0], por = /REVOCADA/.test(cod) ? 'Un administrador cerró su sesión.' : /EXPIRADA/.test(cod) ? 'Su sesión venció.' : 'No se pudo comprobar su sesión.'; $('estado-sesion').textContent = por + ' Pulse el botón de Google para entrar de nuevo. (' + cod + ')'; }
         try { google.accounts.id.prompt(); } catch (e) {}
       }
       return r;
@@ -9555,3 +9555,4 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
 </script>
 </body>
 </html>
+
