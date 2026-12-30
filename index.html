@@ -503,10 +503,6 @@ html.pm2{
 }
 html.pm2 body{background:radial-gradient(900px 420px at 85% -10%,rgba(37,99,235,.14),transparent 65%),#0A0F1E;background-attachment:fixed}
 /* Cabecera compacta */
-html.pm2 .header-container{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0D162B;border:1px solid #1E293B;border-bottom:1px solid #1E293B;border-radius:16px;box-shadow:var(--pm-sh)}
-html.pm2 .header-container #logo{height:40px!important;max-width:40vw}
-html.pm2 .header-container h2{font-size:16px!important;line-height:1.1}
-html.pm2 .header-container span{font-size:11px!important;color:#8B9BB4!important}
 html.pm2 #pm-barra{display:none;margin-left:auto;gap:6px;align-items:center}
 html.pm2 body.pm-sesion #pm-barra{display:flex}
 html.pm2 #pm-barra button{position:relative;width:40px;height:40px;min-height:40px;margin:0;padding:0;border-radius:12px;background:#121A2E;border:1px solid #1E293B;color:#C7D2E6;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
@@ -568,6 +564,104 @@ html.pm2 #pm-bu .pm-v{padding:18px;color:#8B9BB4;text-align:center}
   html.pm2 #instr-fab{bottom:24px}
 }
 </style>
+<style id="pm-partituras">
+/* v7.18.0 · Partituras: mismo orden que Práctica (pestañas, buscador, lista con botón a la derecha) pero en violeta */
+#vista-estudio .pt-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+#vista-estudio .est-claro button.pt-chip{flex:0 0 auto;min-height:44px;padding:6px 16px;margin:0;border-radius:12px;background:#1a1530;color:#d9ceff;border:1px solid #4c3a8c;font-weight:600}
+#vista-estudio .est-claro button.pt-chip.on{background:#7c3aed;color:#fff;border-color:#a78bfa;box-shadow:0 2px 12px rgba(124,58,237,.35)}
+#vista-estudio .est-claro #uno-buscar:focus,#vista-estudio .est-claro #est-buscar:focus{border-color:#a78bfa;outline:0;box-shadow:0 0 0 2px rgba(167,139,250,.35)}
+#vista-estudio .est-claro .uno-fila{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 8px 4px 12px}
+#vista-estudio .est-claro .uno-fila .nom{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vista-estudio .est-claro .uno-fila .meta{flex:none;margin-left:6px;font-size:11px;opacity:.8}
+#vista-estudio .est-claro .uno-fila.on{box-shadow:inset 3px 0 0 #a78bfa}
+#vista-estudio .est-claro button.pt-abrir{flex:none;min-height:44px;min-width:64px;background:#7c3aed;color:#fff;border-color:#a78bfa}
+#vista-estudio .est-claro .pt-aviso{display:block;margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(124,58,237,.14);border:1px solid #4c3a8c;color:#e6defd;font-size:13px}
+</style>
+<style id="pm-cabezote">
+/* v7.19.0 · el cabezote vuelve a ser el de siempre (logo, título y la tarjeta de sesión con el cambio de módulo). Sin lupa, campana ni iniciales:
+   el buscador está en Inicio y los mensajes llegan por la burbuja 💬. */
+html.pm2 #pm-barra,html.pm2 #pm-mod,html.pm2 body.pm-sesion #pm-barra,html.pm2 body.pm-sesion #pm-mod{display:none!important}
+html.pm2 .header-container{flex-wrap:nowrap;align-items:center;gap:12px}
+html.pm2 .header-container #logo{height:84px!important;max-width:34vw!important;width:auto;object-fit:contain}
+@media (max-width:430px){html.pm2 .header-container #logo{height:64px!important}}
+</style>
+<style id="pm-tema-v3">
+/* ===== Palermo Music · tema v3 (capa aditiva sobre pm-tema-v2; todo bajo html.pm2) =====
+   Encabezado compacto con selector de módulo, inicio ordenado como la maqueta, pestaña Eventos completa. Solo presentación. */
+/* fuera del diseño moderno (modo clásico) los elementos nuevos no se muestran */
+#pm-mod,#pm-tira,#pm-hero-cal{display:none}
+/* --- Encabezado: módulo activo, búsqueda, avisos y perfil; la sesión y la versión pasan a una ventana que abre el avatar --- */
+html.pm2 #pm-mod{display:none;align-items:center;gap:6px;max-width:150px;min-height:36px;margin:0 0 0 2px;padding:0 10px;border-radius:12px;background:#121A2E;border:1px solid #26344D;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+html.pm2 body.pm-sesion #pm-mod{display:inline-flex}
+html.pm2 #pm-mod #pm-mod-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.pm2 #pm-mod svg{width:14px;height:14px;flex:0 0 auto;color:#8B9BB4}
+html.pm2 #pm-mod.pm-un{cursor:default}html.pm2 #pm-mod.pm-un svg{display:none}
+html.pm2 #pm-barra{gap:6px}
+html.pm2 #pm-barra button{width:38px;height:38px;min-height:38px}
+@media (max-width:430px){
+  html.pm2 #pm-mod{max-width:104px;padding:0 8px}
+  html.pm2 #pm-barra button{width:34px;height:34px;min-height:34px;border-radius:10px}
+  html.pm2 #pm-barra{gap:4px}
+}
+/* --- Inicio: lo esencial, en el orden de la maqueta (próximo evento · buscador · para ti · proyectos · calendario · mensajes) --- */
+html.pm2 body:not(.pm-mas) #bloque-mas .mn-grupo:not(#mn-parati):not(#mn-proy):not(#mn-chat):not(#mn-himnario):not(.pm-abre){display:none}
+html.pm2 body:not(.pm-mas) #pm-rol{display:none}
+html.pm2 body.pm-mas #ini-hero,html.pm2 body.pm-mas #ini-hero-ens,html.pm2 body.pm-mas #ini-ensayos,html.pm2 body.pm-mas #cld{display:none!important}
+html.pm2 body:not(.pm-mas) #mn-parati>.menu-tit,html.pm2 body:not(.pm-mas) #mn-proy>.menu-tit,html.pm2 body:not(.pm-mas) #mn-chat>.menu-tit,html.pm2 body:not(.pm-mas) #mn-himnario>.menu-tit{display:none}
+html.pm2 body:not(.pm-mas) #bloque-mas #mn-parati.mn-cerrado>.menu-grid,html.pm2 body:not(.pm-mas) #bloque-mas #mn-proy.mn-cerrado>.menu-grid,html.pm2 body:not(.pm-mas) #bloque-mas #mn-chat.mn-cerrado>.menu-grid,html.pm2 body:not(.pm-mas) #bloque-mas #mn-himnario.mn-cerrado>.menu-grid{display:grid!important}
+html.pm2 #bloque-mas .mn-busca input{min-height:48px;border-radius:14px;background:#0D162B;border:1px solid #1E293B;font-size:15px;cursor:pointer}
+html.pm2 body.pm-mas #bloque-mas .mn-busca input{cursor:text}
+@media (min-width:1024px){html.pm2 #bloque-mas .mn-busca{position:relative}html.pm2 body:not(.pm-mas) #bloque-mas .mn-busca::after{content:'Ctrl + K';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:11px;color:#8B9BB4;border:1px solid #26344D;border-radius:8px;padding:3px 8px;pointer-events:none}}
+/* proyectos y tareas: banner con acceso directo */
+html.pm2 #mn-proy .menu-grid{display:block}
+html.pm2 #btn-proy{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:14px 150px 14px 16px;text-align:left}
+html.pm2 #btn-proy::after{content:'Ver mis tareas  \203A';position:absolute;right:14px;top:50%;transform:translateY(-50%);padding:10px 14px;border-radius:12px;background:#4F83F5;color:#06122e;font-weight:700;font-size:13px;white-space:nowrap}
+@media (max-width:430px){html.pm2 #btn-proy{padding-right:128px}html.pm2 #btn-proy::after{right:10px;padding:9px 10px;font-size:12px}}
+/* mensajes: fila compacta */
+html.pm2 #mn-chat .menu-grid{display:block}
+html.pm2 #mn-chat #btn-chat{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;text-align:left}
+html.pm2 #mn-chat #btn-chat::after{content:'\203A';margin-left:auto;font-size:22px;color:#8B9BB4}
+html.pm2 #mn-chat #btn-push{margin-top:8px;width:100%}
+/* calendario compacto: tira de la semana */
+html.pm2 #cld{margin:10px 0}
+html.pm2 #pm-tira{display:none;gap:6px;padding:0 12px 12px}
+html.pm2 #pm-hero-cal{display:inline-flex;align-items:center;justify-content:center}
+html.pm2 body:not(.pm-mas) #pm-tira{display:flex}
+html.pm2 #pm-tira .pm-d{flex:1 1 0;min-width:0;min-height:54px;margin:0;padding:6px 2px;border-radius:12px;background:#0D162B;border:1px solid #1E293B;color:#C7D2E6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;font-weight:600;transition:transform .15s ease,border-color .15s ease}
+html.pm2 #pm-tira .pm-d span{font-size:11px;color:#8B9BB4}
+html.pm2 #pm-tira .pm-d b{font-size:16px;color:#fff}
+html.pm2 #pm-tira .pm-d:hover{border-color:#2563EB}html.pm2 #pm-tira .pm-d:active{transform:scale(.96)}
+html.pm2 #pm-tira .pm-d.hoy{border-color:#2563EB;background:rgba(37,99,235,.22)}
+html.pm2 #pm-tira .pm-d.ev::after{content:'';position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:#4F83F5}
+html.pm2 #pm-hero-cal{min-height:44px}
+/* botones flotantes: más pequeños y se apartan mientras se desplaza */
+html.pm2 #chat-fab{width:48px;height:48px;min-height:48px;bottom:calc(140px + env(safe-area-inset-bottom));transition:opacity .2s ease,transform .2s ease}
+html.pm2 #instr-fab{transition:opacity .2s ease,transform .2s ease}
+html.pm2 body.pm-scroll #chat-fab,html.pm2 body.pm-scroll #instr-fab{opacity:.2;pointer-events:none;transform:scale(.9)}
+@media (min-width:1024px){html.pm2 #chat-fab{bottom:88px}}
+/* --- Pestaña Eventos: todo lo de eventos en un solo lugar --- */
+.ev-sec{margin-top:18px}
+#ev-alcance{margin:6px 0 10px;padding:8px 12px;border-radius:12px;background:rgba(37,99,235,.12);border:1px solid rgba(79,131,245,.3);color:#C7D2E6}
+#ev-gestion .mn-grupo{margin:10px 0 0}
+#ev-gestion .menu-tit{margin:10px 2px 8px;color:#8B9BB4;font-size:12px;letter-spacing:.8px;text-transform:uppercase}
+#ev-gestion .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:360px){#ev-gestion .menu-grid{grid-template-columns:1fr}}
+.ev-ag{padding:12px;margin:10px 0;border-radius:14px;background:#0D162B;border:1px solid #1E293B}
+.ev-ag-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ev-ag .ev-ag-fila{padding:6px 0;border-top:1px solid #1E293B}
+@media (prefers-reduced-motion:reduce){html.pm2 #pm-tira .pm-d,html.pm2 #chat-fab,html.pm2 #instr-fab{transition:none}}
+
+@media (min-width:1024px){html.pm2 #menu{width:100%;max-width:960px}html.pm2 #menu>*{max-width:none}}
+
+/* al abrir una función (Eventos, Práctica, etc.) el Inicio se recoge: la pantalla no se alarga hacia abajo */
+html.pm2 body.pm-vista #menu{display:none}
+/* filas de eventos: los botones pasan a la línea siguiente en vez de salirse de la pantalla */
+html.pm2 #lista-eventos .fila{flex-wrap:wrap;gap:8px}
+html.pm2 #lista-eventos .fila>.nombre{flex:1 1 100%;min-width:0}
+html.pm2 #lista-eventos .fila>button{flex:1 1 auto;min-height:44px}
+html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
+
+</style>
 </head>
 <body>
 
@@ -580,7 +674,7 @@ html.pm2 #pm-bu .pm-v{padding:18px;color:#8B9BB4;text-align:center}
   </div>
 
   <!-- Inicio de sesión -->
-  <div class="card" style="text-align:center;">
+  <div class="card" id="card-sesion" style="text-align:center;">
     <div id="g_id_onload"
          data-client_id="397160158654-gtoftldvnl46amfdhbjucg844h5o4e2m.apps.googleusercontent.com"
          data-callback="manejarCredencial" data-auto_select="false"></div>
@@ -663,20 +757,6 @@ html.pm2 #pm-bu .pm-v{padding:18px;color:#8B9BB4;text-align:center}
       <section class="mn-grupo" id="mn-himnario"><div class="menu-tit">Himnario</div>
       <div class="menu-grid">
         <button class="btn-primary oculto" id="btn-himnario" data-rol="sync" type="button"><span class="mn-i" aria-hidden="true">📖</span><span class="mn-t"><b>Himnario</b><small>MP3 y letra de los 612 himnos</small></span></button>
-      </div></section>
-      <section class="mn-grupo" id="mn-prog"><div class="menu-tit">Programar</div>
-      <div class="menu-grid">
-        <button class="btn-accent oculto ancho" id="btn-especiales" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🎤</span><span class="mn-t"><b>Especiales</b><small>Inscritos, invitaciones y programación de sábados</small></span></button>
-        <button class="btn-secondary oculto" id="btn-nuevo-evento" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🗓</span><span class="mn-t"><b>Eventos</b><small>Crear, modificar y eliminar</small></span></button>
-        <button class="btn-secondary oculto" id="btn-nuevo-ensayo" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🕘</span><span class="mn-t"><b>Ensayos</b><small>Crear, modificar y eliminar</small></span></button>
-        <button class="btn-secondary oculto" id="btn-ensambles" data-rol="montaje" type="button"><span class="mn-i" aria-hidden="true">🎼</span><span class="mn-t"><b>Ensambles</b><small>Esquemas de montaje</small></span></button>
-      </div></section>
-      <section class="mn-grupo" id="mn-seg"><div class="menu-tit">Asistencia y seguimiento</div>
-      <div class="menu-grid">
-        <button class="btn-secondary oculto" id="btn-lista-asist" data-rol="asistencia" type="button"><span class="mn-i" aria-hidden="true">📝</span><span class="mn-t"><b>Pasar lista</b><small>Marcar asistencia por fecha</small></span></button>
-        <button class="btn-secondary oculto" id="btn-asistencia" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">✅</span><span class="mn-t"><b>Informe de asistencia</b><small>Por sesión y por persona</small></span></button>
-        <button class="btn-secondary oculto" id="btn-tabgrupo" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">📊</span><span class="mn-t"><b>Tablero del grupo</b><small>De la agrupación y de cada integrante</small></span></button>
-        <button class="btn-primary oculto" id="btn-seguimiento" data-rol="gestionar" type="button"><span class="mn-i" aria-hidden="true">📋</span><span class="mn-t"><b>Participación W1 / W2</b><small>Seguimiento por Worship</small></span></button>
       </div></section>
       <section class="mn-grupo" id="mn-cont"><div class="menu-tit">Repertorio y contenido</div>
       <div id="actualizar-res" class="aviso oculto" style="text-align:left;"></div>
@@ -935,6 +1015,7 @@ html.pm2 #pm-bu .pm-v{padding:18px;color:#8B9BB4;text-align:center}
     <div id="ch-ayuda-caja" class="oculto aviso" style="padding:6px 12px;max-height:30vh;overflow:auto;"></div>
     <div class="ch-cuerpo">
       <div id="ch-lista-pant">
+        <div class="aviso" id="ch-mod-nota" style="margin:0 0 6px"></div>
         <input type="search" id="ch-filtro" placeholder="🔎 Buscar en el chat…" maxlength="40" autocomplete="off" aria-label="Buscar en el chat">
         <button class="btn-secondary btn-small" id="ch-nuevo" type="button">➕ Nuevo chat</button>
         <div id="ch-contactos" class="oculto"><input type="search" id="ch-buscar-c" maxlength="40" autocomplete="off" placeholder="Buscar persona…" aria-label="Buscar persona"><div id="ch-lista-c"></div></div>
@@ -1020,7 +1101,27 @@ html.pm2 #pm-bu .pm-v{padding:18px;color:#8B9BB4;text-align:center}
   <div class="card oculto" id="vista-eventos">
     <h3 id="titulo-eventos">Eventos Programados y Repertorio</h3>
     <div class="seg" id="ev-seg"><button type="button" data-ev-clase="Evento" class="on">📅 Eventos</button><button type="button" data-ev-clase="Ensayo">🎼 Ensayos</button></div>
+    <div class="aviso oculto" id="ev-alcance"></div>
     <div id="lista-eventos"></div>
+    <section id="ev-agrup" class="ev-sec oculto"><h4 class="sec-ens">También perteneces a</h4>
+      <div class="aviso">Eventos y ensayos de tus otras agrupaciones. Para abrir uno, entra a ese módulo.</div>
+      <div id="ev-agrup-lista" class="ventana"></div></section>
+    <div id="ev-gestion" class="ev-sec oculto"><h4 class="sec-ens">Programar y seguimiento</h4>
+      <section class="mn-grupo" id="mn-prog"><div class="menu-tit">Programar</div>
+      <div class="menu-grid">
+        <button class="btn-accent oculto ancho" id="btn-especiales" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🎤</span><span class="mn-t"><b>Especiales</b><small>Inscritos, invitaciones y programación de sábados</small></span></button>
+        <button class="btn-secondary oculto" id="btn-nuevo-evento" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🗓</span><span class="mn-t"><b>Eventos</b><small>Crear, modificar y eliminar</small></span></button>
+        <button class="btn-secondary oculto" id="btn-nuevo-ensayo" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🕘</span><span class="mn-t"><b>Ensayos</b><small>Crear, modificar y eliminar</small></span></button>
+        <button class="btn-secondary oculto" id="btn-ensambles" data-rol="montaje" type="button"><span class="mn-i" aria-hidden="true">🎼</span><span class="mn-t"><b>Ensambles</b><small>Esquemas de montaje</small></span></button>
+      </div></section>
+      <section class="mn-grupo" id="mn-seg"><div class="menu-tit">Asistencia y seguimiento</div>
+      <div class="menu-grid">
+        <button class="btn-secondary oculto" id="btn-lista-asist" data-rol="asistencia" type="button"><span class="mn-i" aria-hidden="true">📝</span><span class="mn-t"><b>Pasar lista</b><small>Marcar asistencia por fecha</small></span></button>
+        <button class="btn-secondary oculto" id="btn-asistencia" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">✅</span><span class="mn-t"><b>Informe de asistencia</b><small>Por sesión y por persona</small></span></button>
+        <button class="btn-secondary oculto" id="btn-tabgrupo" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">📊</span><span class="mn-t"><b>Tablero del grupo</b><small>De la agrupación y de cada integrante</small></span></button>
+        <button class="btn-primary oculto" id="btn-seguimiento" data-rol="gestionar" type="button"><span class="mn-i" aria-hidden="true">📋</span><span class="mn-t"><b>Participación W1 / W2</b><small>Seguimiento por Worship</small></span></button>
+      </div></section>
+    </div>
   </div>
 
   <!-- Repertorio de un evento -->
@@ -1412,12 +1513,6 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 #vista-estudio .est-claro .uno-fila{background:transparent; color:var(--text-primary); border-bottom:1px solid var(--border-hairline)}
 #vista-estudio .est-claro .uno-fila.on{background:var(--accent-soft); box-shadow:inset 3px 0 0 var(--accent-primary)}
 .uno-vacio{color:var(--text-secondary)} .uno-tit,.uno-rec .nom{color:var(--text-primary)} .uno-rec{border-bottom-color:var(--border-hairline)}
-/* v7.18.0 · Partituras reutiliza la lista de Práctica (pestañas + buscador + filas con botón a la derecha) en verde azulado para distinguirla; los himnos llevan marca ámbar */
-#vista-estudio .est-chips{margin:6px 0}#vista-estudio .est-chips .btn-primary{background:#0d9488;color:#fff;border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 8px rgba(13,148,136,.3)}
-#vista-estudio .uno-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;min-height:44px;border-bottom:1px solid var(--border-hairline)}
-#vista-estudio .uno-f .nombre{flex:1;min-width:0;color:var(--text-primary);overflow-wrap:anywhere}#vista-estudio .uno-f .btn-accent{background:#0d9488;color:#fff;flex:none;min-height:44px}
-#vista-estudio .uno-f.on{background:rgba(13,148,136,.16);box-shadow:inset 3px 0 0 #14b8a6}#vista-estudio .uno-f.him{box-shadow:inset 3px 0 0 #f59e0b}#vista-estudio .uno-f.him.on{box-shadow:inset 3px 0 0 #f59e0b;background:rgba(245,158,11,.12)}
-#vista-estudio .uno-f .meta{display:block;font-size:12px;color:var(--text-secondary)}
 .uno-rec .par{background:rgba(255,255,255,.06); color:var(--text-secondary); border-radius:var(--radius-pill)}
 </style>
     <h2>🎼 Partituras</h2>
@@ -1435,8 +1530,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       <div id="est-p-uno" class="oculto">
         <h3>Un canto del catálogo</h3>
         <div id="uno-grupos" aria-label="Grupo del canto"></div>
-        <div class="botones hi-chips est-chips" data-hi-chips="uno"></div>
-        <input type="search" id="uno-buscar" placeholder="Buscar canción… (himnos: número o nombre)" aria-label="Buscar canción en el catálogo">
+        <div class="botones hi-chips pt-chips" data-pt-chips="uno"></div>
+        <input type="search" id="uno-buscar" placeholder="Buscar canción… (himnos: número o nombre)" aria-label="Buscar canción o himno en el catálogo">
         <div id="uno-lista" class="uno-lista"></div>
         <div id="uno-det" class="oculto">
           <div class="uno-tit"></div>
@@ -1448,9 +1543,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         <h3>Mis sets (máximo 10 temas)</h3>
         <div class="est-row"><select id="est-rep" aria-label="Set"></select><input type="text" id="est-nombre" placeholder="Nombre del set" maxlength="60" aria-label="Nombre del set"></div>
         <div class="est-row"><button class="eb" data-est="nuevo" type="button">Nuevo</button><button class="eb" data-est="guardar" type="button">Guardar</button><button class="eb" data-est="borrar" type="button">Eliminar</button></div>
-        <h3>Catálogo del repertorio y del himnario</h3>
-        <div class="botones hi-chips est-chips" data-hi-chips="cat"></div>
-        <div class="est-row"><input type="search" id="est-buscar" placeholder="Buscar canción… (himnos: número o nombre)" aria-label="Buscar canción en el catálogo"><select id="est-cat" aria-label="Canción"></select></div>
+        <h3>Catálogo: repertorio e himnos</h3>
+        <div class="botones hi-chips pt-chips" data-pt-chips="cat"></div>
+        <div class="est-row"><input type="search" id="est-buscar" placeholder="Buscar canción… (himnos: número o nombre)" aria-label="Buscar canción o himno en el catálogo"><select id="est-cat" aria-label="Canción"></select></div>
         <div class="est-row"><button class="eb" data-est="anadir" type="button">Añadir al set</button><button class="eb" data-est="abrir-cat" type="button">📖 Abrir ahora</button><span id="est-cuenta" style="font-size:13px"></span></div>
         <div id="est-items"></div>
         <div class="est-row"><button class="eb" data-est="leer-cat" type="button">📖 Leer este set</button></div>
@@ -1860,10 +1955,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycby3-ceCoGzNBELIG32l0RkCOaQtp8iFg6RlgCn9eebg92a-KDZdxQp5nzb4PFfwIq0prg/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbxF6P01Ip5N1ccZzecRVrx0-k6vNZ9TFhyLDWzIZQzyyR6hlpXEbEYYnvP6ms7fDgHEKA/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.18.0';
-  const BUILD_PAGINA = 'página 2026-12-28 · rediseño v2';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.19.0';
+  const BUILD_PAGINA = 'página 2026-12-29 · cabezote y himnario nuevo';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -2308,7 +2403,6 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const r = await api('listar_canciones_catalogo');
     if (!r || !r.ok) { log('No se pudo cargar el catálogo: ' + textoError(r && r.error)); return false; }
     catalogo = r.canciones || []; HIM.n = r.himnario || 0; HIM.srv = (r.himnario === undefined) ? 'viejo' : (r.himnario ? 'ok' : 'sin_datos'); himChips();
-    if (HIM.n && !HIM.indice) himIndiceCargar().then(ok => { if (ok) { try { pintarBiblioteca(); } catch (e) { } try { if ($('lista-selector')) pintarSelector(); } catch (e) { } try { if (!$('vista-estudio').classList.contains('oculto')) { estUnoFiltrar(); estFiltrarCat(); } } catch (e) { } } });          // v7.18.0: etiquetas 🎧/🎼 de los himnos
     return true;
   }
 
@@ -2316,7 +2410,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const q = $('buscar-biblioteca').value.trim().toLowerCase();
     const hl = himListar(catalogo, q, HIM.f.bib), lista = hl.lista;
     $('lista-biblioteca').innerHTML = lista.length
-      ? lista.map(c => '<div class="fila"><span class="nombre">' + esc(c.titulo) + (c.origen === 'himnario' ? himBadges(c.num) : '') + '</span>' +
+      ? lista.map(c => '<div class="fila"><span class="nombre">' + esc(c.titulo) + '</span>' +
           '<button class="btn-accent btn-small" data-ensayo="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '">▶ Ensayar</button></div>').join('')
       : '<p class="aviso">' + (catalogo.length ? 'Sin resultados.' :
           'No hay canciones con recursos. Un administrador debe sincronizar el catálogo con Drive.') + '</p>';
@@ -2339,6 +2433,31 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   $('btn-estudio').onclick = () => conOcupado(abrirEstudio);      // v6.1.2: «Estudio Musical» no tenía función asignada
   $('ev-seg').addEventListener('click', e => { const b = e.target.closest('button[data-ev-clase]'); if (b) conOcupado(() => cargarEventos(b.dataset.evClase)); });
 
+  /* v7.17.0 — la pestaña Eventos reúne todo lo de eventos: la lista (de SU agrupación si no gestiona), crear/editar, ensambles, asistencia
+   * y los eventos y ensayos de las otras agrupaciones a las que pertenece. Solo presentación + una consulta de lectura. */
+  async function evExtras() {
+    const al = $('ev-alcance');
+    if (programa()) al.classList.add('oculto');
+    else { al.textContent = 'Ves los eventos y ensayos de tu agrupación (' + (NOMBRES_MOD[MODULO] || MODULO) + ') y los dirigidos a todos.'; al.classList.remove('oculto'); }
+    try { ajustarBloques(); } catch (e) { }
+    $('ev-agrup').classList.add('oculto');
+    let g; try { g = await api('eventos_agrupaciones', {}); } catch (e) { return; }
+    if (!g || !g.ok || !Array.isArray(g.agrupaciones)) return;
+    const otras = g.agrupaciones.filter(x => !x.actual);
+    if (!otras.length) return;
+    const lin = (e, ens) => '<div class="fila ev-ag-fila"><span class="nombre"><b>' + (ens ? '🎼 ' : '') + esc(e.nombre) + '</b><span class="meta">' + esc(ens ? fmtFechaHora(e.fecha, (e.hora || '') + (e.horaFin ? '–' + e.horaFin : '')) + (e.lugar ? ' · ' + e.lugar : '') : e.fecha) + (e.alcance && e.alcance !== 'Todos' ? ' · ' + esc(e.alcance) : '') + '</span></span></div>';
+    $('ev-agrup-lista').innerHTML = otras.map(x => {
+      const ev = x.eventos.slice(0, 6), en = x.ensayos.slice(0, 6), mas = (x.eventos.length - ev.length) + (x.ensayos.length - en.length);
+      return '<div class="ev-ag"><div class="ev-ag-cab"><b>' + esc((x.icono ? x.icono + ' ' : '') + x.nombre) + '</b><button type="button" class="btn-secondary btn-small" data-ag-mod="' + esc(x.modulo) + '">Entrar a ' + esc(x.nombre) + '</button></div>' +
+        (ev.length || en.length ? ev.map(e => lin(e, false)).join('') + en.map(e => lin(e, true)).join('') + (mas > 0 ? '<p class="meta">y ' + mas + ' más en ese módulo</p>' : '') : '<p class="aviso">Sin eventos ni ensayos próximos.</p>') + '</div>';
+    }).join('');
+    $('ev-agrup').classList.remove('oculto');
+  }
+  $('ev-agrup-lista').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ag-mod]'); if (!b) return;
+    const m = b.dataset.agMod; if (!(window.__mods || []).includes(m)) return;
+    lsSet('pm_modulo', m); lsDel(ESTADO_CLAVE); location.href = location.pathname;       // el mismo cambio de módulo que ya existe
+  });
   async function cargarEventos(clase) {
     if (clase === 'Evento' || clase === 'Ensayo') claseVista = clase;
     const ens = claseVista === 'Ensayo';
@@ -2359,6 +2478,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
           (permisos.reordenar && e.fecha < hoyLocal() ? '<button class="btn-danger btn-small" data-eliminar="' + esc(e.idEvento) + '" data-nombre="' + esc(e.nombre) + '" data-fecha="' + esc(e.fecha) + '" type="button" aria-label="Eliminar evento cumplido">🗑 Eliminar</button>' : '') + '</div>').join('')
       : '<p class="aviso">' + (ens ? 'No hay ensayos programados.' : 'No hay eventos programados.') + '</p>';
     mostrarVista('vista-eventos');
+    evExtras();
   }
 
   async function verEvento(idEvento, nombre) {
@@ -2478,7 +2598,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     $('lista-selector').innerHTML = lista.length
       ? lista.map(c => {
           const en = setsDeCancion(c.idCancion), aqui = enSetActivo(c.idCancion);
-          return '<div class="fila' + (en.length ? ' usada' : '') + '"><span class="nombre">' + esc(c.titulo) + (c.origen === 'himnario' ? himBadges(c.num) : '') + ' <span class="badge-uso" title="Veces en eventos realizados en los últimos 60 días">' + (c.usos60 || 0) + '× / 60 d</span><span class="meta">' + esc(metaCancion(c)) +
+          return '<div class="fila' + (en.length ? ' usada' : '') + '"><span class="nombre">' + esc(c.titulo) + ' <span class="badge-uso" title="Veces en eventos realizados en los últimos 60 días">' + (c.usos60 || 0) + '× / 60 d</span><span class="meta">' + esc(metaCancion(c)) +
             (en.length ? ' <span class="badge-usada">· ✓ Elegido en: ' + en.map(i => esc(setsEv[i].nombre || ('Set ' + (i + 1)))).join(', ') + '</span>' : '') + '</span></span>' +
             '<button class="btn-accent btn-small" data-agregar="' + esc(c.idCancion) + '"' + (aqui ? ' disabled' : '') + '>' + (aqui ? '✓ En este set' : '＋ Agregar') + '</button></div>';
         }).join('')
@@ -3560,6 +3680,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   function marcarTab(vista) {
     document.body.dataset.sec = vista ? (SEC_DE_VISTA[vista] || 'inicio') : 'inicio'; if (vista !== 'vista-estudio') { document.body.classList.remove('leyendo'); if (typeof lecLiberar === 'function' && !$('est-lector').classList.contains('oculto')) lecLiberar(); }   // color de la sección activa
     const t = vista ? (TAB_DE_VISTA[vista] || 'mas') : 'inicio';
+    document.body.classList.toggle('pm-mas', t === 'mas' && !!vista); document.body.classList.toggle('pm-vista', !!vista && vista !== 'mas');
     document.querySelectorAll('#tabbar .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
     try { if (typeof pintarInstructivo === 'function') pintarInstructivo(); } catch (e) { }
   }
@@ -3586,17 +3707,19 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   function ajustarBloques() {      // v7.9.0: oculta los grupos sin botones visibles para este rol (o que no coinciden con la búsqueda)
     const q = (($('mn-buscar') || {}).value || '').toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     let hay = false;
-    document.querySelectorAll('#bloque-mas .mn-grupo').forEach(sec => {
-      let vis = 0;
+    let hubVis = 0;
+    document.querySelectorAll('#bloque-mas .mn-grupo, #ev-gestion .mn-grupo').forEach(sec => {
+      let vis = 0; const enHub = !!sec.closest('#ev-gestion');
       sec.querySelectorAll('button').forEach(bt => {
-        const coincide = !q || bt.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(q) >= 0;
+        const coincide = enHub || !q || bt.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(q) >= 0;
         bt.classList.toggle('mn-no', !coincide);
         if (coincide && !bt.classList.contains('oculto')) vis++;
       });
-      sec.classList.toggle('mn-no', !vis); if (vis) hay = true;
+      sec.classList.toggle('mn-no', !vis); if (vis) { if (enHub) hubVis++; else hay = true; }
       const d = sec.querySelector('details'); if (d && q && vis) d.setAttribute('open', '');
     });
     $('mn-vacio').classList.toggle('oculto', hay || !q);
+    $('ev-gestion').classList.toggle('oculto', !hubVis);
   }
   $('mn-buscar').addEventListener('input', ajustarBloques);
 
@@ -3876,21 +3999,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   
 /* ---------------- v7.12.0: Himnario (letra «LETRA» y MP3 de los 612 himnos) ---------------- */
-var HIM = { n: 0, srv: '', f: { bib: 'rep', sel: 'rep', uno: 'rep', cat: 'rep' }, lim: { bib: 60, sel: 60, hi: 60 }, indice: null, letras: [], pos: 0, tam: 22, cache: {}, parar: false, sync: null };
+var HIM = { n: 0, srv: '', f: { bib: 'rep', sel: 'rep' }, lim: { bib: 60, sel: 60, hi: 60 }, indice: null, letras: [], pos: 0, tam: 22, cache: {}, parar: false, sync: null };
 function esIdHim(id) { return /^HIM-\d{3}$/.test(String(id || '')); }
-/* v7.18.0 · el himno se presenta igual que un canto del repertorio: mismo título, mismas etiquetas de recursos y mismo lector (cualquier pantalla) */
-function himFilaIndice(num) { const l = HIM.indice || []; let h = l[num - 1]; if (!h || h[0] !== num) h = l.filter(x => x[0] === num)[0]; return h || null; }
-function himBadges(num) { const h = himFilaIndice(num); return h ? (h[2] ? '<span class="meta">🎧 con MP3</span>' : '') + (h[3] ? '<span class="meta">🎼 con partitura</span>' : '') : ''; }
-function himTituloDe(id) {          // título de un himno aunque el catálogo no esté cargado (si no se conoce, '')
-  if (!esIdHim(id)) return '';
-  try { const c = (catalogo || []).filter(x => x.idCancion === id)[0]; if (c) return c.titulo; } catch (e) { }
-  const n = Number(String(id).slice(4)), h = himFilaIndice(n); return h ? 'Himno ' + n + ' · ' + h[1] : '';
-}
-async function himIndiceCargar() {          // índice liviano (número, título, MP3, partitura); en silencio: nunca interrumpe con avisos
-  if (HIM.indice && HIM.indice.length) return true;
-  try { const r = await api('himnario_indice'); if (r && r.ok) { HIM.indice = r.himnos || []; return HIM.indice.length > 0; } } catch (e) { }
-  return false;
-}
 function sinAc(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
 // Estrofas numeradas y «Coro:» con formato; todo escapado (la letra es texto, nunca HTML)
 function letraHtml(t) {
@@ -4259,6 +4369,8 @@ function chPintarLista() {
 async function chCargarLista() { const r = await api('chat_resumen'); if (!r || !r.ok) { $('ch-lista').innerHTML = '<div class="aviso">No se pudo cargar: ' + esc(textoError(r && r.error)) + '</div>'; return; } CH.yo = r.yo; CH.lista = r.canales; chPintarInsignia(r.noLeidos || 0); chPintarLista(); }
 function chEsc(e) { if (!$('chat-visor').classList.contains('oculto')) { $('chat-visor').classList.add('oculto'); return true; } if (!$('chat-popup').classList.contains('oculto')) { chPopupCerrar(); return true; } if (CH.abierto) { chCerrarPanel(); return true; } return false; }
 async function chAbrirPanel(canalId) {
+  { const t = document.querySelector('#chat-panel .ch-cab b'), nom = nombreMod(MODULO) || 'su agrupación'; if (t) t.textContent = '💬 Mensajes · ' + nom;
+    const nt = $('ch-mod-nota'); if (nt) nt.textContent = 'Chat de ' + nom + ': «General» es de todos los de este módulo; también hay Cantantes, Instrumentistas y Administración, y chats 1 a 1 con integrantes de este módulo. Para ver los de otro módulo, cámbiese de módulo en Inicio.'; }
   chPopupCerrar(); CH.abierto = true; $('chat-panel').classList.remove('oculto'); $('chat-fab').classList.add('oculto'); $('ch-ayuda-caja').classList.add('oculto');
   CH.canal = null; $('ch-conv-pant').classList.toggle('oculto', !chDesk()); $('ch-lista-pant').classList.remove('oculto'); $('ch-vacio').classList.remove('oculto'); $('ch-conv-cuerpo').classList.add('oculto'); $('ch-titulo').textContent = '';
   chPararSondeo(); CH.timer = setInterval(chSondear, 12000);
@@ -4304,7 +4416,7 @@ async function chAbrir(id) {
   const r = await api('chat_mensajes', { canal: id });
   if (!r || !r.ok) { alert('No se pudo abrir: ' + textoError(r && r.error)); return; }
   CH.canal = r.canal; CH.yo = r.yo; CH.ult = 0; CH.avisado[id] = 0; $('ch-hilo').innerHTML = ''; $('ch-msg').textContent = ''; chQuitarImagen();
-  $('ch-titulo').textContent = (r.canal.icono || '') + ' ' + r.canal.nombre; $('ch-vacio').classList.add('oculto'); $('ch-conv-cuerpo').classList.remove('oculto'); $('ch-conv-pant').classList.remove('oculto');
+  $('ch-titulo').textContent = (r.canal.icono || '') + ' ' + r.canal.nombre + (r.canal.tipo === 'grupo' ? ' · ' + (NOMBRES_MOD[MODULO] || MODULO) : ''); $('ch-vacio').classList.add('oculto'); $('ch-conv-cuerpo').classList.remove('oculto'); $('ch-conv-pant').classList.remove('oculto');
   if (!chDesk()) $('ch-lista-pant').classList.add('oculto');
   $('ch-mas').classList.toggle('oculto', !r.hayMas);
   $('ch-imp-l').classList.toggle('oculto', !(r.canal.tipo === 'grupo' && permisos && (permisos.programar || permisos.usuarios))); $('ch-imp').checked = false;
@@ -4398,7 +4510,7 @@ function chPintarContactos() {
 function chVolver() { CH.canal = null; $('ch-conv-cuerpo').classList.add('oculto'); $('ch-vacio').classList.remove('oculto'); $('ch-titulo').textContent = ''; if (!chDesk()) { $('ch-conv-pant').classList.add('oculto'); $('ch-lista-pant').classList.remove('oculto'); } chCargarLista(); }
 function chAyuda() { const c = $('ch-ayuda-caja'); if (c.classList.contains('oculto')) { const s = INSTRUCTIVO.filter(x => x.id === 'mensajes')[0]; c.innerHTML = s ? '<b>' + esc(s.q) + '</b><ul>' + s.items.map(i => '<li><b>' + esc(i[0]) + '</b>: ' + esc(i[1]) + '</li>').join('') + '</ul>' : ''; } c.classList.toggle('oculto'); }
 $('btn-chat').onclick = () => { cerrarPanel(); chAbrirPanel(); };
-$('chat-fab').onclick = () => chAbrirPanel();
+$('chat-fab').onclick = () => { const nu = (CH.lista || []).filter(c => c.noLeidos).sort(chOrdenPopup); chAbrirPanel(nu.length ? nu[0].id : undefined); };          // con mensajes nuevos, la burbuja abre directo la conversación (la más importante primero)
 $('ch-cerrar').onclick = chCerrarPanel; $('ch-ayuda').onclick = chAyuda;
 $('ch-lista').onclick = e => { const b = e.target.closest('[data-canal]'); if (b) conOcupado(() => chAbrir(b.dataset.canal)); };
 $('ch-lista-c').onclick = e => { const b = e.target.closest('[data-uid]'); if (!b) return; conOcupado(async () => { const r = await api('chat_directo', { uid: b.dataset.uid }); if (r && r.ok) { $('ch-contactos').classList.add('oculto'); await chAbrir(r.canal.id); } else alert('No se pudo: ' + textoError(r && r.error)); }); };
@@ -4424,7 +4536,7 @@ $('hi-buscar').oninput = pintarHimnario;
 document.addEventListener('click', e => {
   const t = e.target; let b;
   if ((b = t.closest('button[data-letra-panel]'))) conOcupado(() => abrirLetraPanel());
-  else if ((b = t.closest('button[data-hf]'))) { const p = b.dataset.hf.split(':'); HIM.f[p[0]] = p[1]; himChips(); if (p[0] === 'bib') pintarBiblioteca(); else if (p[0] === 'uno') estUnoCambio(); else if (p[0] === 'cat') estCatCambio(); else pintarSelector(); }
+  else if ((b = t.closest('button[data-hf]'))) { const p = b.dataset.hf.split(':'); HIM.f[p[0]] = p[1]; himChips(); if (p[0] === 'bib') pintarBiblioteca(); else pintarSelector(); }
   else if ((b = t.closest('button[data-hi-ad]'))) conOcupado(() => himAdmin(b.dataset.hiAd));
 });
 
@@ -4440,7 +4552,7 @@ const INSTRUCTIVO = [
       ['✔ Confirmar mi participación', 'Avisa al equipo que usted sí participará en ese evento. Si tiene una participación pendiente, la app se la pide antes de dejarle ensayar.', 'Ejemplo: el jueves ve que lo programaron el sábado; toca el botón y su nombre pasa a «confirmado».'],
       ['Ver repertorio y voces del ensamble', 'Muestra los cantos del evento y a quién le toca cada voz o instrumento.', 'Ejemplo: antes del ensayo revisa quién lleva la segunda voz.'],
       ['🧭 Guía de preparación', 'Lo lleva paso a paso: confirmar, elegir lo que va a preparar, calentar y ensayar todos los temas.', 'Ejemplo: tres días antes del culto, ábrala y siga los pasos en orden.'],
-      ['🗓 Calendario de música', 'Muestra eventos y ensayos. Con ‹ y › avanza o retrocede; «Hoy» vuelve a la fecha actual; «Día», «Semana» y «15 días» cambian cuánto se ve; «🔄 Actualizar» trae lo último.', 'Ejemplo: toque «Semana» para ver todos los ensayos de esta semana.']
+      ['🗓 Calendario de música', 'Está en Inicio, justo debajo del próximo evento y de los ensayos programados. Muestra eventos y ensayos. Con ‹ y › avanza o retrocede; «Hoy» vuelve a la fecha actual; «Día», «Semana» y «15 días» cambian cuánto se ve; «🔄 Actualizar» trae lo último.', 'Ejemplo: toque «Semana» para ver todos los ensayos de esta semana.']
     ] },
   { id: 'mas', t: 'Menú «Más»', i: '⋯', tab: 'mas', perm: null,
     q: 'Reúne todo lo demás. Cada persona ve solo las entradas que su perfil permite, organizadas en grupos que se abren y cierran tocando su título. Con el buscador puede encontrar una por su nombre.',
@@ -4449,8 +4561,7 @@ const INSTRUCTIVO = [
       ['📅 Eventos Programados y Repertorio', 'Los eventos y su repertorio.', 'Ejemplo: revise el repertorio del próximo culto.'],
       ['🎼 Estudio Musical', 'Lectura de partituras y sus sets personales.', 'Ejemplo: abra la partitura del canto que le toca.', 'estudio'],
       ['📈 Mi estadística · 📊 Cantos más usados · 💬 Tu opinión · 📶 Wi-Fi de la iglesia', 'Su avance, el uso de los cantos, un canal para sugerencias y el código QR del Wi-Fi.', 'Ejemplo: escanee el QR para conectarse.'],
-      ['🎤 Especiales · 🗓 Eventos · 🕘 Ensayos', 'Para quien programa: organizar las intervenciones especiales y crear o editar eventos y ensayos.', 'Ejemplo: cree el ensayo del jueves.', 'programar'],
-      ['🎼 Ensambles · 📝 Pasar lista · ✅ Informe de asistencia', 'Esquemas de montaje, asistencia por fecha y su informe.', 'Ejemplo: pase lista al terminar el ensayo.', 'asistencia'],
+      ['🎤 Especiales · 🗓 Eventos · 🕘 Ensayos · 🎼 Ensambles · 📝 Pasar lista · ✅ Informe de asistencia', 'Ya no están en «Más»: viven en la pestaña «Eventos», debajo de la lista («Programar y seguimiento»).', 'Ejemplo: para crear el ensayo del jueves, vaya a Eventos y toque «Ensayos».', 'programar'],
       ['📊 Tablero del grupo · 🏷️ Clasificar repertorio · 🎙 Calentamientos · 🔄 Actualizar contenido', 'Herramientas de quien programa el repertorio.', 'Ejemplo: actualice el contenido después de subir una partitura.', 'programar'],
       ['📋 Participación W1 / W2 · 👥 Usuarios · ⏱ Rendimiento', 'Seguimiento semanal, integrantes y permisos, e informe técnico.', 'Ejemplo: cambie el cargo de un integrante en «Usuarios».', 'gestionar'],
       ['🔄 Sincronizar catálogo · 🔎 Vista previa · 🩺 Diagnóstico', 'Mantienen el catálogo al día con Drive.', 'Ejemplo: sincronice tras subir muchos archivos.', 'sincronizar'],
@@ -4468,15 +4579,19 @@ const INSTRUCTIVO = [
     q: 'Aquí están los eventos y ensayos programados, con su repertorio.',
     items: [
       ['📅 Eventos', 'Lista de cultos y actividades programadas. Toque uno para ver sus cantos en orden.', 'Ejemplo: toque «Culto sábado 9 de enero» para ver qué se canta y en qué orden.'],
-      ['🎼 Ensayos', 'Lista de ensayos, separada de los eventos.', 'Ejemplo: busque el ensayo del jueves para saber a qué hora llegar.']
+      ['🎼 Ensayos', 'Lista de ensayos, separada de los eventos.', 'Ejemplo: busque el ensayo del jueves para saber a qué hora llegar.'],
+      ['Mi agrupación', 'Si no gestiona, ve los eventos y ensayos de su agrupación (por ejemplo Worship 1) y los dirigidos a todos. Quien programa ve todos.', 'Ejemplo: una integrante de Worship 1 no ve el ensayo exclusivo de Worship 2.'],
+      ['También perteneces a', 'Si usted está en más de una agrupación (por ejemplo Worship y un coro), aquí ve lo próximo de las otras. «Entrar a…» cambia de módulo.', 'Ejemplo: desde Worship vea cuándo ensaya el coro y toque «Entrar a Coro».'],
+      ['Programar y seguimiento', 'Para quien gestiona: aquí mismo están Especiales, crear o editar eventos y ensayos, ensambles, pasar lista, informe de asistencia, tablero y participación.', 'Ejemplo: toque «Ensayos» para crear el del jueves y luego «Pasar lista» al terminarlo.', 'programar']
     ] },
   { id: 'estudio', t: 'Partituras y Estudio Musical', i: '🎼', vistas: ['vista-estudio'], tab: 'lectura', perm: 'estudio',
     q: 'Para leer partituras en pantalla y armar sus propios repertorios de estudio.',
     items: [
       ['📅 Eventos y ensayos', 'Busca partituras a partir de lo programado.', 'Ejemplo: elija el evento del sábado y abra la partitura del primer canto.'],
-      ['🎵 Un canto', 'Busca un canto suelto del repertorio o del himnario. Arriba hay tres pestañas: «Repertorio», «📖 Himnos» y «Todo»; la barra lateral ámbar marca los himnos. «🎼 Abrir» muestra sus partituras, letras y audios: en un himno, «Partitura completa» y «Letra del himno», y su MP3.', 'Ejemplo: toque «📖 Himnos», escriba «108» y abra «Himno 108 · Partitura completa».'],
-      ['📖 Himnos en Partituras', 'Los himnos se leen y se anotan igual que cualquier partitura (hoja completa, zoom, anotaciones). Sonoro NO puede leer las partituras del himnario porque son imágenes escaneadas: para oír un himno use su MP3.', 'Ejemplo: abra el himno 1, toque «▶ Escuchar» para el audio y lea la partitura en el lector.'],
-      ['📚 Mi set', 'Sus repertorios personales: listas de cantos que usted arma, con cantos del repertorio y himnos del himnario (use las pestañas «Repertorio», «📖 Himnos» y «Todo» sobre el buscador).', 'Ejemplo: cree «Mis solos de enero», cambie a «📖 Himnos», busque «81» y añada «Noche de paz».'],
+      ['🎵 Un canto', 'Busca un canto o un himno suelto. Las pestañas son las mismas de «Práctica»: Repertorio · Himnos · Todo (aquí en violeta). Se busca por nombre o por número de himno; «Ver ›» muestra sus partituras, letras y audios.', 'Ejemplo: toque «Himnos», escriba «108» y «Ver ›»: aparecen la letra, la partitura completa (🎼) y el MP3 (🎧) para leer o escuchar.'],
+      ['📖 Himnos en Partituras', 'Un himno se lee, se anota y se guarda en «Mi set» igual que un canto del repertorio. Si su partitura aún no está en la carpeta de los MP3 se avisa, y mientras tanto se lee la letra.', 'Ejemplo: añada «Himno 1» a su set y use «📖 Leer este set».'],
+      ['🎹 Estudio Sonoro', 'Reproduce las notas de la partitura y sigue su voz. Solo lee partituras digitales (PDF con notas). Las partituras escaneadas, como las del himnario, no se pueden leer con el Sonoro: se leen y se anotan, y el himno se escucha con su MP3.', 'Ejemplo: en un himno, abra la partitura, anótela y escuche el MP3; el Sonoro lo avisa en vez de fallar.'],
+      ['📚 Mi set', 'Sus repertorios personales: listas de cantos e himnos que usted arma (pestañas Repertorio · Himnos · Todo).', 'Ejemplo: cree «Mis solos de enero» y agregue allí los cantos que más practica.'],
       ['Nuevo · Guardar · Eliminar', 'Crea un set nuevo, guarda sus cambios o borra el set.', 'Ejemplo: toque «Nuevo», póngale nombre y «Guardar».'],
       ['Añadir al set', 'Agrega a su set el canto que tiene a la vista.', 'Ejemplo: abre un canto, toca «Añadir al set» y queda en su lista.'],
       ['📖 Abrir ahora · 📖 Leer este set', 'Abre la partitura, o todo el set en orden, para leerla en pantalla.', 'Ejemplo: en el ensayo, «Leer este set» pasa los cantos uno tras otro.'],
@@ -4510,6 +4625,7 @@ const INSTRUCTIVO = [
     q: 'Un chat flotante, parecido al chat de Google: la burbuja 💬 queda sobre la app en cualquier pantalla y se abre sin salir de donde estás.',
     items: [
       ['💬 La burbuja', 'Toca la burbuja 💬 (o «Más → Mensajes») para abrir el chat. El número rojo indica los mensajes sin leer. Para cerrarlo, toca ✕.', 'Ejemplo: abre el chat mientras programas un evento y vuelve a donde estabas.'],
+      ['Chat de cada módulo', 'Cada módulo tiene su propio chat y se identifica arriba («Mensajes · Worship»). «General» es de todos los integrantes de ese módulo; además hay Cantantes, Instrumentistas y Administración, y chats 1 a 1 solo entre integrantes del módulo. Para ver el chat de otro módulo, cambie de módulo.', 'Ejemplo: en «Worship» escriba en Instrumentistas para avisar a la banda; el Coro tiene el suyo aparte.'],
       ['🔔 Aviso al entrar', 'Si tienes mensajes sin leer, al abrir la app aparece una ventana emergente con quién escribió. Los marcados «⚠ Importante» (de administradores o programadores) se ven en rojo y esperan hasta que los cierres.', 'Ejemplo: «Ensayo extra mañana» aparece al iniciar sesión, antes que cualquier otra cosa.'],
       ['👥 Canales y personas', '«General» es de todo el equipo; «Administración», «Cantantes» e «Instrumentistas» solo aparecen si perteneces. «➕ Nuevo chat» muestra a las personas de la app para escribirles 1 a 1.', 'Ejemplo: «Nuevo chat», escribe «ana» y elige a Ana.'],
       ['🔒 Conversaciones 1 a 1', 'Solo las ven las dos personas: ni el administrador puede leerlas.', 'Ejemplo: pregúntale en privado a un compañero por su tonalidad.'],
@@ -4527,9 +4643,12 @@ const INSTRUCTIVO = [
   { id: 'himnario', t: 'Himnario (himnos con MP3, letra y partitura)', i: '📖', vistas: ['vista-himnario'], tab: 'mas', perm: null,
     q: 'Los 612 himnos del Himnario Adventista se usan igual que el repertorio: se buscan, se programan en un set y se ensayan con su audio, su letra y su partitura. Uso interno de la congregación.',
     items: [
+      ['🎧 «N Cantado» y «N Instrumental»', 'Cada himno puede tener dos audios MP3: el cantado y el instrumental. En «Audio (MP3)» aparecen con el número del himno y la palabra Cantado o Instrumental; el cantado queda elegido y el instrumental se escoge en la lista. Los dos se escuchan igual que cualquier audio.', 'Ejemplo: en el himno 108 elija «108 Instrumental» para acompañar al congregante sin voces.'],
+      ['📄 Letra y partitura completa', 'En «Partitura o letra» elija la letra del himno o la partitura completa (PDF). Se leen, se anotan y se descargan con marca de agua igual que las del repertorio. Quien canta abre primero la letra; quien toca un instrumento, la partitura.', 'Ejemplo: abra «Partitura completa» y subraye el compás que va a tocar.'],
+      ['📁 De dónde salen (administración)', 'Los archivos se toman de la carpeta HIMNARIO NUEVO: Audios_MP3 (Cantado_MP3 e INSTRUMENTAL_MP3) y Partituras_PDF; cada archivo debe llevar el número del himno al inicio del nombre. Después de subir archivos, pulse «Sincronizar con Drive».', 'Ejemplo: «001 Cantado.mp3» en Cantado_MP3 y «Himno 001 · Partitura completa.pdf» en Partituras_PDF.'],
       ['Pestañas Repertorio · Himnos · Todo', 'En «Agregar cantos al set» y en «Estudio de repertorio»: «Repertorio» muestra los cantos con arreglos, «Himnos» los 612 del himnario en orden de número (se recorre la lista para reconocer los temas) y «Todo» ambos mezclados por nombre.', 'Ejemplo: toque «Himnos» y recorra la lista hasta encontrar el que busca.'],
       ['🔎 Buscar', 'Escriba una o varias palabras del título, en cualquier orden, sin tildes ni signos; también sirve el número del himno.', 'Ejemplo: «habla senor» encuentra «Habla, Señor, a mi alma»; «108» trae el himno 108.'],
-      ['▶ Ensayar', 'Abre el himno como cualquier canto: en «Audio (MP3)» está su audio (si ya se cargó) y en «Partitura o letra» está la «Letra del himno» y, si ya se cargó, su «Partitura completa» (el listado marca 🎧 los himnos con MP3 y 🎼 los que tienen partitura, tanto en Práctica como en Partituras). Quien toca un instrumento la recibe abierta primero. Se puede leer, anotar y descargar igual que cualquier partitura.', 'Ejemplo: elija «Himno 001 · Partitura completa», pulse «Abrir documento» y léala.'],
+      ['▶ Ensayar', 'Abre el himno como cualquier canto: en «Audio (MP3)» está su audio (si ya se cargó) y en «Partitura o letra» está la «Letra del himno» y, si ya se cargó, su «Partitura completa» (el listado marca 🎼 los himnos que la tienen). Quien toca un instrumento la recibe abierta primero. Se puede leer, anotar y descargar igual que cualquier partitura.', 'Ejemplo: elija «Himno 001 · Partitura completa», pulse «Abrir documento» y léala.'],
       ['🔎 Ver la letra en grande', 'Dentro de la letra abierta: la muestra a pantalla completa. Con A− y A＋ cambia el tamaño.', 'Ejemplo: apoye el celular en el atril y cante.'],
       ['⚙ Administrar himnario y MP3', 'Menú «Más → Himnario». Importa enlaces de MP3 (número y enlace), guarda una plantilla de dirección, copia los MP3 a Drive por lotes, hace un respaldo y restaura desde la copia interna.', 'Ejemplo: pegue «108 https://…/108.mp3» y toque «Importar enlaces».', 'sincronizar']
     ] },
@@ -4686,7 +4805,9 @@ const INSTRUCTIVO = [
   { id: 'diseno', t: 'Diseño y navegación', i: '🎨', tab: 'mas', perm: null,
     q: 'La app tiene un diseño moderno en azul sobre fondo oscuro. Cambia solo el aspecto: las funciones y permisos son los mismos.',
     items: [
-      ['Barra superior (🔎 · ✉ · sus iniciales)', 'La lupa abre el buscador universal (funciones, cantos y partituras, y personas si su perfil gestiona usuarios); el sobre abre los mensajes y avisa si hay nuevos; sus iniciales llevan a la ayuda.', 'Ejemplo: toque la lupa y escriba «lista» para ir a Pasar lista, o el nombre de un canto para abrirlo en Práctica.'],
+      ['Cabezote y módulo', 'Arriba están el logo y la tarjeta de sesión: allí dice quién entró, en qué módulo (Worship, Coro, Coro adolescentes, Coro de niños) y están «Cambiar de módulo» y «Salir».', 'Ejemplo: para pasar de Worship al Coro, use «Cambiar de módulo» en la tarjeta de sesión.'],
+      ['🔎 Buscador de Inicio', 'La caja «Buscar una función, canción o persona» (o Ctrl + K en computador) abre el buscador universal: funciones, cantos y partituras, y personas si su perfil gestiona usuarios.', 'Ejemplo: escriba «lista» para ir a Pasar lista, o el nombre de un canto para abrirlo en Práctica.'],
+      ['💬 Burbuja de mensajes', 'Flota sobre la app. Si hay mensajes nuevos muestra un número y un aviso; al tocarla abre directo la conversación con el mensaje (la importante o privada primero). Sin mensajes nuevos abre la lista.', 'Ejemplo: aparece «Ensayo extra mañana»; toque la burbuja y lo lee de una vez.'],
       ['Grupos plegables del menú «Más»', 'Toque el título de un grupo para abrirlo o cerrarlo. Los de gestión (Programar, Asistencia, Repertorio, Administración) empiezan cerrados; la app recuerda lo que usted deje abierto. Al buscar, se abren solos.', 'Ejemplo: abra «Programar» para crear un ensayo y ciérrelo al terminar.'],
       ['Etiqueta «Su perfil»', 'Al inicio del menú «Más» dice si usted entra como Administrador, Programador, Editor o Integrante. Cada perfil ve solo sus funciones: un Integrante ve Para ti, Proyectos, Mensajes, Himnario y Ayuda; el Editor suma Programar; el Programador suma asistencia, montaje, sincronización y reportes; el Administrador ve todo.', 'Ejemplo: si no ve «Administración», su perfil no la incluye; pídala al administrador.'],
       ['Pestañas inferiores', 'Inicio, Eventos, Partituras, Práctica, Calentar y Más. La activa se resalta en azul. En computador aparecen en una columna a la izquierda.', 'Ejemplo: en el portátil use la columna lateral para saltar entre secciones.'],
@@ -6669,7 +6790,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     $('sel-audio').innerHTML = opciones('MP3');
     $('sel-pdf').innerHTML = opciones('PDF');
     { const pdfs = recursos.filter(x => x.tipo === 'PDF'), pref = pdfs.find(x => x.idArchivo === r.preferido) || (esHim || pdfs.length === 1 ? pdfs[0] : null); if (pref) $('sel-pdf').value = pref.idArchivo; }   // v7.12.4: un solo documento (o la letra del himno) queda elegido; «Abrir» y «Estudiar» funcionan sin tocar la lista
-    { const mp3s = recursos.filter(x => x.tipo === 'MP3'); if (esHim && mp3s.length === 1) $('sel-audio').value = mp3s[0].idArchivo; }
+    { const mp3s = recursos.filter(x => x.tipo === 'MP3'), can = mp3s.filter(x => /cantado/i.test(x.parte || ''))[0]; if (esHim && mp3s.length) $('sel-audio').value = (can || mp3s[0]).idArchivo; }          // v7.19.0: «N Cantado» queda elegido; «N Instrumental» se escoge en la lista
     refrescarListas();
     const hayA = recursos.some(x => x.tipo === 'MP3'), hayP = recursos.some(x => x.tipo === 'PDF');
     $('bloque-audio').classList.toggle('oculto', !hayA && !esHim);          // v7.12.4: el himno siempre muestra la sección de audio (primero el MP3, luego la letra)
@@ -7143,16 +7264,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const b2 = det.querySelector('[data-est="ev-leer"]'), tot = estItemsDe(id, undefined, m).length;
     if (b2) b2.textContent = tot ? '📖 Leer todo el evento (' + tot + ')' : '📖 Leer todo el evento';
   }
-  const estTit = (m, id) => EST.cat[(m || MODULO) + '|' + id] || himTituloDe(id) || id;
+  const estTit = (m, id) => EST.cat[(m || MODULO) + '|' + id] || (esIdHim(id) ? ptTituloHim(id) : '') || id;
   const estMods = () => (EST_MODS && EST_MODS.length ? EST_MODS : [MODULO]);
   // Catálogo de TODAS las agrupaciones autorizadas (un solo repertorio personal vale para todas)
   async function estCatalogoGlobal() {
     const mods = estMods(), cat = []; let reps = null, ok = false, err = '';
-    const resp = await Promise.all(mods.map(m => api('me_mis_repertorios', { modulo: m })));          // v6.2.0: en paralelo (antes, una agrupación tras otra)
+    const resp = await Promise.all(mods.map((m, k) => api('me_mis_repertorios', k === 0 && !EST.himnos ? { modulo: m, himnos: true } : { modulo: m })));          // v6.2.0: en paralelo (antes, una agrupación tras otra)
     for (let k = 0; k < mods.length; k++) {
       const m = mods[k], r = resp[k];
       if (!r || !r.ok) { if (!err) err = r && r.error; continue; }
-      ok = true; if (!reps) reps = r.repertorios || [];
+      ok = true; if (!reps) reps = r.repertorios || []; if (r.himnos && !EST.himnos) EST.himnos = ptHimnos(r.himnos);
       (r.catalogo || []).forEach(c => { EST.cat[m + '|' + c.idCancion] = c.titulo; cat.push({ idCancion: c.idCancion, titulo: c.titulo, modulo: m }); });
     }
     if (!ok) { log('Partituras: ' + textoError(err)); return null; }
@@ -7162,6 +7283,27 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
 
   /* ---- Un canto (v6.1.5): un solo canto del catálogo, de una agrupación habilitada para la persona; TODOS sus PDF y MP3 ---- */
   EST.uno = { mod: '', cat: {}, sel: null, url: '' };
+  /* ---- v7.18.0: los himnos se eligen en Partituras igual que en Práctica (Repertorio · Himnos · Todo) ---- */
+  EST.himnos = null;                                  // [{idCancion:'HIM-001', titulo:'Himno 1 · …', origen:'himnario', num, mp3, par}] (una sola vez; común a todas las agrupaciones)
+  const PT = { f: { uno: 'rep', cat: 'rep' } };
+  function ptHimnos(a) { return (a || []).map(h => ({ idCancion: 'HIM-' + ('000' + h[0]).slice(-3), titulo: 'Himno ' + h[0] + ' · ' + h[1], origen: 'himnario', num: h[0], mp3: !!h[2], par: !!h[3] })); }
+  function ptTituloHim(id) {
+    const n = +String(id).slice(4), h = (EST.himnos || []).filter(x => x.num === n)[0]; if (h) return h.titulo;
+    const c = (catalogo || []).filter(x => x.idCancion === id)[0]; if (c) return c.titulo;
+    const i = (HIM.indice || []).filter(x => x[0] === n)[0]; return i ? 'Himno ' + n + ' · ' + i[1] : 'Himno ' + n;
+  }
+  function ptChips() {
+    document.querySelectorAll('[data-pt-chips]').forEach(el => {
+      const d = el.dataset.ptChips, n = EST.himnos ? EST.himnos.length : 0;
+      el.innerHTML = [['rep', 'Repertorio'], ['him', '📖 Himnos' + (n ? ' (' + n + ')' : '')], ['todo', 'Todo']].map(x => '<button type="button" class="eb pt-chip' + (PT.f[d] === x[0] ? ' on' : '') + '" data-ptf="' + d + ':' + x[0] + '" aria-pressed="' + (PT.f[d] === x[0]) + '">' + x[1] + '</button>').join('');
+    });
+  }
+  function ptAvisoSinHimnos() { return EST.himnos ? '' : '<span class="pt-aviso">Los himnos todavía no llegaron del servidor. Si el aviso persiste, publique la última versión de Codigo.gs (Implementar → Administrar implementaciones → Nueva versión).</span>'; }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button[data-ptf]'); if (!b) return;
+    const p = b.dataset.ptf.split(':'); PT.f[p[0]] = p[1]; ptChips();
+    if (p[0] === 'uno') estUnoFiltrar(); else estFiltrarCat();
+  });
   // El nombre que se muestra es el que sigue al prefijo (ABC-001 - …); «Otro» nunca es nombre ni etiqueta.
   const estNombreRec = r => {
     const n = String(r.nombre || '').trim(); if (n && !/^otro$/i.test(n)) return n;
@@ -7176,7 +7318,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     $('uno-repro').classList.add('oculto');
   }
   async function estCargarUno() {
-    const mods = estMods(), U = EST.uno; himChips();
+    const mods = estMods(), U = EST.uno;
     if (mods.indexOf(U.mod) < 0) U.mod = mods.indexOf(MODULO) >= 0 ? MODULO : mods[0];
     const g = $('uno-grupos');
     g.className = mods.length > 1 ? 'est-seg' : '';
@@ -7187,36 +7329,25 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const m = U.mod;
     if (!U.cat[m]) {
       $('uno-lista').innerHTML = '<i class="uno-vacio">Cargando catálogo…</i>';
-      const r = await api('me_mis_repertorios', { modulo: m });
+      const r = await api('me_mis_repertorios', EST.himnos ? { modulo: m } : { modulo: m, himnos: true });
+      if (r && r.ok && r.himnos && !EST.himnos) EST.himnos = ptHimnos(r.himnos);
       if (!r || !r.ok) { $('uno-lista').innerHTML = '<div class="aviso">No se pudo leer el catálogo de ' + esc(nombreMod(m)) + ': ' + esc(textoError(r && r.error)) + '</div>'; return; }
       U.cat[m] = (r.catalogo || []).map(c => ({ idCancion: c.idCancion, titulo: c.titulo })); U.cat[m].forEach(c => { EST.cat[m + '|' + c.idCancion] = c.titulo; });
     }
-    if (U.mod === m) estUnoFiltrar();
-  }
-  /* v7.18.0 · Repertorio + himnario en una sola lista (pestañas Repertorio · Himnos · Todo), con el mismo aspecto de la lista de Práctica pero en tono verde azulado */
-  const estHimnos = () => (catalogo || []).filter(c => c.origen === 'himnario');
-  async function estHimnosListos() {
-    try { if (!catalogo.length) await cargarCatalogo(); await himIndiceCargar(); } catch (e) { }
-  }
-  function estMezcla(rep, q, f, m) {
-    const r = f === 'him' ? [] : rep.filter(c => himCoincide(c.titulo + ' ' + c.idCancion, '', q)).map(c => ({ idCancion: c.idCancion, titulo: c.titulo, modulo: c.modulo || m, him: false }));
-    const h = f === 'rep' ? [] : estHimnos().filter(c => himCoincide(c.titulo, c.num, q)).map(c => { EST.cat[m + '|' + c.idCancion] = c.titulo; return { idCancion: c.idCancion, titulo: c.titulo, modulo: m, him: true, num: c.num }; });
-    const nq = normBusq(q), num = /^\d+$/.test(nq), clave = c => normBusq(c.him ? String(c.titulo).replace(/^Himno \d+\s*·\s*/, '') : c.titulo);
-    if (f === 'him') h.sort((x, y) => x.num - y.num);
-    const out = r.concat(h);
-    if (f === 'todo' && !num) out.sort((x, y) => clave(x) < clave(y) ? -1 : clave(x) > clave(y) ? 1 : 0);
-    else if (num) out.sort((x, y) => ((y.him && String(y.num) === nq) ? 1 : 0) - ((x.him && String(x.num) === nq) ? 1 : 0));
-    return out;
+    ptChips(); if (U.mod === m) estUnoFiltrar();
   }
   function estUnoFiltrar() {
-    const U = EST.uno, f = HIM.f.uno, l = estMezcla((U.cat[U.mod] || []).map(c => ({ idCancion: c.idCancion, titulo: c.titulo, modulo: U.mod })), $('uno-buscar').value, f, U.mod);
-    $('uno-lista').innerHTML = l.length
-      ? l.map(c => '<div class="fila uno-f' + (c.him ? ' him' : '') + (U.sel === c.idCancion ? ' on' : '') + '"><span class="nombre">' + esc(c.titulo) + (c.him ? himBadges(c.num) : '') + '</span>'
-        + '<button type="button" class="btn-accent btn-small" data-est="uno-sel" data-cid="' + esc(c.idCancion) + '">🎼 Abrir</button></div>').join('')
-      : '<i class="uno-vacio">' + (f === 'him' ? (estHimnos().length ? 'Ningún himno coincide con la búsqueda.' : (himAviso() || 'Cargando himnos…')) : ((U.cat[U.mod] || []).length ? 'Ninguna canción coincide con la búsqueda.' : 'Este grupo no tiene canciones activas.')) + '</i>';
+    const U = EST.uno, f = PT.f.uno, hl = himListar((U.cat[U.mod] || []).concat(EST.himnos || []), $('uno-buscar').value, f).lista, aviso = f !== 'rep' ? ptAvisoSinHimnos() : '';
+    const fila = c => {
+      const him = c.origen === 'himnario';
+      return '<div class="uno-fila' + (U.sel === c.idCancion ? ' on' : '') + '"><span class="nom" title="' + esc(c.titulo) + '">' + (him ? '<b>' + c.num + '</b> · ' + esc(c.titulo.replace(/^Himno \d+\s*·\s*/, '')) : esc(c.titulo)) + '</span>'
+        + (him ? '<span class="meta">' + (c.mp3 ? '🎧' : '') + (c.par ? '🎼' : '') + '</span>' : '')
+        + '<button type="button" class="eb pt-abrir" data-est="uno-sel" data-cid="' + esc(c.idCancion) + '" aria-label="Ver recursos de ' + esc(c.titulo) + '">Ver ›</button></div>';
+    };
+    $('uno-lista').innerHTML = aviso + (hl.length
+      ? hl.slice(0, 400).map(fila).join('') + (hl.length > 400 ? '<i class="uno-vacio">Hay ' + hl.length + ' resultados: escriba más del nombre o el número para acotar.</i>' : '')
+      : '<i class="uno-vacio">' + ((U.cat[U.mod] || []).length || EST.himnos ? 'Nada coincide con la búsqueda.' : 'Este grupo no tiene canciones activas.') + '</i>');
   }
-  async function estUnoCambio() { if (HIM.f.uno !== 'rep') { await estHimnosListos(); himChips(); } if (!$('uno-buscar')) return; estUnoFiltrar(); }
-  async function estCatCambio() { if (HIM.f.cat !== 'rep') { await estHimnosListos(); himChips(); } estFiltrarCat(); }
   async function estUnoVer(id) {
     const U = EST.uno, m = U.mod; U.sel = id; estUnoFiltrar(); estUnoDetener();
     $('uno-det').classList.remove('oculto'); $('uno-det').querySelector('.uno-tit').textContent = estTit(m, id);
@@ -7230,7 +7361,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
       + (estParteRec(x) ? '<span class="par">' + esc(estParteRec(x)) + '</span>' : '') + '<button type="button" class="eb" data-est="' + acc + '" data-aid="' + esc(x.idArchivo) + '">' + rot + '</button>'
       + (PUEDE_DESCARGAR ? '<button type="button" class="eb" data-est="uno-desc" data-tipo="' + (x.tipo === 'MP3' ? 'mp3' : 'pdf') + '" data-aid="' + esc(x.idArchivo) + '" title="Descargar con marca de agua" aria-label="Descargar ' + esc(estNombreRec(x)) + '">⬇</button>' : '') + '</div>';
     $('uno-recs').innerHTML = '<h3>Partituras y letras (' + pdf.length + ')</h3>' + (pdf.length ? pdf.map(x => fila(x, '📄', 'uno-leer', 'Leer')).join('') : '<i class="uno-vacio">Sin PDF disponibles para usted.</i>')
-      + '<h3>Audios (' + mp3.length + ')</h3>' + (mp3.length ? mp3.map(x => fila(x, '🎧', 'uno-audio', '▶ Escuchar')).join('') : '<i class="uno-vacio">Sin audios disponibles para usted.</i>');
+      + '<h3>Audios (' + mp3.length + ')</h3>' + (mp3.length ? mp3.map(x => fila(x, '🎧', 'uno-audio', '▶ Escuchar')).join('') : '<i class="uno-vacio">Sin audios disponibles para usted.</i>')
+      + (r.origen === 'himnario' && !pdf.some(x => x.parteBase === 'CoroCompleto') ? '<span class="pt-aviso">🎼 La partitura de este himno todavía no está en la carpeta de los MP3 (debe llamarse «Himno ' + ('000' + r.num).slice(-3) + ' · Partitura completa.pdf»). Mientras tanto puede leer la letra.</span>' : '');
   }
   async function estUnoAudio(aid) {
     const U = EST.uno, id = U.sel; if (!id) return;
@@ -7354,15 +7486,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   /* ---- Mi set del catálogo (máximo 10 temas, una partitura por tema) ---- */
   async function estCargarCat() {
     const g = await estCatalogoGlobal(); if (!g) return;
-    EST.reps = g.reps; EST.catLista = g.cat; EST.catMulti = g.multi; if ($('est-buscar')) $('est-buscar').value = ''; himChips();
-    await estHimnosListos();          // v7.18.0: los himnos de un set guardado muestran su título y el catálogo puede ofrecerlos
+    EST.reps = g.reps; EST.catLista = g.cat; EST.catMulti = g.multi; if ($('est-buscar')) $('est-buscar').value = ''; ptChips();
     estFiltrarCat();
     estPintarReps(EST.rep ? EST.rep.idRepertorio : '');
   }
   const estNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  function estFiltrarCat() {          // buscador del catálogo: repertorio y/o himnos (pestañas), por título, sin acentos ni mayúsculas
-    const q = ($('est-buscar') || {}).value || '', previo = $('est-cat').value, l = estMezcla(EST.catLista || [], q, HIM.f.cat, MODULO);
-    $('est-cat').innerHTML = l.map(c => '<option value="' + esc(c.modulo + '|' + c.idCancion) + '">' + (c.him ? '📖 ' : '') + esc(c.titulo) + (EST.catMulti && !c.him ? ' · ' + esc(nombreMod(c.modulo)) : '') + '</option>').join('') || '<option value="">Sin resultados</option>';
+  function estFiltrarCat() {          // buscador del catálogo: repertorio, himnos o todo; por título o número, sin acentos ni mayúsculas
+    const previo = $('est-cat').value, f = PT.f.cat;
+    const base = (EST.catLista || []).concat((EST.himnos || []).map(h => Object.assign({}, h, { modulo: MODULO })));
+    const l = himListar(base, ($('est-buscar') || {}).value, f).lista;
+    $('est-cat').innerHTML = l.map(c => '<option value="' + esc(c.modulo + '|' + c.idCancion) + '">' + esc(c.titulo) + (EST.catMulti && c.origen !== 'himnario' ? ' · ' + esc(nombreMod(c.modulo)) : '') + '</option>').join('') || '<option value="">' + (f !== 'rep' && !EST.himnos ? 'Himnos no disponibles (publique la última versión de Codigo.gs)' : 'Sin resultados') + '</option>';
     if (previo && l.some(c => c.modulo + '|' + c.idCancion === previo)) $('est-cat').value = previo;
   }
   function estPintarReps(sel) {
@@ -7650,7 +7783,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   async function estDescargarOriginal() {
     if (!PUEDE_DESCARGAR) { log('Su cuenta no tiene permiso de descarga.'); return; }
     if (!EST.pdf || !EST.bytes) { log('Abra una partitura primero.'); return; }
-    await estEntregar('pdf', EST.bytes, EST.cancion, EST.mod, EST.cat[EST.mod + '|' + EST.cancion] || 'partitura');
+    await estEntregar('pdf', EST.bytes, EST.cancion, EST.mod, EST.cat[EST.mod + '|' + EST.cancion] || (esIdHim(EST.cancion) ? ptTituloHim(EST.cancion) : '') || 'partitura');
   }
   async function estUnoDescargar(aid, tipo) {
     const U = EST.uno, id = U.sel, m = U.mod; if (!id || !aid) return;
@@ -7659,7 +7792,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     log('Preparando la descarga…');
     const r = await api(tipo === 'mp3' ? 'mp3' : 'pdf', { idCancion: id, idArchivo: aid, modulo: m });
     if (!r || !r.ok) { log('No se pudo leer el archivo: ' + textoError(r && r.error)); return; }
-    await estEntregar(tipo === 'mp3' ? 'audio' : 'pdf', aBytes(r.base64), id, m, (EST.cat[m + '|' + id] || id) + (rec ? ' - ' + estNombreRec(rec) : ''));
+    await estEntregar(tipo === 'mp3' ? 'audio' : 'pdf', aBytes(r.base64), id, m, estTit(m, id) + (rec ? ' - ' + estNombreRec(rec) : ''));
   }
   async function estExportarPdf() {
     if (!EST.pdf || !EST.bytes) { log('Abra una partitura primero.'); return; }
@@ -7672,7 +7805,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
       const PL = await cargarPdfLib(), sil = await prepararMarca();
       const doc = await PL.PDFDocument.load(await estamparPdf(PL, EST.bytes, texto, sil), { ignoreEncryption: true }), fuente = await doc.embedFont(PL.StandardFonts.HelveticaBold), pgs = doc.getPages();
       Object.keys(EST.anot.pages).forEach(n => { const pg = pgs[Number(n) - 1]; if (pg) EST.anot.pages[n].forEach(s => estDibujarPdf(PL, pg, fuente, s, pg.getWidth(), pg.getHeight())); });
-      const base = soloLatin(EST.cat[EST.mod + '|' + EST.cancion] || 'partitura').replace(/[^A-Za-z0-9._ -]+/g, '_').slice(0, 50) || 'partitura';
+      const base = soloLatin(estTit(EST.mod, EST.cancion) === EST.cancion ? 'partitura' : estTit(EST.mod, EST.cancion)).replace(/[^A-Za-z0-9._ -]+/g, '_').slice(0, 50) || 'partitura';
       descargarBlob(new Blob([await doc.save()], { type: 'application/pdf' }), base + ' (anotada).pdf');
       log('PDF anotado listo, con marca de agua. El original no se modificó.');
     } catch (e) { log('No se pudo exportar: ' + e.message); }
@@ -8243,7 +8376,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
       const l0 = SON.pag[1] ? sonLtDe(1) : null, d0 = l0 ? sonConteo(ctx,l0) : 0;
       const fallback = sonSegmentosImpresos(d0 || base);
       segs = fallback.segs;
-      if (!segs.length) throw new Error('Se leyeron las páginas, pero no se encontraron notas con tiempo reproducible. Si la partitura es un escaneo (como las del himnario), Sonoro no puede leerla: use el MP3. Si es un PDF digital, revise la lectura musical.');
+      if (!segs.length) throw new Error('Se leyeron las páginas, pero no se encontraron notas con tiempo reproducible. Revisa el PDF o la lectura musical.');
       sonEstado('Aviso: no se pudo reconstruir toda la estructura de compases'+(errorEstructura?' ('+errorEstructura+')':'')+'; se reproducirá en orden de páginas.');
     }
     if (token !== SON.inicioToken) return;
@@ -8343,15 +8476,19 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     $('son-bpm').onchange = async e => { SON.bpm = Math.max(30, Math.min(220, +e.target.value || 0)); if (SON.tocando) sonDetener(); await sonPrepararPagina(); };
     return p;
   }
+  function sonSinNotasTexto(r) {          // v7.18.0: dice POR QUÉ no hay notas, en vez de un aviso genérico
+    if (r && !(r.pent || []).length) return 'Esta partitura es una imagen escaneada' + (esIdHim(EST.cancion) ? ' (así vienen las del himnario)' : '') + ': el Estudio Sonoro todavía solo lee partituras digitales (PDF con notas). Sí puede leerla, anotarla y escuchar el MP3.';
+    return 'No encontré notas legibles en esta página. Pruebe con otra página o con otra partitura del mismo canto.';
+  }
   async function sonAbrir() {
     if (!SONORO_OK || !EST.pdf) { lecAviso('Abra primero una partitura'); return; }
     SON.on = true; sonPanel().classList.remove('oculto'); $('est-lector').classList.add('son'); estHerramienta('mano'); lecMenu(false);
     sonEstado('Leyendo la página…'); const r = await sonPrepararPagina();
-    if (r && !r.notas.length) sonEstado('No encontré notas legibles en esta página: es una imagen escaneada (como las partituras del himnario). Sonoro solo lee PDF con notas digitales; para oír el himno use su MP3.');
+    if (r && !r.notas.length) sonEstado(sonSinNotasTexto(r));
     sonRepintar();
   }
   function sonCerrar() { sonDetener(); sonCantoOff(); const cc = $('son-cantar'); if (cc) cc.checked = false; sonMin(false); SON.on = false; SON.sel = null; const p = $('son-panel'); if (p) p.classList.add('oculto'); $('est-lector').classList.remove('son'); sonRepintar(); }
-  async function sonPaginaCambio() { if (!SON.on) return; if (SON.res && SON.pagN === EST.page && SON.tokN === EST.tok) { sonRepintar(); return; } if (SON.tocando) sonDetener(); SON.sel = null; SON.res = null; sonRepintar(); await sonPrepararPagina(); sonRepintar(); }
+  async function sonPaginaCambio() { if (!SON.on) return; if (SON.res && SON.pagN === EST.page && SON.tokN === EST.tok) { sonRepintar(); return; } if (SON.tocando) sonDetener(); SON.sel = null; SON.res = null; sonRepintar(); await sonPrepararPagina(); if (SON.res && !SON.res.notas.length) sonEstado(sonSinNotasTexto(SON.res)); sonRepintar(); }
   $('est-wrap').addEventListener('pointerdown', sonToque, true);
   const TQ = { n: 0, d: 0, t: null, orig: null };
   let undoT = 0;
@@ -8990,7 +9127,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   }
   function pintaBu(){
     var q=norm(($('pm-bu-q')||{}).value).trim(), out='';
-    var fs=[]; document.querySelectorAll('#bloque-mas .mn-grupo button[id]').forEach(function(b){
+    var fs=[]; document.querySelectorAll('#bloque-mas .mn-grupo button[id], #ev-gestion .mn-grupo button[id]').forEach(function(b){
       if(b.classList.contains('oculto')||b.id==='btn-tema') return;
       var t=(b.textContent||'').replace(/\s+/g,' ').trim(); if(!q||norm(t).indexOf(q)>=0) fs.push({id:b.id,t:t});
     });
@@ -9050,6 +9187,90 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrancar); else arrancar();
 })();
+</script>
+
+<script id="pm-tema-v3-js">
+/* Palermo Music · tema v3: selector de módulo en el encabezado, perfil/sesión en ventana, tira de la semana, buscador de Inicio y botones flotantes.
+   Solo presentación: no cambia permisos, funciones ni llamadas al servidor. Se apaga con «Usar diseño clásico» (html.pm2). */
+(function(){
+  var H=document.documentElement, B=document.body;
+  function $(i){return document.getElementById(i);}
+  function on(){return H.classList.contains('pm2');}
+  function pintaPill(){
+    var p=$('pm-mod'), t=$('pm-mod-t'); if(!p||!t) return;
+    var n=''; try{ n=(typeof MODULO!=='undefined'&&MODULO&&typeof nombreMod==='function')?nombreMod(MODULO):''; }catch(e){}
+    t.textContent=n||'Worship';
+    var varios=(window.__mods||[]).length>1; p.classList.toggle('pm-un',!varios); p.disabled=!varios;
+    p.setAttribute('aria-label',varios?'Módulo activo: '+t.textContent+'. Tocar para cambiar de módulo':'Módulo activo: '+t.textContent);
+  }
+  function encabezado(){
+    var h=document.querySelector('.header-container'); if(!h) return;
+    if(!$('pm-mod')){
+      var b=document.createElement('button'); b.type='button'; b.id='pm-mod';
+      b.innerHTML='<span id="pm-mod-t"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      h.insertBefore(b,$('pm-barra')||null);
+      b.addEventListener('click',function(){ if((window.__mods||[]).length>1){ var m=$('btn-modulo'); if(m) m.click(); } });
+    }
+    var a=$('pm-av');
+    if(a&&!a.dataset.v3){            // el avatar abre la ventana de sesión (versión, cambiar de módulo, cerrar sesión) en vez de ocupar espacio en el inicio
+      var n=a.cloneNode(true); n.dataset.v3='1'; a.parentNode.replaceChild(n,a);
+      n.setAttribute('aria-label','Mi sesión: versión, cambiar de módulo y cerrar sesión');
+      n.addEventListener('click',function(e){ e.stopPropagation(); B.classList.toggle('pm-perfil'); });
+    }
+    document.addEventListener('click',function(e){
+      if(!B.classList.contains('pm-perfil')) return;
+      if(e.target.closest('#card-sesion button')||!e.target.closest('#card-sesion')&&!e.target.closest('#pm-av')) B.classList.remove('pm-perfil');
+    });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') B.classList.remove('pm-perfil'); });
+    pintaPill();
+  }
+  /* semana a la vista (como la maqueta); tocar un día abre el calendario en ese día */
+  var DIAS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  function pintaTira(){
+    var c=$('cld'); if(!c) return;
+    var t=$('pm-tira'); if(!t){ t=document.createElement('div'); t.id='pm-tira'; t.setAttribute('role','group'); t.setAttribute('aria-label','Esta semana'); c.insertBefore(t,$('cld-cuerpo')); }
+    if(typeof hoyLocal!=='function'||typeof lunesDeTexto!=='function'||typeof sumaDias!=='function') return;
+    var hoy=hoyLocal(), l=lunesDeTexto(hoy), prox=''; try{ prox=(typeof iniEvento!=='undefined'&&iniEvento&&iniEvento.fecha)||''; }catch(e){}
+    var h=''; for(var i=0;i<7;i++){ var f=sumaDias(l,i), d=Number(String(f).slice(8,10));
+      h+='<button type="button" class="pm-d'+(f===hoy?' hoy':'')+(f===prox?' ev':'')+'" data-f="'+f+'" aria-label="'+DIAS[i]+' '+d+(f===prox?', hay un evento':'')+'"><span>'+DIAS[i]+'</span><b>'+d+'</b></button>'; }
+    t.innerHTML=h;
+    var cs=$('cld-sub'); if(cs&&!(typeof CAL!=='undefined'&&CAL.abierto)) cs.textContent='Esta semana';
+  }
+  function tiraClic(e){
+    var b=e.target.closest('.pm-d'); if(!b) return;
+    if(typeof CAL==='undefined') return;
+    CAL.ancla=b.dataset.f; if(typeof calModo==='function') calModo('dia');
+    if(!CAL.abierto){ var cab=$('cld-cab'); if(cab) cab.click(); } else if(typeof calendarioConsultar==='function') calendarioConsultar();
+  }
+  /* próximo evento: acceso directo al calendario */
+  function heroCal(){
+    var bs=document.querySelector('#ini-hero .botones'); if(!bs||$('pm-hero-cal')) return;
+    var b=document.createElement('button'); b.type='button'; b.id='pm-hero-cal'; b.className='btn-secondary'; b.textContent='🗓 Calendario ›';
+    b.addEventListener('click',function(){ var c=$('cld'); if(!c) return; if(typeof CAL!=='undefined'&&!CAL.abierto){ var cab=$('cld-cab'); if(cab) cab.click(); } c.scrollIntoView({behavior:'smooth',block:'center'}); });
+    bs.appendChild(b);
+  }
+  /* buscador del Inicio = buscador universal (en «Más» sigue filtrando las funciones del menú) */
+  function buscador(){
+    var q=$('mn-buscar'); if(!q||q.dataset.v3) return; q.dataset.v3='1';
+    function ph(){ q.placeholder=B.classList.contains('pm-mas')?'🔎 Buscar una función…':'Buscar una función, canción o persona…'; }
+    ph(); new MutationObserver(ph).observe(B,{attributes:true,attributeFilter:['class']});
+    q.addEventListener('focus',function(){ if(on()&&!B.classList.contains('pm-mas')){ q.blur(); var u=$('pm-bus'); if(u) u.click(); } });
+    document.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'&&on()&&B.classList.contains('pm-sesion')){ e.preventDefault(); var u=$('pm-bus'); if(u) u.click(); } });
+  }
+  /* los botones flotantes se apartan mientras se desplaza para no tapar lo que se lee */
+  function flotantes(){
+    var t=null; window.addEventListener('scroll',function(){ B.classList.add('pm-scroll'); clearTimeout(t); t=setTimeout(function(){ B.classList.remove('pm-scroll'); },450); },{passive:true});
+  }
+  function arrancar(){
+    encabezado(); pintaTira(); heroCal(); buscador(); flotantes();
+    var t=$('pm-tira'); if(t) t.addEventListener('click',tiraClic);
+    var m=$('menu'); if(m) new MutationObserver(function(){ pintaTira(); pintaPill(); encabezado(); }).observe(m,{attributes:true,attributeFilter:['class']});
+    var e=$('estado-sesion'); if(e) new MutationObserver(pintaPill).observe(e,{childList:true,characterData:true,subtree:true});
+    var ev=$('ini-ev-nombre'); if(ev) new MutationObserver(pintaTira).observe(ev,{childList:true,characterData:true,subtree:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrancar); else arrancar();
+})();
+
 </script>
 </body>
 </html>
