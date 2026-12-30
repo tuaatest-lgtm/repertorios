@@ -2011,8 +2011,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbyw_MRIVYgmRvfjwSHa_su_3Rvkira2KpVpMuq3XHIPa28CxxDAxnyANAkRxIOs3Jt0MQ/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.21.0';
-  const BUILD_PAGINA = 'página 2026-12-30 · burbuja restaurada';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.22.0';
+  const BUILD_PAGINA = 'página 2026-12-30 · seguridad y fecha de nacimiento';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -2155,6 +2155,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     EVENTO_SIN_CANTOS: 'El evento no tiene cantos para asignar presentadores.',
     PERIODO_INVALIDO: 'La fecha inicial no puede ser posterior a la final.'
   };
+  Object.assign(ERRORES, { FECHA_INVALIDA: 'Esa fecha no existe o es futura. Revise día, mes y año.', NACIMIENTO_YA_REGISTRADO: 'La fecha de nacimiento ya está registrada. Para cambiarla, pídaselo a un administrador.', DEMASIADAS_SOLICITUDES: 'Demasiadas acciones seguidas. Espere un minuto e intente de nuevo.', ERROR_INTERNO: 'Ocurrió un error en el servidor. Intente de nuevo; si continúa, avise al administrador.' });
   Object.assign(ERRORES, { NOMBRE_FUNCION_INVALIDO: 'Escriba un nombre de al menos 3 letras, sin los signos ; ni :', FUNCION_RESERVADA: 'Ese nombre está reservado para una voz o un cargo que ya existe.', FUNCION_EXISTENTE: 'Esa función ya existe.', DEMASIADAS_FUNCIONES_PROPIAS: 'Se alcanzó el máximo de funciones creadas.', FUNCION_NO_ENCONTRADA: 'No se encontró la función.', FUNCION_EN_USO_USUARIOS: 'No se puede archivar: hay músicos con esa función. Cámbieles la Parte primero.', FUNCION_EN_USO_ENSAMBLES: 'No se puede archivar: la usa un ensamble activo. Quítela del ensamble primero.', DESTINATARIO_INVALIDO: 'Hay correos con formato no válido.', SIN_DESTINATARIOS: 'Falta al menos un destinatario.',
     DEMASIADOS_DESTINATARIOS: 'Máximo 10 destinatarios por envío.', PDF_INVALIDO: 'El PDF generado no es válido. Vuelva a generar el informe.',
     PDF_MUY_GRANDE: 'El PDF es demasiado grande para enviarlo.', CUOTA_DIARIA_INSUFICIENTE: 'Se agotó la cuota diaria de correos de la cuenta remitente. Intente mañana o cambie de remitente.',
@@ -5019,6 +5020,12 @@ const INSTRUCTIVO = [
       ['✂ Separar las partituras del himnario (Himnario → Administrar)', 'Corta el PDF único del himnario en un PDF por himno. Se hace una vez, desde un computador; si se interrumpe, al repetirlo solo hace los que faltan.', 'Ejemplo: tras subir un HIMNARIO.pdf nuevo a la carpeta, vuelva a pulsarlo.', 'sincronizar'],
       ['Nombres de los MP3', 'La variante se toma de la carpeta real: lo que está en «cantados» se muestra CANTADO y lo que está en «instrumentales», INSTRUMENTAL. El archivo original no se toca.', 'Ejemplo: «025 - Nombre - INSTRUMENTAL».', 'sincronizar'],
       ['📋 Inventario y reporte de archivos (Más → Archivos de los himnos)', 'Revisa las carpetas sin modificar nada y baja dos tablas: todos los archivos con su clasificación y los himnos con varios candidatos (partitura o letra) para que revise cuál conservar. Los archivos sin clasificar solo los ve el administrador, marcados «⚠ SIN CLASIFICAR».', 'Ejemplo: tras subir audios nuevos, pulse Inventario y revise los casos señalados.', 'sincronizar']
+    ] },
+  { id: 'privacidad', t: 'Fecha de nacimiento y privacidad', i: '🔒', tab: 'mas', perm: null,
+    q: 'La app le pide su fecha de nacimiento una sola vez. Es un dato privado: nadie más la ve y solo sirve para aplicar protecciones especiales a menores.',
+    items: [
+      ['Escribir la fecha', 'Escriba día, mes (números) y año (4 cifras). Si no existe o es futura, la app se lo dice. Puede pulsar «Más tarde» y se le pedirá en otra sesión.', 'Ejemplo: 15 / 06 / 2012.'],
+      ['Cambiarla después', 'Una vez guardada solo un administrador puede cambiarla; cada cambio queda registrado sin mostrar el valor.', 'Ejemplo: si se equivocó, pídaselo a un administrador.']
     ] },
   { id: 'sesion', t: 'Sesión y notificaciones', i: '🔐', tab: 'mas', perm: null,
     q: 'Su sesión se conserva al actualizar la página (F5), al minimizar el navegador o al cambiar de pantalla en el celular. Se cierra solo si usted pulsa «Salir», si vence o si el administrador la revoca.',
@@ -8768,6 +8775,46 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   // Arranque: si hay una sesión guardada y vigente, entra sin volver a pedir Google
   if (SESION) { $('estado-sesion').textContent = 'Restaurando su sesión…'; mostrarGoogle(false); quienRobusto(); }
 </script>
+<style id="pm-nac-css">
+#nac-vel{position:fixed;inset:0;z-index:300;background:rgba(5,10,22,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#nac-vel[hidden]{display:none}
+#nac-caja{background:var(--card,#101a30);color:var(--tx,#fff);border:1px solid var(--bd,#26344D);border-radius:14px;max-width:420px;width:100%;padding:18px}
+#nac-caja h3{margin:0 0 6px}#nac-caja .nac-f{display:flex;gap:8px;margin:12px 0}
+#nac-caja input{min-height:44px;width:100%;font-size:16px;text-align:center}#nac-caja label{flex:1;font-size:13px}
+#nac-caja .botones{display:flex;gap:8px;flex-wrap:wrap}#nac-caja .botones button{min-height:44px;flex:1}
+#nac-msg{min-height:20px;color:#ffb4b4;font-size:14px}
+</style>
+<div id="nac-vel" hidden role="dialog" aria-modal="true" aria-labelledby="nac-t"><div id="nac-caja">
+  <h3 id="nac-t">Su fecha de nacimiento</h3>
+  <p class="aviso">Se pide una sola vez. Es un dato privado: solo se usa para saber si corresponde aplicar protecciones especiales y no se muestra a otras personas.</p>
+  <div class="nac-f"><label>Día<input id="nac-d" inputmode="numeric" maxlength="2" placeholder="15" autocomplete="bday-day"></label><label>Mes<input id="nac-m" inputmode="numeric" maxlength="2" placeholder="06" autocomplete="bday-month"></label><label>Año<input id="nac-a" inputmode="numeric" maxlength="4" placeholder="2012" autocomplete="bday-year"></label></div>
+  <div id="nac-msg" role="alert"></div>
+  <div class="botones"><button class="btn-primary" id="nac-ok" type="button">Guardar</button><button class="btn-secondary" id="nac-luego" type="button">Más tarde</button></div>
+</div></div>
+<script id="pm-nac-js">
+/* v7.22.0 · C-21: se pide la fecha de nacimiento solo si falta (el servidor valida la fecha real y guarda AAAA-MM-DD en una hoja privada). */
+(function () {
+  var pedida = false, v = function (i) { return document.getElementById(i); };
+  function cerrar() { v('nac-vel').hidden = true; }
+  async function revisar() {
+    if (pedida || typeof api !== 'function' || typeof SESION === 'undefined' || !SESION) return;
+    var m = v('menu'); if (!m || m.classList.contains('oculto')) return;
+    try { if (sessionStorage.getItem('pm_nac_luego')) return; } catch (e) {}
+    pedida = true; var r = await api('perfil_nacimiento_estado');
+    if (r && r.ok && !r.tiene) { v('nac-msg').textContent = ''; v('nac-vel').hidden = false; setTimeout(function () { v('nac-d').focus(); }, 50); }
+  }
+  v('nac-luego').onclick = function () { try { sessionStorage.setItem('pm_nac_luego', '1'); } catch (e) {} cerrar(); };
+  v('nac-ok').onclick = async function () {
+    var d = v('nac-d').value.trim(), mo = v('nac-m').value.trim(), a = v('nac-a').value.trim();
+    if (!/^\d{1,2}$/.test(d) || !/^\d{1,2}$/.test(mo) || !/^\d{4}$/.test(a)) { v('nac-msg').textContent = 'Escriba día y mes con números y el año con 4 cifras.'; return; }
+    v('nac-ok').disabled = true; var r = await api('perfil_nacimiento_guardar', { dia: +d, mes: +mo, anio: +a }); v('nac-ok').disabled = false;
+    if (r && r.ok) { cerrar(); if (typeof lecAviso === 'function') try { lecAviso('Fecha guardada'); } catch (e) {} }
+    else v('nac-msg').textContent = (r && r.error && (ERRORES[r.error] || r.error)) || 'No se pudo guardar. Intente de nuevo.';
+  };
+  var m = v('menu'); if (m) new MutationObserver(function () { setTimeout(revisar, 800); }).observe(m, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(revisar, 2500);
+})();
+</script>
 <script id="pm-sesion-guardia">
 /* v7.21.0 · C-19 — Guardia de sesión. No toca la seguridad: el servidor sigue validando cada petición; el cierre explícito, el vencimiento y la revocación siguen pidiendo Google. */
 (function () {
@@ -9555,4 +9602,3 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
 </script>
 </body>
 </html>
-
