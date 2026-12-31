@@ -2033,7 +2033,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   const API_URL = 'https://script.google.com/macros/s/AKfycbyw_MRIVYgmRvfjwSHa_su_3Rvkira2KpVpMuq3XHIPa28CxxDAxnyANAkRxIOs3Jt0MQ/exec';
 
   const VERSION_SERVIDOR_ESPERADA = 'v7.22.1';
-  const BUILD_PAGINA = 'página 2026-12-30 · seguridad y fecha de nacimiento';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const BUILD_PAGINA = 'página 2026-12-31 · rendimiento (medición y caché de lecturas)';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -2380,7 +2380,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       if (typeof ajustarBloques === 'function') ajustarBloques();
       if (typeof chIniciarInsignia === 'function') chIniciarInsignia();
       if (typeof pushIniciar === 'function') pushIniciar();
-      if (typeof pyActualizarInsignia === 'function') pyActualizarInsignia();
+      if (permisos.programar && typeof pyActualizarInsignia === 'function') pyActualizarInsignia();      // v7.23.0: Proyectos y Tareas solo desde Editor: no se pide a quien no lo verá
       const sinCalent = !permisos.programar && r.clasificacion && r.clasificacion.tipo === 'instrumentista';     // el calentamiento vocal no aplica a instrumentistas
       document.querySelector('#tabbar .tab[data-tab="calentar"]').classList.toggle('oculto', !!sinCalent);
       GUIA_ACTIVA = r.guiaActiva !== false; INSTR_PERSONAL_OFF = !!r.instructivoOff; pintarToggleGuia();
@@ -8837,6 +8837,58 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   };
   var m = v('menu'); if (m) new MutationObserver(function () { setTimeout(revisar, 800); }).observe(m, { attributes: true, attributeFilter: ['class'] });
   setTimeout(revisar, 2500);
+})();
+</script>
+<script id="pm-rendimiento">
+/* v7.23.0 · Rendimiento (diseño: 00_DOCUMENTACION/PLAN_RENDIMIENTO.md)
+ * 1) Lecturas repetidas: caché breve en memoria + una sola petición en vuelo para las consultas de SOLO LECTURA de la lista blanca. Cualquier otra acción
+ *    (escritura o desconocida) vacía la caché, el cambio de persona la vacía y la caché NUNCA guarda errores ni datos de permisos.
+ * 2) Medición: Web Vitals del dispositivo (FCP, LCP, CLS, tareas largas, INP aproximado) y contadores de caché, añadidos al informe de «Rendimiento».
+ * Nada de esto se envía a ningún sitio. */
+(function () {
+  var LECTURAS = { listar_canciones_catalogo: 45000, calentamientos_biblioteca: 120000, himnario_indice: 120000, himno_letras: 120000, eventos_agrupaciones: 45000, popup_inicio: 60000, calendario_listar: 30000, listar_eventos: 30000 };
+  var NEUTRAS = /^(quien|chat_|push_|estudio_registrar|actividad_apertura|perfil_nacimiento_estado|descarga_estado|latido|mis_estadisticas|proy_resumen|tarea_listar|inicio_datos|participacion_pendiente)/;
+  var cache = {}, vuelo = {}, usuario = '', ST = { hits: 0, miss: 0, dedupe: 0, borradas: 0 };
+  var clon = function (o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; } };
+  function vaciar() { var n = Object.keys(cache).length; if (n) ST.borradas += n; cache = {}; }
+  var original = api;
+  api = async function (accion, extra, reintento) {
+    var ttl = LECTURAS[accion];
+    if (!ttl || reintento) {
+      var r0 = await original(accion, extra, reintento);
+      if (accion === 'cerrar_sesion') { vaciar(); usuario = ''; }
+      else if (accion === 'quien') { var u = r0 && r0.ok ? String(r0.email || '') : ''; if (u && usuario && u !== usuario) vaciar(); if (u) usuario = u; }
+      else if (!NEUTRAS.test(accion)) vaciar();                    // escritura o acción desconocida: lo guardado deja de ser fiable
+      return r0;
+    }
+    var k = accion + '|' + (typeof MODULO === 'string' ? MODULO : '') + '|' + JSON.stringify(extra || {});
+    var c = cache[k]; if (c && Date.now() - c.t < ttl) { ST.hits++; return clon(c.r); }
+    if (vuelo[k]) { ST.dedupe++; return clon(await vuelo[k]); }
+    ST.miss++;
+    var gen = ST.borradas;
+    vuelo[k] = original(accion, extra, reintento);
+    try { var r = await vuelo[k]; if (r && r.ok && gen === ST.borradas) cache[k] = { t: Date.now(), r: clon(r) }; return clon(r); }
+    finally { delete vuelo[k]; }
+  };
+  /* --- Web Vitals del dispositivo --- */
+  var V = { fcp: null, lcp: null, cls: 0, tareasLargas: 0, msTareasLargas: 0, inp: null, ttfb: null };
+  try {
+    var nav = performance.getEntriesByType('navigation')[0]; if (nav) V.ttfb = Math.round(nav.responseStart);
+    new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (e.name === 'first-contentful-paint') V.fcp = Math.round(e.startTime); }); }).observe({ type: 'paint', buffered: true });
+    new PerformanceObserver(function (l) { var a = l.getEntries(); if (a.length) V.lcp = Math.round(a[a.length - 1].startTime); }).observe({ type: 'largest-contentful-paint', buffered: true });
+    new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (!e.hadRecentInput) V.cls += e.value; }); }).observe({ type: 'layout-shift', buffered: true });
+    new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { V.tareasLargas++; V.msTareasLargas += Math.round(e.duration); }); }).observe({ type: 'longtask', buffered: true });
+    new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (e.interactionId && (V.inp === null || e.duration > V.inp)) V.inp = Math.round(e.duration); }); }).observe({ type: 'event', durationThreshold: 40, buffered: true });
+  } catch (e) { /* navegador sin estas medidas: el informe dirá n/d */ }
+  function lineas() {
+    var f = function (x, u) { return x === null ? 'n/d' : x + (u || ''); };
+    var dom = document.getElementsByTagName('*').length;
+    return 'vitals: FCP ' + f(V.fcp, ' ms') + ' · LCP ' + f(V.lcp, ' ms') + ' · CLS ' + V.cls.toFixed(3) + ' · INP~ ' + f(V.inp, ' ms') + ' · TTFB ' + f(V.ttfb, ' ms') + ' · tareas largas ' + V.tareasLargas + ' (' + V.msTareasLargas + ' ms) · nodos DOM ' + dom + '\n' +
+      'cache_lecturas: aciertos ' + ST.hits + ' · fallos ' + ST.miss + ' · compartidas en vuelo ' + ST.dedupe + ' · entradas vaciadas ' + ST.borradas;
+  }
+  var textoOrig = rendimientoTexto, pintarOrig = rendimientoPintar;
+  rendimientoTexto = function () { return textoOrig().replace('\naccion\t', '\n' + lineas() + '\naccion\t'); };
+  rendimientoPintar = function () { pintarOrig(); var t = document.getElementById('rend-tabla'); if (t) t.insertAdjacentHTML('afterbegin', '<div class="aviso" style="white-space:pre-line;">' + lineas().replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</div>'); };
 })();
 </script>
 <script id="pm-sesion-guardia">
