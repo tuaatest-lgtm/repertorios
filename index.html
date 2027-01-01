@@ -3,15 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script id="pm-vitals">
-/* v7.21.0 · Mide en ESTE dispositivo cómo carga la página (FCP, LCP, CLS, INP aproximado y tiempo bloqueado). Solo en memoria: no se envía a ningún sitio. Se ve en Más → Rendimiento. */
-(function(){var V=window.__pmV={fcp:0,lcp:0,cls:0,inp:0,tbt:0,largas:0};function o(t,f,x){try{new PerformanceObserver(function(l){l.getEntries().forEach(f)}).observe(Object.assign({type:t,buffered:true},x||{}))}catch(e){}}
-o('paint',function(e){if(e.name==='first-contentful-paint')V.fcp=Math.round(e.startTime)});
-o('largest-contentful-paint',function(e){V.lcp=Math.round(e.startTime)});
-o('layout-shift',function(e){if(!e.hadRecentInput)V.cls=+(V.cls+e.value).toFixed(3)});
-o('longtask',function(e){V.largas++;V.tbt+=Math.max(0,Math.round(e.duration-50))});
-o('event',function(e){if(e.interactionId&&e.duration>V.inp)V.inp=Math.round(e.duration)},{durationThreshold:40});})();
-</script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icono-192.png">
   <meta name="theme-color" content="#6a4cf0">
@@ -266,6 +257,27 @@ o('event',function(e){if(e.interactionId&&e.duration>V.inp)V.inp=Math.round(e.du
     .cal-video { width:100%; aspect-ratio:16/9; border:0; border-radius:var(--r); margin-top:8px; background:#000; display:block; }
   </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script id="pm-dialogos">
+  /* v7.19.1 · Avisos y confirmaciones propios de la app (reemplazan alert() y confirm() del navegador): mismo aspecto en todo dispositivo, botones de 44 px, texto escapado, Esc = cancelar. */
+  (function () {
+    var cola = [], abierto = false;
+    function estilo() { if (document.getElementById('pm-dlg-css')) return; var s = document.createElement('style'); s.id = 'pm-dlg-css';
+      s.textContent = '#pm-dlg{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,4,14,.72)}#pm-dlg .pm-d-caja{background:var(--s2,#20243a);color:var(--tx,#f2f3fb);border:1px solid var(--bd,#2f3556);border-radius:14px;max-width:420px;width:100%;max-height:80vh;overflow:auto;padding:18px;box-shadow:0 10px 30px rgba(3,4,14,.55)}#pm-dlg .pm-d-t{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.45;margin:0 0 14px}#pm-dlg .pm-d-b{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#pm-dlg button{min-height:44px;min-width:96px;padding:8px 16px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;border:1px solid var(--bd,#2f3556);background:var(--s3,#2a2f4a);color:var(--tx,#f2f3fb)}#pm-dlg button.pm-d-ok{background:#2563eb;border-color:#2563eb;color:#fff}';
+      document.head.appendChild(s); }
+    function mostrar() {
+      if (abierto || !cola.length || !document.body) return; abierto = true; estilo(); var it = cola.shift(), previo = document.activeElement;
+      var d = document.createElement('div'); d.id = 'pm-dlg'; var c = document.createElement('div'); c.className = 'pm-d-caja'; c.setAttribute('role', it.conf ? 'alertdialog' : 'dialog'); c.setAttribute('aria-modal', 'true'); c.setAttribute('aria-label', it.conf ? 'Confirmación' : 'Aviso');
+      var p = document.createElement('p'); p.className = 'pm-d-t'; p.textContent = String(it.msg == null ? '' : it.msg); var b = document.createElement('div'); b.className = 'pm-d-b';
+      function cerrar(v) { document.removeEventListener('keydown', tecla, true); if (d.parentNode) d.parentNode.removeChild(d); abierto = false; try { if (previo && previo.focus) previo.focus(); } catch (e) { } if (it.res) it.res(v); mostrar(); }
+      function tecla(e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(false); } else if (e.key === 'Tab') { var bs = c.querySelectorAll('button'); if (!bs.length) return; var a = document.activeElement, k = Array.prototype.indexOf.call(bs, a); e.preventDefault(); bs[(k + (e.shiftKey ? bs.length - 1 : 1)) % bs.length].focus(); } }
+      var ok = document.createElement('button'); ok.type = 'button'; ok.className = 'pm-d-ok'; ok.textContent = it.conf ? 'Aceptar' : 'Entendido'; ok.onclick = function () { cerrar(true); };
+      if (it.conf) { var no = document.createElement('button'); no.type = 'button'; no.textContent = 'Cancelar'; no.onclick = function () { cerrar(false); }; b.appendChild(no); }
+      b.appendChild(ok); c.appendChild(p); c.appendChild(b); d.appendChild(c); document.body.appendChild(d); document.addEventListener('keydown', tecla, true); (it.conf ? ok : ok).focus();
+    }
+    window.confirmar = function (msg) { return new Promise(function (res) { cola.push({ msg: msg, conf: true, res: res }); mostrar(); }); };
+    window.alert = function (msg) { cola.push({ msg: msg, conf: false }); mostrar(); };
+  })();
+  </script>
 <style id="pm-colores">
 /* Navegación por color (Pantone aprox.): 2728 C eventos · 354 C ensayo · 1585 C calentamientos · 2665 C estudio · 3125 C catálogo · 7548 C estadísticas · 7421 C administración · 7545 C inicio */
 :root{--c-eventos:#0047BB;--c-ensayo:#00B140;--c-calent:#FF6A13;--c-estudio:#7D55C7;--c-catalogo:#00AEC7;--c-stats:#FFC72C;--c-admin:#651D32;--c-inicio:#425563;--sec:var(--c-inicio)}
@@ -512,6 +524,17 @@ html.pm2{
 }
 html.pm2 body{background:radial-gradient(900px 420px at 85% -10%,rgba(37,99,235,.14),transparent 65%),#0A0F1E;background-attachment:fixed}
 /* Cabecera compacta */
+html.pm2 .header-container{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#0D162B;border:1px solid #1E293B;border-bottom:1px solid #1E293B;border-radius:16px;box-shadow:var(--pm-sh)}
+html.pm2 .header-container #logo{height:40px!important;max-width:40vw}
+html.pm2 .header-container h2{font-size:16px!important;line-height:1.1}
+html.pm2 .header-container span{font-size:11px!important;color:#8B9BB4!important}
+html.pm2 #pm-barra{display:none;margin-left:auto;gap:6px;align-items:center}
+html.pm2 body.pm-sesion #pm-barra{display:flex}
+html.pm2 #pm-barra button{position:relative;width:40px;height:40px;min-height:40px;margin:0;padding:0;border-radius:12px;background:#121A2E;border:1px solid #1E293B;color:#C7D2E6;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+html.pm2 #pm-barra button svg{width:20px;height:20px}
+html.pm2 #pm-barra button:hover{border-color:#2563EB;color:#fff}
+html.pm2 #pm-barra .pm-n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#EF4444;color:#fff;font-size:10px;line-height:16px;text-align:center;padding:0 3px;display:none}
+html.pm2 #pm-barra .pm-av{font-weight:700;font-size:13px;background:#2563EB;border-color:#2563EB;color:#fff}
 /* Tarjetas */
 html.pm2 .card{background:#121A2E;border:1px solid #1E293B;border-radius:16px;box-shadow:var(--pm-sh)}
 html.pm2 .inicio-hola{background:transparent}
@@ -579,23 +602,32 @@ html.pm2 #pm-bu .pm-v{padding:18px;color:#8B9BB4;text-align:center}
 #vista-estudio .est-claro button.pt-abrir{flex:none;min-height:44px;min-width:64px;background:#7c3aed;color:#fff;border-color:#a78bfa}
 #vista-estudio .est-claro .pt-aviso{display:block;margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(124,58,237,.14);border:1px solid #4c3a8c;color:#e6defd;font-size:13px}
 </style>
-<style id="pm-cabezote">
-/* v7.20.0 · BANNER: una sola franja negra (#000, el negro del fondo del logo) de borde a borde, sin recuadros ni degradados.
-   Logo, título y leyenda al 210 % del tamaño original (v7.20.1: 30 % menos que el 300 % de la v7.20.0; 84 px / 20 px / 13 px → 176 / 42 / 27) con tope proporcional en pantallas pequeñas.
-   No contiene lupa, campana ni iniciales; los mensajes llegan por la burbuja 💬 y el buscador está en Inicio. */
-html.pm2 .header-container,.header-container{background:#000!important;border:0!important;border-radius:0!important;box-shadow:0 0 0 100vmax #000!important;
-  clip-path:inset(0 -100vmax);flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:clamp(8px,2vw,24px);padding:22px 16px 8px;margin:-14px 0 14px;min-width:0;box-sizing:border-box}
-.header-container>div{min-width:0;flex:1 1 auto}
-.header-container #logo{height:clamp(59px,16.8vw,176px)!important;max-width:31vw!important;width:auto;object-fit:contain;background:transparent;border:0;flex:0 0 auto;display:block}
-.header-container .ban-t{margin:0;color:#fff;font-size:clamp(17px,4.3vw,42px);line-height:1.05;font-weight:800;letter-spacing:.2px;overflow-wrap:anywhere}
-.header-container .ban-s{display:block;margin-top:4px;color:var(--accent);font-size:clamp(10px,2.2vw,27px);line-height:1.15;overflow-wrap:anywhere}
-</style>
 <style id="pm-tema-v3">
 /* ===== Palermo Music · tema v3 (capa aditiva sobre pm-tema-v2; todo bajo html.pm2) =====
    Encabezado compacto con selector de módulo, inicio ordenado como la maqueta, pestaña Eventos completa. Solo presentación. */
 /* fuera del diseño moderno (modo clásico) los elementos nuevos no se muestran */
-#pm-tira,#pm-hero-cal{display:none}
+#pm-mod,#pm-tira,#pm-hero-cal{display:none}
 /* --- Encabezado: módulo activo, búsqueda, avisos y perfil; la sesión y la versión pasan a una ventana que abre el avatar --- */
+html.pm2 .header-container{gap:8px;padding:8px 10px}
+html.pm2 .header-container>div>span{display:none}
+html.pm2 .header-container h2{white-space:nowrap}
+html.pm2 #pm-mod{display:none;align-items:center;gap:6px;max-width:150px;min-height:36px;margin:0 0 0 2px;padding:0 10px;border-radius:12px;background:#121A2E;border:1px solid #26344D;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+html.pm2 body.pm-sesion #pm-mod{display:inline-flex}
+html.pm2 #pm-mod #pm-mod-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.pm2 #pm-mod svg{width:14px;height:14px;flex:0 0 auto;color:#8B9BB4}
+html.pm2 #pm-mod.pm-un{cursor:default}html.pm2 #pm-mod.pm-un svg{display:none}
+html.pm2 #pm-barra{gap:6px}
+html.pm2 #pm-barra button{width:38px;height:38px;min-height:38px}
+html.pm2 body.pm-sesion #card-sesion{display:none}
+html.pm2 body.pm-sesion.pm-perfil #card-sesion{display:block;position:fixed;z-index:85;top:62px;left:12px;right:12px;max-width:420px;margin:0 0 0 auto;box-shadow:0 20px 50px -18px #000;border-color:#26344D;font-size:13px}
+@media (max-width:430px){
+  html.pm2 .header-container h2{font-size:14px!important}
+  html.pm2 .header-container #logo{height:32px!important;max-width:34px}
+  html.pm2 #pm-mod{max-width:104px;padding:0 8px}
+  html.pm2 #pm-barra button{width:34px;height:34px;min-height:34px;border-radius:10px}
+  html.pm2 #pm-barra{gap:4px}
+  html.pm2 .header-container{gap:6px;padding:8px}
+}
 /* --- Inicio: lo esencial, en el orden de la maqueta (próximo evento · buscador · para ti · proyectos · calendario · mensajes) --- */
 html.pm2 body:not(.pm-mas) #bloque-mas .mn-grupo:not(#mn-parati):not(#mn-proy):not(#mn-chat):not(#mn-himnario):not(.pm-abre){display:none}
 html.pm2 body:not(.pm-mas) #pm-rol{display:none}
@@ -614,7 +646,8 @@ html.pm2 #btn-proy::after{content:'Ver mis tareas  \203A';position:absolute;righ
 html.pm2 #mn-chat .menu-grid{display:block}
 html.pm2 #mn-chat #btn-chat{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;text-align:left}
 html.pm2 #mn-chat #btn-chat::after{content:'\203A';margin-left:auto;font-size:22px;color:#8B9BB4}
-html.pm2 #mn-chat #btn-push{margin-top:8px;width:auto;min-height:44px}
+html.pm2 #mn-chat #btn-push{margin-top:8px;width:100%}
+#btn-push{display:none!important}   /* v7.21.0 · C-14: el botón «Avisos en este dispositivo» del menú era redundante; queda el aviso con «Activar avisos» (permiso de notificaciones) */
 /* calendario compacto: tira de la semana */
 html.pm2 #cld{margin:10px 0}
 html.pm2 #pm-tira{display:none;gap:6px;padding:0 12px 12px}
@@ -655,32 +688,65 @@ html.pm2 #lista-eventos .fila>button{flex:1 1 auto;min-height:44px}
 html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
 
 </style>
-<style id="pm-botones">
-/* v7.20.0 · ESTÁNDAR DE BOTONES Y CONTROLES: compactos, en fila, con el ancho de su contenido y salto de línea automático.
-   Nunca barras de ancho completo para opciones equivalentes; el área táctil se conserva en 44 px sin estirar el botón. */
-.botones{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start}
-.botones>button,.botones>a{width:auto;flex:0 1 auto;min-width:44px;max-width:100%;min-height:44px;margin:0;padding:8px 14px}
-/* v7.20.1 · «Próximo evento» (incluido «Calendario ›») vuelve a la disposición de la v7.19.0 */
-.hero .botones>button{flex:1;min-width:140px;width:auto;max-width:none;min-height:44px;margin:0;padding:12px 14px}
-.ch-dest button{border-radius:999px;background:var(--s2);color:var(--tx);border:1px solid var(--bd);font-weight:600}
-.ch-dest button[aria-pressed="true"]{background:var(--a);color:var(--ona);border-color:var(--a)}
-#ch-redactar-p textarea{margin:8px 0}
-#ch-acciones{margin:4px 0}
+<style id="pm-tema-v4">
+/* v7.20.0 · calendario semanal por jornadas */
+.jr{display:flex;flex-direction:column;gap:6px}
+.jr-fila{display:grid;grid-template-columns:40px 1fr;gap:6px;align-items:start}
+.jr-dia{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;border-radius:10px;background:var(--s2);border:1px solid var(--bd);line-height:1.1}
+.jr-dia b{font-size:12px}.jr-dia span{font-size:12px;color:var(--mu)}
+.jr-fila.hoy .jr-dia{border-color:var(--p);background:rgba(37,99,235,.2)}
+.jr-barra{position:relative;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--s)}
+.jr-segs{position:absolute;inset:0;display:flex}
+.jr-seg{flex:1 1 0;border-left:1px solid var(--bd);position:relative;min-width:0}.jr-seg:first-child{border-left:0}
+.jr-seg i{position:absolute;top:1px;left:3px;font-size:9px;color:var(--mu);font-style:normal}
+.jr-evs{position:absolute;inset:0}
+.jr-ev{all:unset;box-sizing:border-box;position:absolute;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:2px 6px;border-radius:7px;font-size:11px;font-weight:600;color:#fff;background:var(--p);cursor:pointer;border:1px solid rgba(255,255,255,.25)}
+.jr-ev.cld-ens{background:#0e7490}.jr-ev.cld-gcal{background:#475569}.jr-ev.cld-per{background:#7c3aed}
+.jr-ev.ci{border-top-left-radius:0;border-bottom-left-radius:0}.jr-ev.cf{border-top-right-radius:0;border-bottom-right-radius:0}
+.jr-ev:focus-visible{outline:2px solid #fff}
+.jr-ahora{position:absolute;top:0;bottom:0;width:2px;background:#ef4444;pointer-events:none}
+.jr-jor{font-size:11px;color:var(--mu);margin:2px 2px 0}
+.jr-fuera{font-size:11px;color:var(--mu);margin:2px 2px 0}.jr-fuera .cld-chip{margin:2px 2px 0 0}
+/* destinatarios del mensaje */
+#ch-dest{border:1px solid var(--bd);border-radius:12px;padding:10px;margin:8px 0;background:var(--s2)}
+#ch-dest .chd-tit{margin:8px 0 2px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--mu)}
+#ch-dest .chd-op{display:flex;gap:10px;align-items:center;min-height:44px;padding:4px 6px;border-radius:10px;cursor:pointer}
+#ch-dest .chd-op:hover{background:rgba(37,99,235,.14)}
+#ch-dest .chd-op input{width:20px;height:20px;margin:0;flex:0 0 auto}
+#ch-dest .chd-op small{display:block;color:var(--mu);font-size:12px}
+#ch-dest textarea{width:100%;box-sizing:border-box;margin:8px 0}
+/* C-02: un solo acceso a las comunicaciones = la burbuja, que aparece cuando hay mensajes sin leer */
+html.pm2 #pm-not{display:none!important}
+html.pm2 body:not(.pm-mas) #mn-chat{display:none!important}
+/* v7.21.1: la burbuja vuelve a estar siempre disponible; con mensajes pendientes se resalta */
+html.pm2 #chat-fab.pm-pend{box-shadow:0 0 0 3px rgba(255,255,255,.18),0 6px 16px rgba(0,0,0,.4)}
+html.pm2 #chat-popup .cp-f button,html.pm2 #chat-popup #cp-luego{display:none!important}
+html.pm2 #chat-fab-c{position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);max-width:62vw;padding:6px 10px;border-radius:999px;background:#0D162B;border:1px solid #26344D;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px -8px #000;pointer-events:none}
+/* C-04: la tira de la semana ya no hace falta: el calendario semanal es la tercera sección de Inicio */
+html.pm2 #pm-tira{display:none!important}
 </style>
+<script id="pm-sesion-temprano">/* v7.21.0 · C-19: si hay sesión guardada, la pantalla de Google no se muestra ni un instante (se pone antes de que cargue el script grande). */
+try { var _s = null; try { _s = localStorage.getItem('pm_sesion'); } catch (e) {} if (!_s) { try { _s = sessionStorage.getItem('ls_pm_sesion'); } catch (e) {} } if (_s) document.documentElement.classList.add('pm-resto'); } catch (e) {}
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+</script>
+<style>html.pm-resto #g-boton{display:none!important}</style>
 </head>
 <body>
 
   <div class="header-container">
-    <img id="logo" src="logo-palermo.png" alt="Palermo Music" onerror="window.logoSiguiente?logoSiguiente(this):(this.style.display='none')">
+    <img id="logo" src="logo-palermo.png" alt="" style="height:112px;max-width:45vw;width:auto;object-fit:contain;" onerror="window.logoSiguiente?logoSiguiente(this):(this.style.display='none')">
     <div>
-      <h2 class="ban-t">Palermo Music</h2>
-      <span class="ban-s">Sistema de Repertorios y Ensayo</span>
+      <h2 style="margin:0;font-size:20px;">Palermo Music</h2>
+      <span style="font-size:13px;color:var(--accent);">Sistema de Repertorios y Ensayo</span>
     </div>
   </div>
 
   <!-- Inicio de sesión -->
   <div class="card" id="card-sesion" style="text-align:center;">
-    <div id="g-boton" style="display:flex;justify-content:center;min-height:44px"></div>
+    <div id="g_id_onload"
+         data-client_id="397160158654-gtoftldvnl46amfdhbjucg844h5o4e2m.apps.googleusercontent.com"
+         data-callback="manejarCredencial" data-auto_select="false" data-auto_prompt="false"></div>
+    <div class="g_id_signin" id="g-boton" data-type="standard" data-size="large" data-theme="outline"></div>
     <div id="estado-sesion" class="aviso" role="status" aria-live="polite">Inicie sesión con su cuenta de Google.</div>
     <button class="btn-primary btn-small oculto" id="btn-reintentar" type="button" style="margin-top:8px;">↻ Reintentar conexión</button>
     <button class="btn-secondary btn-small oculto" id="btn-modulo" style="margin-top:8px;">🔀 Cambiar de módulo</button>
@@ -716,6 +782,25 @@ html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
       <div class="botones" id="ini-en-botones"></div>
     </div>
     <div class="aviso oculto" id="ini-ensayos"></div>
+    <div class="menu-tit oculto">Accesos</div>
+    <div class="menu-grid oculto">
+      <button class="btn-accent" id="btn-biblioteca">🎧 Práctica personal</button>
+      <button class="btn-primary" id="btn-eventos">📅 Eventos Programados y Repertorio</button>
+      <button class="btn-primary oculto" id="btn-estudio" type="button">🎼 Estudio Musical</button>   <!-- v6.1.2: fuera de la superficie (su función vive en la pestaña Partituras de la barra inferior) -->
+    </div>
+    <div id="bloque-mas">
+      <div class="mn-busca"><input id="mn-buscar" type="search" placeholder="🔎 Buscar una función…" aria-label="Buscar una función del menú" autocomplete="off" maxlength="40"><div id="mn-vacio" class="aviso oculto">No hay funciones con ese texto.</div></div>
+      <section class="mn-grupo" id="mn-parati"><div class="menu-tit">Para ti</div>
+      <div class="menu-grid">
+        <button class="btn-primary" id="btn-stats" type="button"><span class="mn-i" aria-hidden="true">📈</span><span class="mn-t"><b>Mi estadística</b><small>Tu avance y tu participación</small></span></button>
+        <button class="btn-secondary" id="btn-frecuencia" type="button"><span class="mn-i" aria-hidden="true">📊</span><span class="mn-t"><b>Cantos más usados</b><small>Frecuencia e histórico</small></span></button>
+        <button class="btn-secondary" id="btn-reportes" type="button"><span class="mn-i" aria-hidden="true">💬</span><span class="mn-t"><b>Tu opinión <span id="ins-opinion" class="insignia oculto" aria-live="polite"></span></b><small>Sugerencias y reportes</small></span></button>
+        <button class="btn-secondary" id="btn-qr" type="button"><span class="mn-i" aria-hidden="true">📶</span><span class="mn-t"><b>Wi-Fi de la iglesia</b><small>Código QR para conectarse</small></span></button>
+      </div></section>
+      <section class="mn-grupo" id="mn-proy"><div class="menu-tit">Proyectos y tareas</div>
+      <div class="menu-grid">
+        <button class="btn-primary oculto" id="btn-proy" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">✅</span><span class="mn-t"><b>Proyectos y tareas <span id="ins-proy" class="insignia oculto" aria-live="polite"></span></b><small>Objetivos, tareas, responsables y cargos</small></span></button>
+      </div></section>
     <div class="card cld" id="cld">
       <button class="cld-cab" id="cld-cab" type="button" aria-expanded="false" aria-controls="cld-cuerpo"><span>🗓 Calendario de música</span><small id="cld-sub">Toque para ver</small><i aria-hidden="true">▾</i></button>
       <div id="cld-cuerpo" class="oculto">
@@ -732,37 +817,19 @@ html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
         <div id="cld-detalle" class="oculto"></div>
       </div>
     </div>
-    <div class="menu-tit oculto">Accesos</div>
-    <div class="menu-grid oculto">
-      <button class="btn-accent" id="btn-biblioteca">🎧 Práctica personal</button>
-      <button class="btn-primary" id="btn-eventos">📅 Eventos Programados y Repertorio</button>
-      <button class="btn-primary oculto" id="btn-estudio" type="button">🎼 Estudio Musical</button>   <!-- v6.1.2: fuera de la superficie (su función vive en la pestaña Partituras de la barra inferior) -->
-    </div>
-    <div id="bloque-mas">
-      <div class="mn-busca"><input id="mn-buscar" type="search" placeholder="🔎 Buscar una función…" aria-label="Buscar una función del menú" autocomplete="off" maxlength="40"><div id="mn-vacio" class="aviso oculto">No hay funciones con ese texto.</div></div>
-      <section class="mn-grupo" id="mn-parati"><div class="menu-tit">Para ti</div>
-      <div class="menu-grid">
-        <button class="btn-primary" id="btn-stats" type="button"><span class="mn-i" aria-hidden="true">📈</span><span class="mn-t"><b>Mi estadística</b><small>Tu avance y tu participación</small></span></button>
-        <button class="btn-secondary" id="btn-frecuencia" type="button"><span class="mn-i" aria-hidden="true">📊</span><span class="mn-t"><b>Cantos más usados</b><small>Frecuencia e histórico</small></span></button>
-        <button class="btn-secondary" id="btn-reportes" type="button"><span class="mn-i" aria-hidden="true">💬</span><span class="mn-t"><b>Tu opinión <span id="ins-opinion" class="insignia oculto" aria-live="polite"></span></b><small>Sugerencias y reportes</small></span></button>
-        <button class="btn-secondary" id="btn-qr" type="button"><span class="mn-i" aria-hidden="true">📶</span><span class="mn-t"><b>Wi-Fi de la iglesia</b><small>Código QR para conectarse</small></span></button>
-      </div></section>
-      <section class="mn-grupo oculto" id="mn-proy" data-rol="programa"><div class="menu-tit">Proyectos y tareas</div>
-      <div class="menu-grid">
-        <button class="btn-primary" id="btn-proy" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">✅</span><span class="mn-t"><b>Proyectos y tareas <span id="ins-proy" class="insignia oculto" aria-live="polite"></span></b><small>Objetivos, tareas, responsables y cargos</small></span></button>
-      </div></section>
       <section class="mn-grupo" id="mn-chat"><div class="menu-tit">Mensajes</div>
       <div class="menu-grid">
         <button class="btn-primary" id="btn-chat" type="button"><span class="mn-i" aria-hidden="true">✉</span><span class="mn-t"><b>Mensajes <span id="ins-chat" class="insignia oculto" aria-live="polite"></span></b><small>Chat del equipo y conversaciones 1 a 1</small></span></button>
-        <button class="btn-accent btn-small oculto" id="btn-push" type="button">🔔 Autorizar notificaciones</button>
+        <button class="btn-secondary oculto" id="btn-push" type="button"><span class="mn-i" aria-hidden="true">🔔</span><span class="mn-t"><b>Avisos en este dispositivo</b><small>Recibe un aviso cuando te escriban</small></span></button>
       </div></section>
-            <section class="mn-grupo" id="mn-cont"><div class="menu-tit">Repertorio y contenido</div>
+      <section class="mn-grupo" id="mn-cont"><div class="menu-tit">Repertorio y contenido</div>
       <div id="actualizar-res" class="aviso oculto" style="text-align:left;"></div>
       <div class="menu-grid">
         <button class="btn-secondary oculto" id="btn-clasif" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🏷️</span><span class="mn-t"><b>Clasificar repertorio</b><small>Propósito y energía</small></span></button>
         <button class="btn-secondary oculto" id="btn-calent" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🎙</span><span class="mn-t"><b>Calentamientos</b><small>Cargar y archivar</small></span></button>
         <button class="btn-dark oculto" id="btn-actualizar" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">🔄</span><span class="mn-t"><b>Actualizar contenido</b><small>Traer lo nuevo de Drive</small></span></button>
         <button class="btn-dark oculto" id="btn-sync" data-rol="sync" type="button"><span class="mn-i" aria-hidden="true">🔄</span><span class="mn-t"><b>Sincronizar catálogo</b><small>Recursos y partituras</small></span></button>
+        <button class="btn-secondary oculto" id="btn-himnario" data-rol="sync" type="button"><span class="mn-i" aria-hidden="true">📖</span><span class="mn-t"><b>Archivos de los himnos</b><small>Revisar, clasificar y separar partituras</small></span></button>
         <button class="btn-secondary oculto" id="btn-publicidad" data-rol="publicidad" type="button"><span class="mn-i" aria-hidden="true">🖼️</span><span class="mn-t"><b>Subir publicidad</b><small>Imágenes del inicio</small></span></button>
       </div></section>
       <section class="mn-grupo" id="mn-admin"><div class="menu-tit">Administración</div>
@@ -778,8 +845,6 @@ html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
       </div></section>
       <section class="mn-grupo" id="mn-diag"><details class="mn-det"><summary>🩺 Diagnóstico y herramientas técnicas</summary>
       <div class="menu-grid">
-        <button class="btn-secondary oculto" id="btn-push-diag" type="button"><span class="mn-i" aria-hidden="true">🔔</span><span class="mn-t"><b>Estado de los avisos</b><small>Este dispositivo (y difusión para administradores)</small></span></button>
-        <button class="btn-secondary oculto" id="btn-himnario" data-rol="sync" type="button"><span class="mn-i" aria-hidden="true">📖</span><span class="mn-t"><b>Himnos: fuente y reporte</b><small>Sincronizar con Drive y archivos repetidos</small></span></button>
         <button class="btn-secondary oculto" id="btn-sync-previa" data-rol="sync" type="button"><span class="mn-i" aria-hidden="true">🔎</span><span class="mn-t"><b>Vista previa de sincronización</b><small>No cambia nada</small></span></button>
         <button class="btn-secondary oculto" id="btn-sync-diag" data-rol="sync" type="button"><span class="mn-i" aria-hidden="true">🩺</span><span class="mn-t"><b>Diagnóstico del catálogo</b><small>Pestañas, columnas y Drive</small></span></button>
         <button class="btn-secondary oculto" id="btn-rendimiento" data-rol="gestionar" type="button"><span class="mn-i" aria-hidden="true">⏱</span><span class="mn-t"><b>Rendimiento</b><small>De esta sesión</small></span></button>
@@ -994,19 +1059,6 @@ html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
     <div id="py-msg" class="aviso" aria-live="polite"></div>
   </div>
 
-  <div id="nac-modal" class="oculto" role="dialog" aria-modal="true" aria-labelledby="nac-t" style="position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px">
-    <div class="card" style="max-width:380px;width:100%;margin:0">
-      <h3 id="nac-t">🎂 Tu fecha de nacimiento</h3>
-      <div class="aviso">Se pide una sola vez. Es privada: no aparece en listados ni la ve otra persona. Sirve para aplicar las protecciones que correspondan a cada edad.</div>
-      <div class="botones" style="align-items:flex-end">
-        <label style="flex:0 0 72px">Día<input id="nac-d" type="text" inputmode="numeric" maxlength="2" placeholder="15" autocomplete="bday-day"></label>
-        <label style="flex:0 0 72px">Mes<input id="nac-m" type="text" inputmode="numeric" maxlength="2" placeholder="06" autocomplete="bday-month"></label>
-        <label style="flex:0 0 96px">Año<input id="nac-a" type="text" inputmode="numeric" maxlength="4" placeholder="2012" autocomplete="bday-year"></label>
-      </div>
-      <div id="nac-msg" class="aviso" aria-live="polite"></div>
-      <div class="botones"><button class="btn-primary btn-small" id="nac-ok" type="button">Guardar</button><button class="btn-secondary btn-small" id="nac-luego" type="button">Más tarde</button></div>
-    </div>
-  </div>
   <div id="push-banner" class="oculto" role="dialog" aria-label="Avisos en este dispositivo"><b id="pb-t"></b><div class="aviso" id="pb-d"></div>
     <div class="botones"><button class="btn-primary btn-small" id="pb-si" type="button">🔔 Activar avisos</button><button class="btn-secondary btn-small" id="pb-luego" type="button">Ahora no</button><button class="btn-secondary btn-small" id="pb-no" type="button">No volver a preguntar</button></div></div>
   <div id="push-panel" class="oculto" role="dialog" aria-label="Avisos en este dispositivo"><div class="pp-caja">
@@ -1028,16 +1080,17 @@ html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
     <div id="ch-ayuda-caja" class="oculto aviso" style="padding:6px 12px;max-height:30vh;overflow:auto;"></div>
     <div class="ch-cuerpo">
       <div id="ch-lista-pant">
-        <div class="aviso" id="ch-mod-nota" style="margin:0 0 6px"></div>
         <input type="search" id="ch-filtro" placeholder="🔎 Buscar en el chat…" maxlength="40" autocomplete="off" aria-label="Buscar en el chat">
-        <div class="botones" id="ch-acciones"><button class="btn-accent btn-small" id="ch-redactar" type="button">✉ Nuevo mensaje</button><button class="btn-secondary btn-small" id="ch-nuevo" type="button">➕ Chat 1 a 1</button></div>
-        <div id="ch-redactar-p" class="oculto" role="group" aria-label="Redactar un mensaje">
-          <div class="aviso" style="margin:6px 0 2px">Para: elige uno o varios destinatarios</div>
-          <div id="ch-dest" class="botones ch-dest"></div>
-          <textarea id="ch-dest-texto" rows="3" maxlength="1000" placeholder="Escribe el mensaje…" aria-label="Mensaje para los destinatarios"></textarea>
-          <div class="botones"><button class="btn-primary btn-small" id="ch-dest-enviar" type="button">Enviar</button><button class="btn-secondary btn-small" id="ch-dest-x" type="button">Cerrar</button></div>
-          <div id="ch-dest-res" class="aviso" aria-live="polite" style="white-space:pre-wrap"></div>
+        <button class="btn-primary btn-small" id="ch-nuevo-msg" type="button">✉ Nuevo mensaje (elegir destinatarios)</button>
+        <div id="ch-dest" class="oculto">
+          <b>Para:</b>
+          <div id="ch-dest-lista" role="group" aria-label="Destinatarios del mensaje"></div>
+          <div id="ch-dest-resumen" class="aviso" aria-live="polite"></div>
+          <textarea id="ch-dest-texto" rows="3" maxlength="1000" placeholder="Escribe el mensaje…" aria-label="Texto del mensaje"></textarea>
+          <div class="botones"><button class="btn-primary btn-small" id="ch-dest-enviar" type="button">Enviar</button><button class="btn-secondary btn-small" id="ch-dest-x" type="button">Cancelar</button></div>
+          <div id="ch-dest-res" class="aviso" aria-live="polite" style="white-space:pre-wrap;"></div>
         </div>
+        <button class="btn-secondary btn-small" id="ch-nuevo" type="button">➕ Nuevo chat</button>
         <div id="ch-contactos" class="oculto"><input type="search" id="ch-buscar-c" maxlength="40" autocomplete="off" placeholder="Buscar persona…" aria-label="Buscar persona"><div id="ch-lista-c"></div></div>
         <div id="ch-lista"></div>
       </div>
@@ -1060,17 +1113,17 @@ html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
     </div>
   </div>
   <div id="chat-popup" class="oculto" role="alertdialog" aria-labelledby="cp-t"><div class="cp-cab"><b id="cp-t">✉ Tienes mensajes nuevos</b><button class="btn-secondary" id="cp-x" type="button" aria-label="Cerrar aviso">✕</button></div><div id="cp-lista"></div>
-    <div class="botones"><button class="btn-primary btn-small" id="cp-ver" type="button">Abrir mensajes</button><button class="btn-secondary btn-small" id="cp-luego" type="button">Más tarde</button></div></div>
+    <div class="botones"><button class="btn-primary btn-small" id="cp-ver" type="button">Abrir mensaje</button><button class="btn-secondary btn-small" id="cp-luego" type="button">Más tarde</button></div></div>
   <div id="chat-visor" class="oculto" role="dialog" aria-label="Imagen ampliada"><img id="chat-visor-img" alt="Imagen del chat"><button class="btn-secondary btn-small" id="chat-visor-x" type="button">✕ Cerrar</button></div>
 
   <div class="card oculto" id="vista-himnario">
-    <h3>📖 Himnos: fuente y reporte (administración)</h3>
-    <div class="aviso">Los himnos se estudian y se programan como cualquier canto (Práctica, Partituras, eventos y sets): no hay un módulo aparte. Aquí solo se administra de dónde salen sus archivos. No se borra ni se modifica nada en las carpetas de Drive.</div>
-    <input type="search" id="hi-buscar" class="oculto" aria-hidden="true" tabindex="-1"><div id="hi-lista" class="oculto"></div>
-    <details id="hi-admin" class="oculto hi-adm" open><summary><b>⚙ Administrar himnos y MP3</b></summary>
+    <h3>📖 Himnario</h3>
+    <div class="aviso">Escriba el número o el nombre. «Ensayar» abre el himno igual que cualquier canto: MP3 en «Audio» y la letra o la partitura en «Partitura o letra» (🎼 marca los himnos que ya tienen partitura). Uso interno de la congregación.</div>
+    <input type="search" id="hi-buscar" placeholder="Número o nombre del himno…" autocomplete="off" maxlength="60">
+    <div id="hi-lista"></div>
+    <details id="hi-admin" class="oculto hi-adm"><summary><b>⚙ Administrar himnario y MP3</b></summary>
       <div class="aviso">Solo quien puede sincronizar el catálogo. Todo queda registrado en «Cambios».</div>
       <div class="botones"><button class="btn-secondary btn-small" data-hi-ad="estado" type="button">🔎 Ver estado</button>
-        <button class="btn-accent btn-small" data-hi-ad="reporte" type="button">📋 Reporte de archivos repetidos</button>
         <button class="btn-secondary btn-small" data-hi-ad="sembrar" type="button">🧱 Crear/completar la hoja «Himnario»</button></div>
       <label for="hi-ad-texto">Enlaces de MP3 (una línea por himno: número, espacio y enlace https o de Drive)</label>
       <textarea id="hi-ad-texto" rows="5" placeholder="108 https://sitio.org/audio/108.mp3"></textarea>
@@ -1082,6 +1135,9 @@ html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
         <button class="btn-secondary btn-small" data-hi-ad="parar" type="button">⏹ Parar</button></div>
       <div class="botones"><button class="btn-secondary btn-small" data-hi-ad="respaldo" type="button">📦 Respaldo del himnario (JSON en Drive)</button>
         <button class="btn-danger btn-small" data-hi-ad="restaurar" type="button">♻ Restaurar desde la copia interna</button></div>
+      <div class="aviso">Partituras: el PDF «HIMNARIO….pdf» de la carpeta de los himnos se corta en un PDF por himno (hágalo desde un computador; tarda unos minutos y se puede repetir: solo hace los que faltan).</div>
+      <div class="botones"><button class="btn-accent btn-small" data-hi-ad="partituras" type="button">✂ Separar las partituras del himnario</button><button class="btn-secondary btn-small" data-hi-ad="inventario" type="button">📋 Inventario y reporte de archivos</button></div>
+      <div class="aviso">El inventario es <b>solo lectura</b>: revisa las carpetas, clasifica cada archivo (CANTADO / INSTRUMENTAL según su carpeta; PARTITURA COMPLETA; LETRA) y baja dos tablas (CSV): el inventario completo y los casos con varios candidatos. No borra ni modifica nada.</div>
       <div id="hi-ad-res" class="hi-res" aria-live="polite"></div>
     </details>
   </div>
@@ -1090,7 +1146,6 @@ html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
   <div class="card oculto" id="vista-rendimiento">
     <h3>⏱ Rendimiento de esta sesión</h3>
     <div class="aviso">Mide cuánto tarda cada consulta al servidor <b>desde este dispositivo y esta conexión</b>, desde que abrió la app. Los datos no se envían a ningún sitio. Úselo en su teléfono con datos móviles para saber cómo lo vive un usuario real. p50 = tiempo típico; p95 = los casos lentos.</div>
-    <div id="rend-vitals" class="aviso"></div>
     <div id="rend-tabla" style="overflow-x:auto;"></div>
     <div class="botones" style="flex-wrap:wrap;"><button class="btn-secondary btn-small" id="rend-copiar" type="button">Copiar informe</button><button class="btn-secondary btn-small" id="rend-cerrar" type="button">Cerrar</button></div>
   </div>
@@ -1426,32 +1481,12 @@ html.pm2 #lista-eventos .fila .acc-ens{flex:1 1 100%}
   .cld-ahora { position:absolute; left:0; right:0; height:0; border-top:2px solid #EF4444; z-index:2; pointer-events:none; } .cld-ahora::before { content:''; position:absolute; left:-4px; top:-5px; width:8px; height:8px; border-radius:4px; background:#EF4444; }
   #cld-detalle { margin-top:8px; padding:8px 10px; border:1px solid var(--bd); border-radius:8px; } .cld-desc { white-space:pre-wrap; font-size:13px; margin:4px 0; }
 </style>
-<style id="pm-jornadas">
-/* v7.20.2 · calendario semanal por jornadas (diseño de la v7.22.0) */
-.jr{display:flex;flex-direction:column;gap:6px}
-.jr-fila{display:grid;grid-template-columns:40px 1fr;gap:6px;align-items:start}
-.jr-dia{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;border-radius:10px;background:var(--s2);border:1px solid var(--bd);line-height:1.1}
-.jr-dia b{font-size:12px}.jr-dia span{font-size:12px;color:var(--mu)}
-.jr-fila.hoy .jr-dia{border-color:var(--p);background:rgba(37,99,235,.2)}
-.jr-barra{position:relative;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--s)}
-.jr-segs{position:absolute;inset:0;display:flex}
-.jr-seg{flex:1 1 0;border-left:1px solid var(--bd);position:relative;min-width:0}.jr-seg:first-child{border-left:0}
-.jr-seg i{position:absolute;top:1px;left:3px;font-size:9px;color:var(--mu);font-style:normal}
-.jr-evs{position:absolute;inset:0}
-.jr-ev{all:unset;box-sizing:border-box;position:absolute;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:2px 6px;border-radius:7px;font-size:11px;font-weight:600;color:#fff;background:var(--p);cursor:pointer;border:1px solid rgba(255,255,255,.25)}
-.jr-ev.cld-ens{background:#0e7490}.jr-ev.cld-gcal{background:#475569}.jr-ev.cld-per{background:#7c3aed}
-.jr-ev.ci{border-top-left-radius:0;border-bottom-left-radius:0}.jr-ev.cf{border-top-right-radius:0;border-bottom-right-radius:0}
-.jr-ev:focus-visible{outline:2px solid #fff}
-.jr-ahora{position:absolute;top:0;bottom:0;width:2px;background:#ef4444;pointer-events:none}
-.jr-jor{font-size:11px;color:var(--mu);margin:2px 2px 0}
-.jr-fuera{font-size:11px;color:var(--mu);margin:2px 2px 0}.jr-fuera .cld-chip{margin:2px 2px 0 0}
-</style>
 <style id="pm-obsidian">
 /* 1. Tokens: se reasignan las variables que ya usa toda la app, así cada pantalla hereda el estilo */
 :root{
   --bg-canvas:#090A0F; --bg-sidebar:#0E1017; --bg-surface:#131620; --bg-elevated:#1A1E2C; --bg-overlay:rgba(19,22,32,.85);
   --border-hairline:rgba(255,255,255,.07); --border-highlight:rgba(255,255,255,.14); --inner-specular:inset 0 1px 0 0 rgba(255,255,255,.06);
-  --accent-primary:#3B82F6; --accent-hover:#2563EB; --accent-soft:rgba(59,130,246,.14); --accent-border:rgba(59,130,246,.35);
+  --accent-primary:#2563EB; --accent-hover:#1D4ED8; --accent-soft:rgba(59,130,246,.14); --accent-border:rgba(59,130,246,.35);
   --accent-glow:radial-gradient(circle at 50% 0%, rgba(59,130,246,.15), transparent 70%);
   --text-primary:#F8FAFC; --text-secondary:#94A3B8; --text-muted:#64748B;
   --status-success:#10B981; --status-success-bg:rgba(16,185,129,.12); --status-warning:#F59E0B; --status-warning-bg:rgba(245,158,11,.12); --status-danger:#EF4444; --status-danger-bg:rgba(239,68,68,.12);
@@ -1672,15 +1707,14 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     <h3>Usuarios</h3>
     <div class="usr-tabs"><button type="button" class="btn-small btn-primary" data-usr-tab="gestion">🛠️ Integrantes</button><button type="button" class="btn-small btn-secondary oculto" data-usr-tab="registro" data-rol="admin">📝 Registro y pendientes</button></div>
     <div id="gu-resumen" class="aviso"></div>
-    <div id="gu-modulos" class="card oculto" style="margin:0 0 8px;"></div>
-    <details id="est-admin" class="oculto est-claro gu-fila" data-rol="admin" style="margin:0 0 8px"><summary><b>📄 Acceso a partituras</b></summary>
-      <div class="aviso" style="color:#243048">Quién puede leer, anotar y estudiar partituras (en Partituras y en la lectura de cada canto o himno). Solo administradores.</div>
-      <label class="est-sw"><input type="checkbox" id="est-instr"> Habilitar a todos los instrumentistas</label>
-      <label class="est-sw"><input type="checkbox" id="est-global"> Habilitar a todos los usuarios</label>
-      <div class="est-row"><input type="text" id="est-correo" placeholder="correo@ejemplo.com" aria-label="Correo de la persona">
-        <button class="eb" data-est="dar" type="button">Habilitar</button><button class="eb" data-est="quitar" type="button">Retirar</button></div>
+    <details id="est-admin" class="gu-fila oculto" style="margin:0 0 8px;"><summary><b>🎼 Acceso a partituras</b> <small>(quién puede usar el estudio de partituras)</small></summary><div class="gu-edit">
+      <label class="est-sw" style="display:flex;gap:8px;align-items:center;min-height:44px;"><input type="checkbox" id="est-instr"> Habilitar a todos los instrumentistas</label>
+      <label class="est-sw" style="display:flex;gap:8px;align-items:center;min-height:44px;"><input type="checkbox" id="est-global"> Habilitar a todos los usuarios</label>
+      <div class="botones"><input type="text" id="est-correo" placeholder="correo@ejemplo.com" aria-label="Correo de la persona">
+        <button class="btn-secondary btn-small" data-est="dar" type="button">Habilitar</button><button class="btn-secondary btn-small" data-est="quitar" type="button">Retirar</button></div>
       <div id="est-autorizados" style="font-size:13px;margin-top:4px"></div>
-    </details>
+    </div></details>
+    <div id="gu-modulos" class="card oculto" style="margin:0 0 8px;"></div>
     <details class="gu-fila" id="gu-nuevo"><summary><b>➕ Agregar integrante a este módulo</b></summary><div class="gu-edit">
       <label for="gu-n-correo">Correo de Google</label><input type="email" id="gu-n-correo" placeholder="nombre@gmail.com" autocomplete="off">
       <label for="gu-n-nombre">Nombre (solo si es una persona nueva)</label><input type="text" id="gu-n-nombre" maxlength="80">
@@ -1998,8 +2032,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbxc0lynOsXJYq50Ch5oPkwraFyr6YOehiJA71qgVUx7Hyr06XDzec8yRr3dJdNaF48ZmQ/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.21.0';
-  const BUILD_PAGINA = 'página 2026-12-31 · rendimiento: consultas de arranque en lote';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.22.1';
+  const BUILD_PAGINA = 'página 2026-12-30 · seguridad y fecha de nacimiento';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -2012,17 +2046,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   /* ---- Persistencia local (sesión propia y estado de trabajo) ---- */
   // v6.1.0: la sesión y la agrupación se guardan en DOS lugares (localStorage y sessionStorage): si el navegador bloquea o limpia uno
   // (ventanas integradas, modo privado, ahorro de memoria), la recarga al cambiar de agrupación no obliga a iniciar sesión otra vez.
-  /* v7.20.0 · la sesión (y el módulo) se guardan en TRES lugares: localStorage, sessionStorage y una cookie de este mismo sitio (Secure, SameSite=Strict, 90 días,
-     limitada a la carpeta de la app). Si el navegador limpia uno (iOS, ahorro de memoria, modo privado), se recupera del otro. El token sigue siendo el firmado por el servidor,
-     que lo valida en cada petición: la cookie no concede nada por sí sola. Cerrar sesión borra los tres. */
-  const CK_CLAVES = ['pm_sesion', 'pm_modulo'], CK_RUTA = location.pathname.replace(/[^\/]*$/, '') || '/';
-  const ckGet = k => { try { const m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; } };
-  const ckSet = (k, v) => { try { document.cookie = k + '=' + encodeURIComponent(v) + '; Max-Age=' + (90 * 86400) + '; Path=' + CK_RUTA + '; SameSite=Strict' + (location.protocol === 'https:' ? '; Secure' : ''); } catch (e) {} };
-  const ckDel = k => { try { document.cookie = k + '=; Max-Age=0; Path=' + CK_RUTA + '; SameSite=Strict'; } catch (e) {} };
-  const lsGet = k => { let v = null; try { v = localStorage.getItem(k); } catch (e) {} if (v == null) { try { v = sessionStorage.getItem('ls_' + k); } catch (e) {} }
-    if (v == null && CK_CLAVES.indexOf(k) >= 0) { v = ckGet(k); if (v != null) { try { localStorage.setItem(k, v); } catch (e) {} } } return v; };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} try { sessionStorage.setItem('ls_' + k, v); } catch (e) {} if (CK_CLAVES.indexOf(k) >= 0) ckSet(k, v); };
-  const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('ls_' + k); } catch (e) {} if (CK_CLAVES.indexOf(k) >= 0) ckDel(k); };
+  const lsGet = k => { let v = null; try { v = localStorage.getItem(k); } catch (e) {} if (v == null) { try { v = sessionStorage.getItem('ls_' + k); } catch (e) {} } return v; };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} try { sessionStorage.setItem('ls_' + k, v); } catch (e) {} };
+  const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} try { sessionStorage.removeItem('ls_' + k); } catch (e) {} };
   let SESION = lsGet('pm_sesion') || null;     // token de sesión emitido por el servidor (sin vencimiento práctico)
   let ultimoContacto = Date.now();
   const ESTADO_CLAVE = 'pm_estado', RESTAURAR_HORAS = 24 * 30;
@@ -2067,8 +2093,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     PROYECTO_NO_ENCONTRADO: 'Ese proyecto ya no existe.', TAREA_NO_ENCONTRADA: 'Esa tarea ya no existe.', CARGO_NO_ENCONTRADO: 'Ese cargo ya no existe.', NOMBRE_VACIO: 'Escribe un nombre.',
     PROYECTO_REPETIDO: 'Ya existe un proyecto con ese nombre.', DEMASIADOS_PROYECTOS: 'Se alcanzó el máximo de proyectos (200). Archiva o ajusta alguno.', DEMASIADAS_TAREAS: 'Ese proyecto ya tiene el máximo de tareas (300).',
     FECHA_NO_VALIDA: 'La fecha no es válida.', DATOS_NO_VALIDOS: 'Los datos enviados no son válidos.',
-    FECHA_NO_VALIDA: 'La fecha no es válida (revisa día, mes y año; no puede ser futura).', YA_REGISTRADA: 'Tu fecha de nacimiento ya está registrada. Para corregirla, pide ayuda a un administrador.', USUARIO_NO_ENCONTRADO: 'No se encontró la cuenta.',
-    CANAL_NO_DISPONIBLE: 'Esa conversación no está disponible para tu cuenta.', DESTINO_NO_DISPONIBLE: 'Alguno de los destinatarios ya no está disponible para tu cuenta. Revisa la lista.', AYUDA_NO_ES_DESTINO: 'AYUDA responde aquí mismo; no se envía a nadie.', DEMASIADOS_DESTINOS: 'Elegiste demasiados destinos a la vez.', SIN_PERMISO: 'Tu perfil no permite esta función.', TEXTO_MUY_LARGO: 'El mensaje es demasiado largo (máximo 1000 caracteres).', MENSAJE_VACIO: 'Escribe un mensaje o graba un audio.',
+    CANAL_NO_DISPONIBLE: 'Esa conversación no está disponible para tu cuenta.', SIN_DESTINATARIOS: 'Elige al menos un destinatario.', SIN_DESTINATARIOS_VALIDOS: 'Ninguno de los destinatarios elegidos está autorizado para tu cuenta.', TEXTO_MUY_LARGO: 'El mensaje es demasiado largo (máximo 1000 caracteres).', MENSAJE_VACIO: 'Escribe un mensaje o graba un audio.',
     DEMASIADOS_MENSAJES: 'Estás enviando mensajes muy seguido. Espera un minuto.', AUDIO_NO_VALIDO: 'El audio no es válido o no se pudo leer.', AUDIO_DURACION: 'El audio debe durar entre 1 y 90 segundos.',
     AUDIO_MUY_GRANDE: 'El audio es demasiado grande.', NO_SE_PUDO_GUARDAR_AUDIO: 'No se pudo guardar el audio. Intenta de nuevo.', NO_SE_PUDO_ENVIAR: 'No se pudo enviar el mensaje. Intenta de nuevo.',
     PERSONA_NO_DISPONIBLE: 'Esa persona no está disponible para chatear.', AUDIO_NO_ENCONTRADO: 'El audio ya no está disponible.', MENSAJE_NO_ENCONTRADO: 'El mensaje ya no existe.', NO_SE_PUDO_BORRAR: 'No se pudo borrar el mensaje.',
@@ -2151,6 +2176,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     EVENTO_SIN_CANTOS: 'El evento no tiene cantos para asignar presentadores.',
     PERIODO_INVALIDO: 'La fecha inicial no puede ser posterior a la final.'
   };
+  Object.assign(ERRORES, { FECHA_INVALIDA: 'Esa fecha no existe o es futura. Revise día, mes y año.', NACIMIENTO_YA_REGISTRADO: 'La fecha de nacimiento ya está registrada. Para cambiarla, pídaselo a un administrador.', DEMASIADAS_SOLICITUDES: 'Demasiadas acciones seguidas. Espere un minuto e intente de nuevo.', ERROR_INTERNO: 'Ocurrió un error en el servidor. Intente de nuevo; si continúa, avise al administrador.' });
   Object.assign(ERRORES, { NOMBRE_FUNCION_INVALIDO: 'Escriba un nombre de al menos 3 letras, sin los signos ; ni :', FUNCION_RESERVADA: 'Ese nombre está reservado para una voz o un cargo que ya existe.', FUNCION_EXISTENTE: 'Esa función ya existe.', DEMASIADAS_FUNCIONES_PROPIAS: 'Se alcanzó el máximo de funciones creadas.', FUNCION_NO_ENCONTRADA: 'No se encontró la función.', FUNCION_EN_USO_USUARIOS: 'No se puede archivar: hay músicos con esa función. Cámbieles la Parte primero.', FUNCION_EN_USO_ENSAMBLES: 'No se puede archivar: la usa un ensamble activo. Quítela del ensamble primero.', DESTINATARIO_INVALIDO: 'Hay correos con formato no válido.', SIN_DESTINATARIOS: 'Falta al menos un destinatario.',
     DEMASIADOS_DESTINATARIOS: 'Máximo 10 destinatarios por envío.', PDF_INVALIDO: 'El PDF generado no es válido. Vuelva a generar el informe.',
     PDF_MUY_GRANDE: 'El PDF es demasiado grande para enviarlo.', CUOTA_DIARIA_INSUFICIENTE: 'Se agotó la cuota diaria de correos de la cuenta remitente. Intente mañana o cambie de remitente.',
@@ -2173,13 +2199,6 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   Object.assign(ERRORES, { SESION_REVOCADA: 'Esta sesión se cerró desde otro dispositivo o por el administrador. Pulse el botón de Google para entrar de nuevo.', SESION_EXPIRADA: 'La sesión venció por inactividad. Pulse el botón de Google para entrar de nuevo.', SESION_INVALIDA: 'La sesión ya no es válida. Pulse el botón de Google para entrar de nuevo.' });
   const textoError = e => ERRORES[e] || ERRORES[String(e || '').split(':')[0]] || String(e || 'Error desconocido');
 
-  function iniciarGoogle() {
-    if (iniciarGoogle.ok) return true; if (!(window.google && google.accounts && google.accounts.id)) return false;
-    google.accounts.id.initialize({ client_id: '397160158654-gtoftldvnl46amfdhbjucg844h5o4e2m.apps.googleusercontent.com', callback: manejarCredencial, auto_select: false });
-    google.accounts.id.renderButton($('g-boton'), { type: 'standard', size: 'large', theme: 'outline' });
-    iniciarGoogle.ok = true; if (!SESION && !ID_TOKEN) { try { google.accounts.id.prompt(); } catch (e) {} } return true;
-  }
-  (function esperarGoogle() { let n = 0; const t = setInterval(() => { if (iniciarGoogle() || ++n > 75) clearInterval(t); }, 200); })();
   function manejarCredencial(resp) {
     ID_TOKEN = resp.credential;
     SESION = null; lsDel('pm_sesion');          // un inicio de sesión explícito con Google reemplaza la sesión guardada
@@ -2191,29 +2210,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
    * transitoria del servidor NUNCA la borra: se reintenta solo y se ofrece «Reintentar». Cada pérdida definitiva queda anotada (sin datos personales). */
   function anotarPerdidaSesion(error, accion) { try { lsSet('pm_diag_sesion', JSON.stringify({ t: new Date().toISOString(), error: String(error).slice(0, 60), accion: accion, modulo: MODULO || '' })); } catch (e) {} }
   function ultimaPerdidaSesion() { try { return JSON.parse(lsGet('pm_diag_sesion') || 'null'); } catch (e) { return null; } }
-  const mostrarGoogle = si => { const g = $('g-boton'); if (g) g.classList.toggle('oculto', !si); };
+  const mostrarGoogle = si => { if (si) document.documentElement.classList.remove('pm-resto'); const g = $('g-boton'); if (g) g.classList.toggle('oculto', !si); };
   const TRANSITORIO = /exception|service|timed? ?out|tiempo|l[ií]mite|quota|cuota|internal|temporar|unavailable|network|overload|sobrecarg/i;
   let ERR_API = '';      // v6.2.1: causa del último fallo de conexión (se muestra al iniciar sesión en lugar de un mensaje genérico)
-  /* v7.21.0 · Rendimiento: las consultas de SOLO LECTURA que la página pide casi a la vez (al entrar eran 7 llamadas seguidas) se agrupan en una sola
-   * petición 'lote' (ventana de 30 ms). Cada una conserva su propia respuesta y sus permisos en el servidor. Si el servidor aún es anterior a la v7.21.0
-   * (no conoce 'lote') o el lote falla por otra causa, se repiten una a una como antes: nada se pierde. La lista coincide con LOTE_PERMITIDAS_ del servidor. */
-  const LOTEABLES = ['push_config', 'chat_resumen', 'proy_resumen', 'popup_inicio', 'participacion_pendiente', 'inicio_datos', 'calendario_listar', 'listar_eventos', 'mis_ensayos', 'evento_activo'];
-  let LOTE_OK = true, LOTE_COLA = [], LOTE_T = 0;
-  function api(accion, extra, reintento) {
-    if (reintento || !LOTE_OK || !SESION || LOTEABLES.indexOf(accion) < 0) return apiDirecto(accion, extra, reintento);
-    return new Promise(function (res) { LOTE_COLA.push({ accion: accion, extra: extra, res: res }); if (!LOTE_T) LOTE_T = setTimeout(loteEnviar, 30); });
-  }
-  async function loteEnviar() {
-    const cola = LOTE_COLA; LOTE_COLA = []; LOTE_T = 0;
-    if (cola.length === 1) { cola[0].res(await apiDirecto(cola[0].accion, cola[0].extra)); return; }
-    const r = await apiDirecto('lote', { llamadas: cola.map(function (c) { return Object.assign({}, c.extra || {}, { accion: c.accion }); }) });
-    if (r && r.ok && Array.isArray(r.resultados) && r.resultados.length === cola.length) { cola.forEach(function (c, i) { c.res(r.resultados[i]); }); return; }
-    if (r && !r.ok && /^(SESION_|TOKEN_|SIN_TOKEN)/.test(String(r.error))) { cola.forEach(function (c) { c.res(r); }); return; }      // sesión vencida: ya se manejó una vez
-    if (r && r.error === 'ACCION_DESCONOCIDA') LOTE_OK = false;                                                                  // servidor anterior: sin lotes
-    const sueltas = await Promise.all(cola.map(function (c) { return apiDirecto(c.accion, c.extra); }));
-    cola.forEach(function (c, i) { c.res(sueltas[i]); });
-  }
-  async function apiDirecto(accion, extra, reintento) {
+  async function api(accion, extra, reintento) {
     if (!ID_TOKEN && !SESION) { log('Inicie sesión con Google primero.'); return null; }
     const t0 = (window.performance && performance.now) ? performance.now() : Date.now();
     let medOk = false;
@@ -2234,6 +2234,12 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       }
       ultimoContacto = Date.now(); ERR_API = ''; medOk = !!r.ok;
       if (r.sesion) { SESION = r.sesion; lsSet('pm_sesion', SESION); }   // el servidor renueva la ventana en cada respuesta
+      if (!r.ok && /^SESION_(INVALIDA|EXPIRADA|REVOCADA)/.test(String(r.error)) && !reintento && !ID_TOKEN) {
+        /* v7.21.0 · C-19: un solo rechazo no borra la sesión: se confirma con un segundo intento (con la copia más reciente guardada, por si otra pestaña la renovó). */
+        await new Promise(s => setTimeout(s, 1200));
+        const guardada = lsGet('pm_sesion'); if (guardada) SESION = guardada;
+        return api(accion, extra, true);
+      }
       if (!r.ok && /^SESION_(INVALIDA|EXPIRADA|REVOCADA)/.test(String(r.error))) {
         anotarPerdidaSesion(r.error, accion);
         SESION = null; lsDel('pm_sesion');
@@ -2244,7 +2250,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         if (!/^SESION_/.test(String(r.error))) anotarPerdidaSesion(r.error, accion);
         ID_TOKEN = null; SESION = null; lsDel('pm_sesion');
         $('menu').classList.add('oculto'); mostrarGoogle(true); $('btn-reintentar').classList.add('oculto');
-        $('estado-sesion').textContent = 'La sesión venció (' + String(r.error).split(':')[0] + '). Pulse el botón de Google para entrar de nuevo.';
+        { const cod = String(r.error).split(':')[0], por = /REVOCADA/.test(cod) ? 'Un administrador cerró su sesión.' : /EXPIRADA/.test(cod) ? 'Su sesión venció.' : 'No se pudo comprobar su sesión.'; $('estado-sesion').textContent = por + ' Pulse el botón de Google para entrar de nuevo. (' + cod + ')'; }
         try { google.accounts.id.prompt(); } catch (e) {}
       }
       return r;
@@ -2389,7 +2395,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
           '; se espera ' + esc(VERSION_SERVIDOR_ESPERADA) + '). En Apps Script: Implementar → Administrar implementaciones → lápiz → Nueva versión.</b>';
         log('AVISO: servidor desactualizado. Publique una nueva versión del Código.gs.');
       }
-      restaurarEstado(); nacimientoPreguntar(r);
+      restaurarEstado();
       return { ok: true };
     } else {
       const trans = !r || TRANSITORIO.test(String(r.error || ''));
@@ -2400,21 +2406,6 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       return { ok: false, transitorio: trans && !!(SESION || ID_TOKEN) };
     }
   }
-  /* v7.20.0 · fecha de nacimiento (C-21): se pide solo si falta, una vez; «Más tarde» la aplaza un día. El servidor valida todo. */
-  function nacimientoPreguntar(r) {
-    if (!r || !r.nacimientoPendiente) return; const snz = Number(lsGet('pm_nac_snz') || 0); if (snz && Date.now() - snz < 86400000) return;
-    const m = $('nac-modal'); m.classList.remove('oculto'); m.style.display = 'flex'; $('nac-msg').textContent = ''; $('nac-d').focus();
-  }
-  function nacimientoCerrar() { const m = $('nac-modal'); m.classList.add('oculto'); m.style.display = 'none'; }
-  $('nac-luego').onclick = () => { lsSet('pm_nac_snz', String(Date.now())); nacimientoCerrar(); };
-  $('nac-ok').onclick = async () => {
-    const d = $('nac-d').value.trim(), mm = $('nac-m').value.trim(), a = $('nac-a').value.trim();
-    if (!/^\d{1,2}$/.test(d) || !/^\d{1,2}$/.test(mm) || !/^\d{4}$/.test(a)) { $('nac-msg').textContent = textoError('FECHA_NO_VALIDA'); return; }
-    $('nac-ok').disabled = true;
-    try { const r = await api('nacimiento_guardar', { dia: Number(d), mes: Number(mm), anio: Number(a) });
-      if (r && (r.ok || r.error === 'YA_REGISTRADA')) { nacimientoCerrar(); $('nac-d').value = $('nac-m').value = $('nac-a').value = ''; lsDel('pm_nac_snz'); } else $('nac-msg').textContent = '✖ ' + textoError(r && r.error);
-    } finally { $('nac-ok').disabled = false; }
-  };
   /* Entra (o restaura) con hasta 4 intentos escalonados: un fallo momentáneo del servidor no debe sacar a nadie de su sesión. */
   let quienEnCurso = false;
   async function quienRobusto() {
@@ -2430,7 +2421,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       }
       if (res && !res.ok && !res.selector) {
         if (res.transitorio) {       // sigue sin responder: la sesión se conserva; no se pide Google
-          $('estado-sesion').textContent = ('No se pudo conectar con el servidor. Su sesión sigue guardada: pulse «Reintentar conexión». ' + ERR_API).trim();
+          $('estado-sesion').innerHTML = 'No se pudo conectar con el servidor. Su sesión sigue guardada: pulse «Reintentar conexión».' + (ERR_API ? '<details style="margin-top:6px"><summary>Ver detalles técnicos</summary>' + esc(ERR_API) + '</details>' : '');
           $('btn-reintentar').classList.remove('oculto'); mostrarGoogle(false);
         } else { mostrarGoogle(!SESION); }
       }
@@ -2484,16 +2475,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   };
 
   // Mantiene viva la sesión: renueva al volver a la app tras un rato y mientras haya audio sonando
-  async function latido() {
-    if (!SESION && !ID_TOKEN) return;
-    const sinMenu = $('menu').classList.contains('oculto') && $('vista-modulos').classList.contains('oculto');
-    if (sinMenu && !quienEnCurso) { await quienRobusto(); return; }       // la pantalla se quedó sin entrar (red caída, servidor lento…): se reintenta sola, sin pedir Google
-    if (Date.now() - ultimoContacto > 5 * 60000) { await api('quien'); }  // revalida en el servidor y renueva la ventana
-  }
-  window.addEventListener('online', () => { latido(); });
+  async function latido() { if (SESION && Date.now() - ultimoContacto > 20 * 60000) { await api('quien'); } }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) latido(); });
   window.addEventListener('pageshow', latido);
-  setInterval(() => { if (!document.hidden || !$('audio').paused) latido(); }, 3 * 60000);
+  setInterval(() => { if (!document.hidden || !$('audio').paused) latido(); }, 5 * 60000);
 
   /* ---------------- Biblioteca ---------------- */
   async function cargarCatalogo() {
@@ -2613,7 +2598,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   }
 
   async function archivarEvento(id) {
-    if (!confirm('¿Archivar? Dejará de mostrarse en la lista (los datos se conservan).')) return;
+    if (!await confirmar('¿Archivar? Dejará de mostrarse en la lista (los datos se conservan).')) return;
     const r = await api('borrar_evento', { idEvento: id });
     if (r && r.ok) { log(r.mensaje); await cargarEventos(); }
     else log('No se pudo archivar: ' + textoError(r && r.error));
@@ -2753,7 +2738,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     else if (d) conOcupado(async () => {
       const pasado = d.dataset.fecha < hoyLocal();
       if (pasado && permisos.reordenar) { await eliminarEventoUI(d.dataset.gaDel, d.dataset.nombre, d.dataset.fecha); return; }
-      if (!confirm('¿Eliminar «' + d.dataset.nombre + '» (' + d.dataset.fecha + ')?\n\n• Deja de mostrarse a todos.\n• Sus datos y los cantos programados se conservan en el historial (informe de frecuencia).')) return;
+      if (!await confirmar('¿Eliminar «' + d.dataset.nombre + '» (' + d.dataset.fecha + ')?\n\n• Deja de mostrarse a todos.\n• Sus datos y los cantos programados se conservan en el historial (informe de frecuencia).')) return;
       const r = await api(pasado && permisos.reordenar ? 'evento_eliminar' : 'borrar_evento', { idEvento: d.dataset.gaDel });
       log(r && r.ok ? (r.mensaje || 'Eliminado.') : 'No se pudo eliminar: ' + textoError(r && r.error)); await pintarGestorAct(); });
   });
@@ -2763,7 +2748,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   }
   $('btn-copiar').onclick = () => conOcupado(async () => {
     const id = $('in-copiar').value; if (!id) { alert('Elija primero un evento.'); return; }
-    if (setsEv.some(x => x.canciones.length) && !confirm('Se reemplazarán los sets y cantos actuales por los del evento. ¿Continuar?')) return;
+    if (setsEv.some(x => x.canciones.length) && !await confirmar('Se reemplazarán los sets y cantos actuales por los del evento. ¿Continuar?')) return;
     const r = await api('evento_activo', { idEvento: id });
     if (!r || !r.ok || !r.evento) { alert(textoError(r && r.error)); return; }
     const sets = (r.sets || []).slice().sort((a, b) => a.numeroSet - b.numeroSet).filter(x => x.canciones.length);
@@ -2790,7 +2775,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (!(await cargarCatalogo())) return;
     const r = await api('evento_activo', { idEvento: idEvento });
     if (!r || !r.ok || !r.evento) { log('No se pudo cargar el evento: ' + textoError(r && r.error)); return; }
-    if (r.ocultas > 0 && !confirm(r.ocultas + ' canción(es) de este evento no tienen recursos y no se pueden editar aquí: se QUITARÁN al guardar. ¿Continuar?')) return;
+    if (r.ocultas > 0 && !await confirmar(r.ocultas + ' canción(es) de este evento no tienen recursos y no se pueden editar aquí: se QUITARÁN al guardar. ¿Continuar?')) return;
     nuevoConstructor();
     const sets = (r.sets || []).slice().sort((a, b) => a.numeroSet - b.numeroSet);
     setsEv = sets.length ? sets.map(s => ({ idSet: s.idSet, nombre: s.nombreSet || ('Set ' + s.numeroSet), mensaje: s.mensajeSet || '',
@@ -2857,9 +2842,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (esE && (!$('in-hora').value || !$('in-hora-fin').value || $('in-hora-fin').value <= $('in-hora').value)) { alert('Indique la hora de inicio y una hora de fin posterior.'); return; }
     const sets = setsEv.filter(s => s.canciones.length).map((s, i) => ({
       idSet: s.idSet, numeroSet: i + 1, nombreSet: (s.nombre || '').trim() || ('Set ' + (i + 1)), mensajeSet: s.mensaje || '', canciones: s.canciones.slice(), notas: notasDe(s) }));
-    if (!sets.length && !confirm('No eligió canciones. ¿Guardar el evento vacío?')) return;
+    if (!sets.length && !await confirmar('No eligió canciones. ¿Guardar el evento vacío?')) return;
     const vacios = setsEv.length - sets.length;
-    if (sets.length && vacios > 0 && !confirm(vacios + ' set(s) sin cantos no se guardarán. ¿Continuar?')) return;
+    if (sets.length && vacios > 0 && !await confirmar(vacios + ' set(s) sin cantos no se guardarán. ¿Continuar?')) return;
     const comun = { nombreEvento: nombre, fechaEvento: fecha, mensajeGeneral: $('in-mensaje').value.trim(), sets: sets,
       alcance: $('in-alcance').value, idEnsamble: $('in-ensamble').value, funcionesRequeridas: funcReq.filter(f => f.funcion), publicidad: $('in-publicidad').value.trim(), infoEspiritual: $('in-espiritual').value.trim() };
     if (esE) { delete comun.funcionesRequeridas; delete comun.idEnsamble; delete comun.publicidad; delete comun.infoEspiritual; delete comun.alcance; }
@@ -2871,7 +2856,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       r = await api('actualizar_evento', baseAct);
       if (r && !r.ok && r.error === 'CAMBIO_FECHA_CON_REGISTROS') {
         const im = r.impacto || {};
-        if (!confirm('Va a cambiar la fecha de ' + r.fechaAnterior + ' a ' + r.fechaNueva + '.\n\nEste ' + (esE ? 'ensayo' : 'evento') + ' ya tiene ' + (im.confirmaciones || 0) + ' confirmación(es) y ' + (im.asistencias || 0) + ' registro(s) de asistencia. Se CONSERVAN y quedarán asociados a la nueva fecha; el cambio queda registrado con la fecha anterior.' + (im.sesionesAdicionales ? '\nLas ' + im.sesionesAdicionales + ' sesión(es) adicional(es) tienen fecha propia y no se mueven.' : '') + '\n\n¿Confirmar el cambio de fecha?')) { log('Cambio de fecha cancelado: no se guardó nada.'); return; }
+        if (!await confirmar('Va a cambiar la fecha de ' + r.fechaAnterior + ' a ' + r.fechaNueva + '.\n\nEste ' + (esE ? 'ensayo' : 'evento') + ' ya tiene ' + (im.confirmaciones || 0) + ' confirmación(es) y ' + (im.asistencias || 0) + ' registro(s) de asistencia. Se CONSERVAN y quedarán asociados a la nueva fecha; el cambio queda registrado con la fecha anterior.' + (im.sesionesAdicionales ? '\nLas ' + im.sesionesAdicionales + ' sesión(es) adicional(es) tienen fecha propia y no se mueven.' : '') + '\n\n¿Confirmar el cambio de fecha?')) { log('Cambio de fecha cancelado: no se guardó nada.'); return; }
         r = await api('actualizar_evento', Object.assign({ confirmarCambioFecha: true }, baseAct));
       }
     } else {
@@ -3033,14 +3018,14 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const funcion = $('rem-funcion').value, correo = $('rem-persona').value;
     if (!funcion || !correo) { alert('Elija la función y la persona.'); return; }
     const c = candidatosCache.find(x => x.correo === correo);
-    if (c && c.fueraAlcance && !confirm((c.nombre || correo) + ' pertenece a otro Worship (' + (c.worship || 'sin Worship') + '). ¿Asignarlo de todas formas?')) return;
+    if (c && c.fueraAlcance && !await confirmar((c.nombre || correo) + ' pertenece a otro Worship (' + (c.worship || 'sin Worship') + '). ¿Asignarlo de todas formas?')) return;
     const r = await api('reemplazo_asignar', { idEvento: part.evento.idEvento, funcion: funcion, correo: correo });
     if (r && r.ok) log(r.mensaje || 'Reemplazo asignado.'); else { alert(textoError(r && r.error)); log('No se asignó el reemplazo: ' + textoError(r && r.error)); }
     await cargarParticipacion(part.evento.idEvento);
   }
   async function editarParticipanteUI(correo, funcion, anterior, sel, quitar) {
     const nom = (part.cantantes.concat(part.instrumentistas, part.otros).find(x => x.correo === correo) || {}).nombre || correo;
-    if (quitar ? !confirm('¿Quitar a ' + nom + ' de este evento?') : !confirm('¿Cambiar a ' + nom + ' de «' + anterior + '» a «' + funcion + '» solo en este evento?\n(Su perfil no se modifica.)')) {
+    if (quitar ? !await confirmar('¿Quitar a ' + nom + ' de este evento?') : !await confirmar('¿Cambiar a ' + nom + ' de «' + anterior + '» a «' + funcion + '» solo en este evento?\n(Su perfil no se modifica.)')) {
       if (sel) sel.value = anterior; return;
     }
     const r = await api('participacion_editar', quitar ? { idEvento: part.evento.idEvento, correo: correo, quitar: true } : { idEvento: part.evento.idEvento, correo: correo, funcion: funcion });
@@ -3048,14 +3033,14 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     await cargarParticipacion(part.evento.idEvento);
   }
   async function retirarReemplazoUI(id) {
-    if (!confirm('¿Retirar este reemplazo?')) return;
+    if (!await confirmar('¿Retirar este reemplazo?')) return;
     const r = await api('reemplazo_retirar', { idEvento: part.evento.idEvento, idReemplazo: id });
     log(r && r.ok ? (r.mensaje || 'Reemplazo retirado.') : 'No se pudo retirar: ' + textoError(r && r.error));
     await cargarParticipacion(part.evento.idEvento);
   }
   const textoAdvertencias = a => (a || []).map(x => '• ' + x.detalle).join('\n');
   async function sortearUI(soloVacios) {
-    if (!soloVacios && !confirm('Se descartarán los presentadores actuales y se sortearán de nuevo. ¿Continuar?')) return;
+    if (!soloVacios && !await confirmar('Se descartarán los presentadores actuales y se sortearán de nuevo. ¿Continuar?')) return;
     const r = await api('presentadores_sortear', { idEvento: vistaEv.idEvento, soloVacios: soloVacios });
     if (r && r.ok) { log(r.mensaje); if (r.advertencias && r.advertencias.length) alert('Presentadores guardados con advertencias:\n' + textoAdvertencias(r.advertencias)); }
     else { alert(textoError(r && r.error)); log('No se pudo sortear: ' + textoError(r && r.error)); }
@@ -3491,7 +3476,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (!vistaEv || !vistaEv.r || !vistaEv.r.evento) { log('Abra un evento primero.'); return; }
     const r = vistaEv.r, sets = (r.sets || []).filter(s => s.canciones.length);
     if (!sets.length) { alert('El evento no tiene cantos para mostrar.'); return; }
-    if (r.ocultas > 0 && !confirm(r.ocultas + ' canción(es) del evento no tienen recursos y no saldrán en el informe. ¿Continuar?')) return;
+    if (r.ocultas > 0 && !await confirmar(r.ocultas + ' canción(es) del evento no tienen recursos y no saldrán en el informe. ¿Continuar?')) return;
     log('Generando el informe oficial…');
     let part = null;
     try { const p = await api('participacion_evento', { idEvento: r.evento.idEvento }); if (p && p.ok) part = p; } catch (e) {}
@@ -3533,20 +3518,20 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   $('inf-destinos').addEventListener('click', async e => {
     const a = e.target.closest('[data-dest-add]'), d = e.target.closest('[data-dest-del]');
     if (a) { const v = a.dataset.destAdd, t = $('inf-para'), ya = t.value.split(/[\s,;]+/).filter(Boolean).map(x => x.toLowerCase()); if (ya.indexOf(v) < 0) t.value = (t.value.trim() ? t.value.trim().replace(/[,;]\s*$/, '') + ', ' : '') + v; }
-    if (d && confirm('¿Olvidar ' + d.dataset.destDel + '? Solo se quita de esta lista de sugerencias.')) { const r = await api('correo_destino_quitar', { correo: d.dataset.destDel }); if (r && r.ok) pintarDestinos(r.destinos); }
+    if (d && await confirmar('¿Olvidar ' + d.dataset.destDel + '? Solo se quita de esta lista de sugerencias.')) { const r = await api('correo_destino_quitar', { correo: d.dataset.destDel }); if (r && r.ok) pintarDestinos(r.destinos); }
   });
   async function enviarInformeUI() {
     if (!archivoInforme || !bytesInforme) return;
     const dest = $('inf-para').value.trim();
     if (!dest) { $('inf-aviso').textContent = 'Escriba al menos un correo destinatario.'; return; }
     const lista = dest.split(/[\s,;]+/).filter(Boolean);
-    if (!confirm('Se enviará el informe «' + archivoInforme.nombre + '» a:\n\n' + lista.join('\n') + '\n\n' + $('inf-remitente').textContent + '\n\n¿Confirmar el envío?')) return;
+    if (!await confirmar('Se enviará el informe «' + archivoInforme.nombre + '» a:\n\n' + lista.join('\n') + '\n\n' + $('inf-remitente').textContent + '\n\n¿Confirmar el envío?')) return;
     const base = { idEvento: archivoInforme.idEvento, destinatarios: dest, asunto: $('inf-asunto').value, mensaje: $('inf-msg').value, pdfBase64: bytesABase64(bytesInforme) };
     $('btn-inf-enviar').disabled = true; $('inf-aviso').textContent = 'Enviando…';
     try {
       let r = await api('informe_enviar', base);
       if (r && r.error === 'DESTINATARIOS_EXTERNOS') {
-        if (confirm('Estos correos NO pertenecen a usuarios activos de la app:\n\n' + r.externos.join('\n') + '\n\n¿Enviar de todos modos?')) r = await api('informe_enviar', Object.assign({ confirmarExternos: true }, base));
+        if (await confirmar('Estos correos NO pertenecen a usuarios activos de la app:\n\n' + r.externos.join('\n') + '\n\n¿Enviar de todos modos?')) r = await api('informe_enviar', Object.assign({ confirmarExternos: true }, base));
         else { $('inf-aviso').textContent = 'Envío cancelado.'; return; }
       }
       if (r && r.ok) { if (r.destinos) pintarDestinos(r.destinos); $('inf-aviso').textContent = '✔ ' + r.aviso + ' Remitente: ' + r.remitente + '. Destinatarios: ' + r.destinatarios.join(', ') + '.'; log('Informe aceptado para envío a ' + r.destinatarios.length + ' destinatario(s).'); }
@@ -3778,7 +3763,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     document.body.dataset.sec = vista ? (SEC_DE_VISTA[vista] || 'inicio') : 'inicio'; if (vista !== 'vista-estudio') { document.body.classList.remove('leyendo'); if (typeof lecLiberar === 'function' && !$('est-lector').classList.contains('oculto')) lecLiberar(); }   // color de la sección activa
     const t = vista ? (TAB_DE_VISTA[vista] || 'mas') : 'inicio';
     document.body.classList.toggle('pm-mas', t === 'mas' && !!vista); document.body.classList.toggle('pm-vista', !!vista && vista !== 'mas');
-    document.querySelectorAll('#tabbar .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    { const tb = document.querySelector('#tabbar .tabs'); if (tb) tb.setAttribute('role', 'tablist'); }          // v7.22.1: la barra inferior se anuncia como pestañas (rol y estado)
+    document.querySelectorAll('#tabbar .tab').forEach(b => { b.classList.toggle('on', b.dataset.tab === t); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', b.dataset.tab === t ? 'true' : 'false'); });
     try { if (typeof pintarInstructivo === 'function') pintarInstructivo(); } catch (e) { }
   }
   function ocultarVistas() { VISTAS.forEach(v => $(v).classList.add('oculto')); }
@@ -3903,14 +3889,6 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     });
     return { html: s + '</div></div></div>', primero: primero };
   }
-  function agendaHtml(items, desde, hasta) {
-    let s = '', hay = false;
-    for (let d = desde; d <= hasta; d = sumaDias(d, 1)) {
-      const del = items.filter(x => enDia(x, d)); if (!del.length) continue; hay = true;
-      s += '<div style="margin-top:10px;"><b' + (d === CAL.hoy ? ' style="color:var(--a);"' : '') + '>' + esc(etiquetaDia(d)) + (d === CAL.hoy ? ' · hoy' : '') + '</b>' + del.map(x => itemHtml(x, true)).join('') + '</div>';
-    }
-    return hay ? s : '<p class="meta">No hay actividades en estos 15 días.</p>';
-  }
 
   /* ---- v7.20.0 · Calendario semanal por jornadas (C-04): domingo a sábado; cada día muestra SOLO su jornada, dividida por horas ---- */
   const FEST_MEMO = {};
@@ -3963,10 +3941,18 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     });
     return s + '</div>';
   }
+  function agendaHtml(items, desde, hasta) {
+    let s = '', hay = false;
+    for (let d = desde; d <= hasta; d = sumaDias(d, 1)) {
+      const del = items.filter(x => enDia(x, d)); if (!del.length) continue; hay = true;
+      s += '<div style="margin-top:10px;"><b' + (d === CAL.hoy ? ' style="color:var(--a);"' : '') + '>' + esc(etiquetaDia(d)) + (d === CAL.hoy ? ' · hoy' : '') + '</b>' + del.map(x => itemHtml(x, true)).join('') + '</div>';
+    }
+    return hay ? s : '<p class="meta">No hay actividades en estos 15 días.</p>';
+  }
   function calRango() {
     const a = CAL.ancla || hoyLocal();
     if (CAL.modo === 'dia') return [a, a];
-    if (CAL.modo === 'semana') { const d = sumaDias(a, -fechaDeTexto(a).getDay()); return [d, sumaDias(d, 6)]; }          // semana de domingo a sábado
+    if (CAL.modo === 'semana') { const d = sumaDias(a, -fechaDeTexto(a).getDay()); return [d, sumaDias(d, 6)]; }          // v7.20.0: semana de domingo a sábado
     return [a, sumaDias(a, 14)];
   }
   function calPintar() {
@@ -3975,7 +3961,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     $('cld-sub').textContent = 'Toque para ocultar';
     $('cld-aviso').innerHTML = r && !r.calendarioOk ? '<div class="aviso">No se pudo leer el calendario de Google (' + esc(r.calendarioError) + '). Se muestran solo los eventos de la app. Si es la primera vez, el administrador debe autorizar el acceso a Calendar al instalar la nueva versión.</div>' : '';
     $('cld-detalle').classList.add('oculto'); $('cld-detalle').innerHTML = '';
-    CAL.items = r && r.items ? r.items : [];
+    CAL.items = r ? r.items : [];
     if (CAL.modo === 'agenda') { $('cld-lista').innerHTML = agendaHtml(CAL.items, rg[0], rg[1]); return; }
     const dias = []; for (let d = rg[0]; d <= rg[1]; d = sumaDias(d, 1)) dias.push(d);
     if (CAL.modo === 'semana') { $('cld-lista').innerHTML = jornadasHtml(CAL.items, dias, hoy); return; }
@@ -4184,6 +4170,7 @@ function himOrdenSel(lista, f) {        // programación: repertorio de menos a 
   return lista.slice().sort((a, b) => (a.usos60 || 0) - (b.usos60 || 0) || a.titulo.localeCompare(b.titulo, 'es', { numeric: true }));
 }
 function himAviso() {
+  if (!(permisos && (permisos.sincronizar || permisos.usuarios)) && (HIM.srv === 'viejo' || HIM.srv === 'sin_datos')) return 'Los himnos todavía no están disponibles. Avise a un administrador.';          // v7.22.1: la receta técnica la ve solo quien administra
   if (HIM.srv === 'viejo') return '⚠ El servidor todavía está en una versión anterior y no tiene el himnario. En Apps Script: Implementar → Administrar implementaciones → ✏ → Nueva versión → Implementar.';
   if (HIM.srv === 'sin_datos') return '⚠ El servidor no encuentra los himnos: el Codigo.gs publicado no incluye la copia de los himnos. Pegue el Codigo.gs más reciente (ya los trae dentro) y publique una Nueva versión.';
   return '';
@@ -4251,11 +4238,50 @@ function pintarHimnario() {
 async function himAdmin(a) {
   const R = $('hi-ad-res'), mostrar = t => { R.textContent = t; };
   const estadoTxt = r => 'Copia interna: ' + r.copiaInterna + ' himnos · filas en la hoja: ' + r.filasHoja + ' · con MP3: ' + r.conMp3 + (r.conPartitura !== undefined ? ' · con partitura: ' + r.conPartitura : '') + ' (enlace ' + r.conUrl + ', copia en Drive ' + r.conCopiaDrive + ') · letras corregidas: ' + r.letrasCorregidas + (r.plantilla ? '\nPlantilla: ' + r.plantilla : '') + (r.carpeta ? '\nCarpeta en Drive: ' + r.carpeta : '') + (r.carpetaHimnos ? '\nCarpetas de los himnos (aquí van los MP3 y las letras): ' + r.carpetaHimnos : '\nAún no se han creado las carpetas de los himnos: pulse «Crear carpetas de los himnos».') + '\n' + r.aviso;
-  if (a === 'reporte') {
-    mostrar('Revisando la carpeta de himnos…'); const r = await api('himnario_reporte');
-    if (!r || !r.ok) { mostrar('✖ ' + ((r && r.mensaje) || textoError(r && r.error))); return; }
-    mostrar('Himnos con archivos repetidos o dudosos: ' + r.total + (r.total ? ' (pendientes de revisión)' : ' · nada pendiente') + '. Los originales no se tocan.' +
-      (r.casos || []).map(c => '\n\n' + c.himno + ' · ' + c.titulo + '\n' + c.items.map(x => '  ' + x.funcion + ' → ' + x.estado + ': ' + x.nombre + '  [' + x.ruta + ']').join('\n')).join('') + (r.total > (r.casos || []).length ? '\n\n… y ' + (r.total - r.casos.length) + ' himnos más.' : '')); return;
+  if (a === 'inventario') {
+    mostrar('Revisando las carpetas de Drive… (puede tardar uno o dos minutos)');
+    const r = await api('himnario_inventario');
+    if (!r || !r.ok) { mostrar('No se pudo: ' + (r && r.error ? (ERRORES[r.error] || r.error) : 'sin respuesta del servidor') + '\n(Si dice que el servidor no conoce la acción, publique el Codigo.gs como Nueva versión.)'); return; }
+    const bajar = (txt, nombre) => { const u = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })), l = document.createElement('a'); l.href = u; l.download = nombre; document.body.appendChild(l); l.click(); setTimeout(() => { URL.revokeObjectURL(u); l.remove(); }, 1500); };
+    const x = r.resumen, f = new Date().toISOString().slice(0, 10);
+    bajar(r.csv, 'himnario-inventario-' + f + '.csv'); setTimeout(() => bajar(r.csvAmbiguos, 'himnario-casos-a-revisar-' + f + '.csv'), 600);
+    mostrar('Archivos revisados: ' + x.archivos + ' · himnos con material: ' + x.himnos + '\nMostrados en la consulta (OK): ' + x.ok + ' · duplicados idénticos: ' + x.duplicados + ' · candidatos adicionales: ' + x.adicionales + '\nSin clasificar: ' + x.sinClasificar + ' · sin himno: ' + x.sinHimno + '\nHimnos sin partitura: ' + x.sinPartitura + ' · sin letra: ' + x.sinLetra + ' · sin cantado: ' + x.sinCantado + ' · sin instrumental: ' + x.sinInstrumental + '\nCasos con varios candidatos (partitura/letra): ' + r.ambiguos + '\n' + r.nota);
+    return;
+  }
+  if (a === 'partituras') {
+    mostrar('Buscando el PDF del himnario en Drive…'); const e = await api('himnario_partituras', { paso: 'estado' });
+    if (!e || !e.ok) { mostrar('No se pudo: ' + (e && e.error ? (ERRORES[e.error] || e.error) : 'sin respuesta del servidor') + '\n(Si dice que el servidor no conoce la acción, publique el Codigo.gs v7.17.0 como NUEVA VERSIÓN.)'); return; }
+    const falt = Object.keys(e.indice).map(Number).filter(n => (e.hechos || []).indexOf(n) < 0).sort((x, y) => x - y);
+    if (!falt.length) { mostrar('Las ' + e.hechos.length + ' partituras ya están separadas. Nada que hacer.'); return; }
+    if (!await confirmar('PDF encontrado: «' + e.nombre + '» (' + (e.bytes / 1048576).toFixed(1) + ' MB).\nSe separarán ' + falt.length + ' himnos (ya hechos: ' + (e.hechos || []).length + ').\nMantenga esta pantalla abierta hasta terminar. ¿Continuar?')) return;
+    HIM.parar = false;
+    let lib; try { lib = await cargarPdfLib(); } catch (x) { mostrar(x.message); return; }
+    const total = e.bytes, buf = new Uint8Array(total); let pos = 0;
+    while (pos < total) {
+      if (HIM.parar) { mostrar('Detenido antes de terminar la descarga.'); return; }
+      const r = await api('himnario_partituras', { paso: 'trozo', id: e.id, desde: pos, largo: 4 * 1048576 });
+      if (!r || !r.ok) { mostrar('Falló la lectura del PDF en ' + (pos / 1048576).toFixed(0) + ' MB: ' + (r && r.error ? r.error : 'sin respuesta')); return; }
+      const bin = atob(r.base64); for (let i = 0; i < bin.length; i++) buf[pos + i] = bin.charCodeAt(i);
+      pos += bin.length; mostrar('Leyendo el PDF… ' + (pos / 1048576).toFixed(0) + ' de ' + (total / 1048576).toFixed(0) + ' MB'); if (r.completo) break;
+    }
+    mostrar('Abriendo el PDF…'); let src; try { src = await lib.PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false }); } catch (x) { mostrar('No se pudo abrir el PDF: ' + x.message); return; }
+    const np = src.getPageCount(); let hechos = 0; const fallos = [];
+    for (const n of falt) {
+      if (HIM.parar) break;
+      const [p1, p2] = e.indice[n];
+      if (p2 > np) { fallos.push(n + ' (páginas ' + p1 + '-' + p2 + ' fuera del PDF de ' + np + ')'); continue; }
+      try {
+        const d = await lib.PDFDocument.create(), idx = []; for (let p = p1; p <= p2; p++) idx.push(p - 1);
+        (await d.copyPages(src, idx)).forEach(pg => d.addPage(pg)); d.setTitle('Himno ' + n);
+        const by = await d.save(); let b = ''; for (let i = 0; i < by.length; i += 0x8000) b += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000));
+        const g = await api('himnario_partituras', { paso: 'guardar', n: n, base64: btoa(b) });
+        if (!g || !g.ok) { fallos.push(n + ' (' + (g && g.error ? g.error : 'sin respuesta') + ')'); continue; }
+        hechos++; if (hechos % 5 === 0 || n === falt[falt.length - 1]) mostrar('Separando partituras… ' + hechos + ' de ' + falt.length + ' (himno ' + n + ')');
+      } catch (x) { fallos.push(n + ' (' + x.message + ')'); }
+    }
+    await api('himnario_partituras', { paso: 'fin' });
+    mostrar((HIM.parar ? 'Detenido. ' : 'Listo. ') + 'Partituras creadas: ' + hechos + '.' + (fallos.length ? '\nCon problema: ' + fallos.slice(0, 20).join(' · ') : '') + '\nYa aparecen en cada himno como «Partitura completa». Revise algunos himnos (sobre todo los de 2 páginas y los últimos): si alguno quedó mal cortado, avíseme el número.');
+    return;
   }
   if (a === 'parar') { HIM.parar = true; mostrar('Se detendrá al terminar el lote en curso.'); return; }
   if (a === 'estado' || a === 'sembrar') { const r = await api(a === 'estado' ? 'himnario_estado' : 'himnario_sembrar'); mostrar(r && r.ok ? estadoTxt(r) : 'No se pudo: ' + textoError(r && r.error)); return; }
@@ -4270,7 +4296,7 @@ async function himAdmin(a) {
     if (!r || !r.ok) { mostrar('✖ ' + ((r && r.mensaje) || textoError(r && r.error))); return; }
     mostrar('Carpeta «' + r.carpeta + '»: ' + r.audiosEnCarpeta + ' audios · asignados a un himno: ' + r.asignados + ' · sin asignar: ' + r.sinAsignar + (r.repetidos ? ' · repetidos: ' + r.repetidos : '') + ' · himnos sin audio: ' + r.faltanHimnos +
       '\nEjemplos: ' + (r.ejemplos || []).join(' | ') + (r.sinAsignar ? '\nSin asignar: ' + (r.ejemplosSin || []).join(' | ') : ''));
-    if (!r.asignados || !confirm('Se COPIARÁN ' + r.asignados + ' audios a las carpetas de los himnos (los originales no se tocan). ¿Continuar?')) return;
+    if (!r.asignados || !await confirmar('Se COPIARÁN ' + r.asignados + ' audios a las carpetas de los himnos (los originales no se tocan). ¿Continuar?')) return;
     let desde = 0, tot = 0, ya = 0, fall = [], vueltas = 0;
     while (vueltas++ < 60) {
       mostrar('Copiando audios… ' + tot + ' listos');
@@ -4302,7 +4328,7 @@ async function himAdmin(a) {
   if (a === 'plantilla') { const r = await api('himnario_plantilla', { plantilla: $('hi-ad-plantilla').value }); HIM.indice = null; mostrar(r && r.ok ? (r.plantilla ? 'Plantilla guardada. Ejemplo (himno 108): ' + r.ejemplo : 'Plantilla quitada.') : (r && r.mensaje) || textoError(r && r.error)); return; }
   if (a === 'respaldo') { const r = await api('himnario_respaldo'); mostrar(r && r.ok ? 'Respaldo creado en Drive: ' + r.nombre + ' (' + Math.round(r.bytes / 1024) + ' KB).' : 'No se pudo: ' + textoError(r && r.error)); return; }
   if (a === 'restaurar') {
-    if (!confirm('¿Restaurar el himnario desde la copia interna?\n\nSe re-crean las filas borradas y se descartan las letras corregidas. Los MP3 y enlaces se conservan.')) return;
+    if (!await confirmar('¿Restaurar el himnario desde la copia interna?\n\nSe re-crean las filas borradas y se descartan las letras corregidas. Los MP3 y enlaces se conservan.')) return;
     const r = await api('himnario_restaurar', { letras: true }); HIM.cache = {}; mostrar(r && r.ok ? 'Restaurado. ' + estadoTxt(r) : 'No se pudo: ' + textoError(r && r.error)); return;
   }
   if (a === 'respaldar') {
@@ -4328,7 +4354,7 @@ const PY = { gestor: false, yo: '', proy: null, contactos: null, lista: [], ver:
 const PY_EST = ['Pendiente', 'En curso', 'Hecha'];
 function pyMsg(t) { $('py-msg').textContent = t || ''; }
 function pyPintarInsignia(n) { const i = $('ins-proy'); if (!i) return; i.textContent = n; i.classList.toggle('oculto', !n); i.setAttribute('aria-label', n + ' tareas pendientes tuyas'); }
-async function pyActualizarInsignia() { if (!SESION && !ID_TOKEN) return; if (!(permisos && permisos.programar)) return; const r = await api('proy_resumen'); if (r && r.ok) pyPintarInsignia(r.misPendientes || 0); }
+async function pyActualizarInsignia() { if (!SESION && !ID_TOKEN) return; const r = await api('proy_resumen'); if (r && r.ok) pyPintarInsignia(r.misPendientes || 0); }
 async function pyContactos() { if (PY.contactos) return PY.contactos; const r = await api('chat_contactos'); PY.contactos = r && r.ok ? r.contactos : []; return PY.contactos; }
 function pyOpcionesResp(sel) { const l = [{ uid: PY.yo, nombre: 'Yo' }].concat(PY.contactos || []); return '<option value="">Sin responsable</option>' + l.map(c => '<option value="' + esc(c.uid) + '"' + (c.uid === sel ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join(''); }
 async function pyCargarLista() {
@@ -4467,7 +4493,7 @@ async function pushIniciar() {
     if (!PUSH.escucha2 && 'serviceWorker' in navigator) { PUSH.escucha2 = true; navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.tipo === 'abrir-chat') chAbrirPanel(/^[A-Za-z0-9:._\-]{1,60}$/.test(e.data.canal || '') ? e.data.canal : undefined); }); }
     const c = await api('push_config'); PUSH.mod = MODULO || '-';
     PUSH.cfg = c && c.ok && c.activo ? c : null;
-    pushBotonAutorizar();
+    $('btn-push').classList.toggle('oculto', !(PUSH.cfg || (permisos && permisos.usuarios)));
     if (!PUSH.cfg) return;
     const pref = pushPref();
     if (!pushSoporte()) { if (pushEsiOS() && !pushInstalada() && pref.e !== 'no' && !(pref.e === 'luego' && Date.now() - pref.t < 3 * 86400000)) pushBanner('ios'); return; }
@@ -4475,24 +4501,19 @@ async function pushIniciar() {
     if (Notification.permission === 'default' && pref.e !== 'no' && !(pref.e === 'luego' && Date.now() - pref.t < 3 * 86400000)) pushBanner('pedir');
   } finally { PUSH.enCurso = false; }
 }
-$('pb-si').onclick = async () => { const tipo = $('pb-si').dataset.tipo; $('push-banner').classList.add('oculto'); if (tipo === 'ios') { pushAbrirPanel(); return; }
-  const r = await pushActivar(true); if (r === 'ok') { pushBotonAutorizar(); } else if (r === 'denegado') { pushGuardarPref('no'); pushAbrirPanel(); } else if (r === 'pendiente') pushGuardarPref('luego'); else { pushAbrirPanel(); $('pp-msg').textContent = '✖ No se pudo activar. Intenta de nuevo.'; } };
+$('pb-si').onclick = async () => { const tipo = $('pb-si').dataset.tipo; $('push-banner').classList.add('oculto'); if (tipo === 'ios') { $('btn-push').click(); return; }
+  const r = await pushActivar(true); if (r === 'ok') { $('btn-push').classList.remove('oculto'); } else if (r === 'denegado') { pushGuardarPref('no'); $('btn-push').click(); } else if (r === 'pendiente') pushGuardarPref('luego'); else { $('btn-push').click(); $('pp-msg').textContent = '✖ No se pudo activar. Intenta de nuevo.'; } };
 $('pb-luego').onclick = () => { pushGuardarPref('luego'); $('push-banner').classList.add('oculto'); };
 $('pb-no').onclick = () => { pushGuardarPref('no'); $('push-banner').classList.add('oculto'); };
-function pushAbrirPanel() { cerrarPanel(); $('push-banner').classList.add('oculto'); $('pp-msg').textContent = ''; $('push-panel').classList.remove('oculto'); pushPintarPanel(); }
-// v7.20.0: el botón del menú solo existe para AUTORIZAR (mismo procedimiento de consentimiento que el aviso); desaparece cuando ya están autorizados
-function pushActivo() { try { return !!(PUSH.cfg && pushSoporte() && Notification.permission === 'granted' && (PUSH.token || lsGet('pm_push_tok')) && pushPref().e !== 'off'); } catch (e) { return false; } }
-function pushBotonAutorizar() { $('btn-push').classList.toggle('oculto', !PUSH.cfg || pushActivo()); $('btn-push-diag').classList.toggle('oculto', !(PUSH.cfg || (permisos && permisos.usuarios))); if (typeof ajustarBloques === 'function') ajustarBloques(); }
-$('btn-push').onclick = () => { if (!pushSoporte()) { pushAbrirPanel(); return; } $('pb-si').dataset.tipo = 'pedir'; $('pb-si').click(); };
-$('btn-push-diag').onclick = pushAbrirPanel;
+$('btn-push').onclick = () => { cerrarPanel(); $('push-banner').classList.add('oculto'); $('pp-msg').textContent = ''; $('push-panel').classList.remove('oculto'); pushPintarPanel(); };
 $('pp-x').onclick = () => $('push-panel').classList.add('oculto');
 $('push-panel').onclick = e => { if (e.target === $('push-panel')) $('push-panel').classList.add('oculto'); };
 $('pp-toggle').onclick = () => conOcupado(async () => {
   if ($('pp-toggle').dataset.on) { await pushDesactivar(); $('pp-msg').textContent = 'Avisos desactivados en este dispositivo.'; }
   else { const r = await pushActivar(true); $('pp-msg').textContent = r === 'ok' ? '✔ Avisos activados. Toca «Enviar prueba» para comprobarlo.' : r === 'denegado' ? '✖ El navegador tiene los avisos bloqueados. Sigue los pasos de tu sistema.' : r === 'pendiente' ? 'No diste el permiso. Puedes intentarlo cuando quieras.' : r === 'sin-soporte' ? '✖ Este navegador no admite avisos.' : '✖ No se pudo activar. Intenta de nuevo.'; }
-  pushPintarPanel(); pushBotonAutorizar(); });
+  pushPintarPanel(); });
 $('pp-prueba').onclick = () => conOcupado(async () => { const r = await api('push_probar'); $('pp-msg').textContent = r && r.ok ? '✔ Prueba enviada: debería llegar en unos segundos.' : '✖ ' + textoError(r && r.error); });
-$('pp-d-ok').onclick = () => conOcupado(async () => { if (!confirm('¿Enviar este aviso a todas las personas con avisos activados?')) return; const r = await api('push_difundir', { titulo: $('pp-d-tit').value, cuerpo: $('pp-d-txt').value }); $('pp-msg').textContent = r && r.ok ? '✔ Aviso enviado a ' + r.enviados + ' dispositivos.' : '✖ ' + textoError(r && r.error); if (r && r.ok) { $('pp-d-tit').value = ''; $('pp-d-txt').value = ''; } });
+$('pp-d-ok').onclick = () => conOcupado(async () => { if (!await confirmar('¿Enviar este aviso a todas las personas con avisos activados?')) return; const r = await api('push_difundir', { titulo: $('pp-d-tit').value, cuerpo: $('pp-d-txt').value }); $('pp-msg').textContent = r && r.ok ? '✔ Aviso enviado a ' + r.enviados + ' dispositivos.' : '✖ ' + textoError(r && r.error); if (r && r.ok) { $('pp-d-tit').value = ''; $('pp-d-txt').value = ''; } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('push-panel').classList.contains('oculto')) $('push-panel').classList.add('oculto'); });
 /* ---------------- v7.15.0: Chat flotante (burbuja, panel de dos columnas, imágenes, audio y ventana emergente) ---------------- */
 const CH = { canal: null, yo: '', ult: 0, timer: null, timerIns: null, rec: null, recTimer: null, chunks: [], audioUrl: null, lista: [], img: null, cache: new Map(), cola: [], activos: 0, avisado: {}, abierto: false, tick: 0, contactos: [], popTimer: null };
@@ -4516,6 +4537,7 @@ function chPopup(canales, inicial) {
   canales.forEach(c => { CH.avisado[c.id] = c.noLeidos; });
   $('chat-popup').classList.toggle('imp', imp); $('cp-t').textContent = imp ? '⚠ Mensaje importante' : '✉ Tienes mensajes nuevos';
   $('cp-lista').innerHTML = canales.slice(0, 4).map(c => '<div class="cp-f">' + chAvatar(c.nombre, c.icono) + '<span class="ch-tx"><b>' + esc(c.nombre) + (c.importante ? ' ⚠' : '') + ' · ' + c.noLeidos + (c.noLeidos === 1 ? ' nuevo' : ' nuevos') + '</b><small>' + esc(c.ultimo ? (c.ultimo.de + ': ' + c.ultimo.texto) : '') + '</small></span><button class="btn-accent btn-small" data-cp-abrir="' + esc(c.id) + '" type="button">Abrir</button></div>').join('') + (canales.length > 4 ? '<div class="aviso">y ' + (canales.length - 4) + ' conversaciones más</div>' : '');
+  CH.popPrimero = (canales.slice().sort((a, b) => (b.importante - a.importante) || (b.noLeidos - a.noLeidos))[0] || {}).id;
   $('chat-popup').classList.remove('oculto');
   if (!inicial && !imp) CH.popTimer = setTimeout(() => $('chat-popup').classList.add('oculto'), 15000);     // los avisos normales durante el uso se retiran solos; los iniciales y los importantes esperan
 }
@@ -4530,8 +4552,6 @@ function chPintarLista() {
 async function chCargarLista() { const r = await api('chat_resumen'); if (!r || !r.ok) { $('ch-lista').innerHTML = '<div class="aviso">No se pudo cargar: ' + esc(textoError(r && r.error)) + '</div>'; return; } CH.yo = r.yo; CH.lista = r.canales; chPintarInsignia(r.noLeidos || 0); chPintarLista(); }
 function chEsc(e) { if (!$('chat-visor').classList.contains('oculto')) { $('chat-visor').classList.add('oculto'); return true; } if (!$('chat-popup').classList.contains('oculto')) { chPopupCerrar(); return true; } if (CH.abierto) { chCerrarPanel(); return true; } return false; }
 async function chAbrirPanel(canalId) {
-  { const t = document.querySelector('#chat-panel .ch-cab b'), nom = nombreMod(MODULO) || 'su agrupación'; if (t) t.textContent = '💬 Mensajes · ' + nom;
-    const nt = $('ch-mod-nota'); if (nt) nt.textContent = 'Chat de ' + nom + ': «General» es de todos los de este módulo; también hay Cantantes, Instrumentistas y Administración, y chats 1 a 1 con integrantes de este módulo. Para ver los de otro módulo, cámbiese de módulo en Inicio.'; }
   chPopupCerrar(); CH.abierto = true; $('chat-panel').classList.remove('oculto'); $('chat-fab').classList.add('oculto'); $('ch-ayuda-caja').classList.add('oculto');
   CH.canal = null; $('ch-conv-pant').classList.toggle('oculto', !chDesk()); $('ch-lista-pant').classList.remove('oculto'); $('ch-vacio').classList.remove('oculto'); $('ch-conv-cuerpo').classList.add('oculto'); $('ch-titulo').textContent = '';
   chPararSondeo(); CH.timer = setInterval(chSondear, 12000);
@@ -4577,7 +4597,7 @@ async function chAbrir(id) {
   const r = await api('chat_mensajes', { canal: id });
   if (!r || !r.ok) { alert('No se pudo abrir: ' + textoError(r && r.error)); return; }
   CH.canal = r.canal; CH.yo = r.yo; CH.ult = 0; CH.avisado[id] = 0; $('ch-hilo').innerHTML = ''; $('ch-msg').textContent = ''; chQuitarImagen();
-  $('ch-titulo').textContent = (r.canal.icono || '') + ' ' + r.canal.nombre + (r.canal.tipo === 'grupo' ? ' · ' + (NOMBRES_MOD[MODULO] || MODULO) : ''); $('ch-vacio').classList.add('oculto'); $('ch-conv-cuerpo').classList.remove('oculto'); $('ch-conv-pant').classList.remove('oculto');
+  $('ch-titulo').textContent = (r.canal.icono || '') + ' ' + r.canal.nombre; $('ch-vacio').classList.add('oculto'); $('ch-conv-cuerpo').classList.remove('oculto'); $('ch-conv-pant').classList.remove('oculto');
   if (!chDesk()) $('ch-lista-pant').classList.add('oculto');
   $('ch-mas').classList.toggle('oculto', !r.hayMas);
   $('ch-imp-l').classList.toggle('oculto', !(r.canal.tipo === 'grupo' && permisos && (permisos.programar || permisos.usuarios))); $('ch-imp').checked = false;
@@ -4655,46 +4675,11 @@ async function chReproducir(id, btn) {
   } catch (e) { $('ch-msg').textContent = '✖ No se pudo reproducir el audio.'; } finally { btn.disabled = false; }
 }
 async function chBorrar(id) {
-  if (!confirm('¿Borrar este mensaje?')) return;
+  if (!await confirmar('¿Borrar este mensaje?')) return;
   const r = await api('chat_borrar', { id: id });
   if (r && r.ok) { const el = $('ch-hilo').querySelector('[data-id="' + id + '"]'); if (el) el.replaceWith(chPintarMensaje({ id: id, mio: true, borrado: true, ts: Number(el.dataset.ts), hora: '' })); chCargarLista(); }
   else $('ch-msg').textContent = '✖ ' + textoError(r && r.error);
 }
-/* ---- v7.20.0: destinatarios fijos (el servidor decide cuáles te corresponden y vuelve a comprobarlos al enviar) y asistente AYUDA ---- */
-CH.destinos = null; CH.sel = {};
-function chPintarDestinos() {
-  $('ch-dest').innerHTML = (CH.destinos || []).map(d => '<button type="button" data-dest="' + esc(d.id) + '" aria-pressed="' + (CH.sel[d.id] ? 'true' : 'false') + '" title="' + esc(d.detalle) + '">' + d.icono + ' ' + esc(d.nombre) + '</button>').join('')
-    || '<div class="aviso">No hay destinatarios disponibles para tu cuenta.</div>';
-}
-async function chRedactar() {
-  const p = $('ch-redactar-p'); p.classList.toggle('oculto'); if (p.classList.contains('oculto')) return;
-  $('ch-dest-res').textContent = '';
-  const r = await api('chat_destinos'); CH.destinos = r && r.ok ? r.destinos : []; if (!(r && r.ok)) $('ch-dest-res').textContent = '✖ ' + textoError(r && r.error);
-  Object.keys(CH.sel).forEach(k => { if (!CH.destinos.some(d => d.id === k)) delete CH.sel[k]; }); chPintarDestinos();
-}
-function chAsistente(q) {                          // asistente virtual: busca en el Instructivo de la app (no escribe a nadie)
-  const t = normBusq(q).split(' ').filter(x => x.length > 2); if (!t.length) return 'Escribe tu pregunta (por ejemplo: «cómo anoto una partitura»).';
-  const hits = [];
-  INSTRUCTIVO.forEach(sec => (sec.items || []).forEach(it => { const txt = normBusq(sec.t + ' ' + it[0] + ' ' + it[1]); const n = t.filter(w => txt.indexOf(w) >= 0).length; if (n) hits.push({ n: n, sec: sec.t, it: it }); }));
-  hits.sort((a, b) => b.n - a.n); const top = hits.slice(0, 3);
-  return '🤖 Asistente virtual (responde con el instructivo; no es una persona):\n' + (top.length ? top.map(h => '• ' + h.sec + ' › ' + h.it[0] + ': ' + h.it[1]).join('\n') : 'No encontré nada sobre eso. Abre «Más → Abrir el instructivo» o escríbele a «Administradores».');
-}
-async function chEnviarDestinos() {
-  const ids = Object.keys(CH.sel).filter(k => CH.sel[k]), texto = $('ch-dest-texto').value.trim(), R = $('ch-dest-res');
-  if (!ids.length) { R.textContent = 'Elige al menos un destinatario.'; return; }
-  if (!texto) { R.textContent = textoError('MENSAJE_VACIO'); return; }
-  if (ids.indexOf('AYUDA') >= 0) { R.textContent = chAsistente(texto); return; }
-  $('ch-dest-enviar').disabled = true;
-  try {
-    const r = await api('chat_enviar_destinos', { destinos: ids, texto: texto });
-    if (r && r.ok) { $('ch-dest-texto').value = ''; R.textContent = '✔ Enviado a: ' + r.enviados.map(e => e.nombre).join(', ') + (r.fallidos && r.fallidos.length ? '\n✖ No se pudo enviar a: ' + r.fallidos.map(e => e.nombre).join(', ') : ''); chCargarLista(); }
-    else { R.textContent = '✖ ' + textoError(r && r.error); if (r && r.error === 'DESTINO_NO_DISPONIBLE') { CH.destinos = null; const d = await api('chat_destinos'); CH.destinos = d && d.ok ? d.destinos : []; chPintarDestinos(); } }
-  } finally { $('ch-dest-enviar').disabled = false; }
-}
-$('ch-redactar').onclick = () => conOcupado(chRedactar);
-$('ch-dest').onclick = e => { const b = e.target.closest('[data-dest]'); if (!b) return; const id = b.dataset.dest;
-  if (id === 'AYUDA') { const ya = !!CH.sel.AYUDA; CH.sel = ya ? {} : { AYUDA: true }; } else { delete CH.sel.AYUDA; CH.sel[id] = !CH.sel[id]; } chPintarDestinos(); };
-$('ch-dest-enviar').onclick = () => chEnviarDestinos(); $('ch-dest-x').onclick = () => $('ch-redactar-p').classList.add('oculto');
 async function chContactos() {
   const caja = $('ch-contactos'); caja.classList.toggle('oculto'); if (caja.classList.contains('oculto')) return;
   const r = await api('chat_contactos'); CH.contactos = r && r.ok ? r.contactos : []; chPintarContactos(); $('ch-buscar-c').focus();
@@ -4706,12 +4691,66 @@ function chPintarContactos() {
 function chVolver() { CH.canal = null; $('ch-conv-cuerpo').classList.add('oculto'); $('ch-vacio').classList.remove('oculto'); $('ch-titulo').textContent = ''; if (!chDesk()) { $('ch-conv-pant').classList.add('oculto'); $('ch-lista-pant').classList.remove('oculto'); } chCargarLista(); }
 function chAyuda() { const c = $('ch-ayuda-caja'); if (c.classList.contains('oculto')) { const s = INSTRUCTIVO.filter(x => x.id === 'mensajes')[0]; c.innerHTML = s ? '<b>' + esc(s.q) + '</b><ul>' + s.items.map(i => '<li><b>' + esc(i[0]) + '</b>: ' + esc(i[1]) + '</li>').join('') + '</ul>' : ''; } c.classList.toggle('oculto'); }
 $('btn-chat').onclick = () => { cerrarPanel(); chAbrirPanel(); };
-$('chat-fab').onclick = () => { const nu = (CH.lista || []).filter(c => c.noLeidos).sort(chOrdenPopup); chAbrirPanel(nu.length ? nu[0].id : undefined); };          // con mensajes nuevos, la burbuja abre directo la conversación (la más importante primero)
+$('chat-fab').onclick = () => chAbrirPanel();
 $('ch-cerrar').onclick = chCerrarPanel; $('ch-ayuda').onclick = chAyuda;
 $('ch-lista').onclick = e => { const b = e.target.closest('[data-canal]'); if (b) conOcupado(() => chAbrir(b.dataset.canal)); };
 $('ch-lista-c').onclick = e => { const b = e.target.closest('[data-uid]'); if (!b) return; conOcupado(async () => { const r = await api('chat_directo', { uid: b.dataset.uid }); if (r && r.ok) { $('ch-contactos').classList.add('oculto'); await chAbrir(r.canal.id); } else alert('No se pudo: ' + textoError(r && r.error)); }); };
 $('ch-filtro').oninput = chPintarLista; $('ch-buscar-c').oninput = chPintarContactos;
 $('ch-nuevo').onclick = () => conOcupado(chContactos);
+/* ---- v7.20.0 · Nuevo mensaje con destinatarios predefinidos (C-05): AYUDA + agrupaciones + administradores, según lo que el servidor autoriza ---- */
+const CHD = { lista: [], marcados: {}, cargado: false };
+function chdEtiqueta(id) { const d = CHD.lista.filter(x => x.id === id)[0]; return d ? d.nombre : id; }
+function chdPintar() {
+  const grp = (t, arr) => arr.length ? '<div class="chd-tit">' + t + '</div>' + arr.join('') : '';
+  const item = d => '<label class="chd-op"><input type="checkbox" data-chd="' + esc(d.id) + '"' + (CHD.marcados[d.id] ? ' checked' : '') + (CHD.marcados.todas && d.id !== 'todas' && /^g:[A-Za-z]+:general$/.test(d.id) ? ' disabled checked' : '') + '><span><b>' + esc(d.nombre) + '</b><small>' + esc(d.detalle || '') + '</small></span></label>';
+  const ag = CHD.lista.filter(d => d.grupo === 'agrupacion').map(item), ad = CHD.lista.filter(d => d.grupo === 'admin').map(item);
+  $('ch-dest-lista').innerHTML = grp('Asistente', ['<label class="chd-op"><input type="checkbox" data-chd="ayuda"' + (CHD.marcados.ayuda ? ' checked' : '') + '><span><b>AYUDA</b><small>Asistente virtual: responde cómo usar la app (no es una agrupación)</small></span></label>']) + grp('Agrupaciones', ag) + grp('Administradores', ad);
+  const sel = Object.keys(CHD.marcados).filter(k => CHD.marcados[k]);
+  $('ch-dest-resumen').textContent = sel.length ? (CHD.marcados.ayuda ? 'Conversación con AYUDA (asistente virtual).' : 'Se enviará a: ' + sel.map(chdEtiqueta).join(' · ')) : 'Elija al menos un destinatario.';
+  $('ch-dest-texto').placeholder = CHD.marcados.ayuda ? 'Escribe tu pregunta (por ejemplo: ¿cómo ensayo una partitura?)' : 'Escribe el mensaje…';
+}
+async function chdAbrir() {
+  const c = $('ch-dest'); c.classList.toggle('oculto'); if (c.classList.contains('oculto')) return;
+  $('ch-dest-res').textContent = 'Cargando destinatarios…'; CHD.marcados = {};
+  const r = await api('chat_destinos');
+  if (!r || !r.ok) { $('ch-dest-res').textContent = 'No se pudieron cargar los destinatarios: ' + textoError(r && r.error); CHD.lista = []; chdPintar(); return; }
+  CHD.lista = r.destinos || []; $('ch-dest-res').textContent = ''; chdPintar(); $('ch-dest-texto').focus();
+}
+function ayudaResponder(q) {          // AYUDA: responde con el instructivo vigente (solo lo que el perfil puede usar); no inventa ni ejecuta acciones
+  const ps = normBusq(q).split(' ').filter(p => p.length > 2 && ['como', 'puedo', 'que', 'para', 'con', 'una', 'las', 'los', 'del', 'por', 'donde', 'hacer', 'cual'].indexOf(p) < 0);
+  const pts = INSTRUCTIVO.filter(sec => instrPermiso(sec.perm)).map(sec => {
+    const t = normBusq(sec.t + ' ' + (sec.q || '')); let sc = 0;
+    ps.forEach(p => { if (t.indexOf(p) >= 0) sc += 3; });
+    const its = sec.items.filter(it => instrPermiso(it[3])).map(it => { const x = normBusq(it[0] + ' ' + it[1]); let n = 0; ps.forEach(p => { if (x.indexOf(p) >= 0) n++; }); sc += n; return { it: it, n: n }; });
+    return { sec: sec, sc: sc, its: its };
+  }).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc);
+  if (!ps.length || !pts.length) return 'AYUDA: no encontré esa función en el instructivo de tu perfil. Prueba con otras palabras (por ejemplo «partitura», «calendario», «himno», «asistencia») o abre el ❓ de la pantalla donde estás. Si la función existe pero no la ves, tu perfil quizá no la incluye.';
+  const m = pts[0], elegidos = m.its.filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 4); const lista = (elegidos.length ? elegidos : m.its.slice(0, 4));
+  return 'AYUDA · ' + m.sec.t + '\n' + (m.sec.q || '') + '\n\n' + lista.map((x, i) => (i + 1) + '. ' + x.it[0] + ': ' + x.it[1] + (x.it[2] ? '\n   ' + x.it[2] : '')).join('\n');
+}
+async function chdEnviar() {
+  const sel = Object.keys(CHD.marcados).filter(k => CHD.marcados[k]), texto = $('ch-dest-texto').value.trim();
+  if (!sel.length) { $('ch-dest-res').textContent = 'Elija al menos un destinatario.'; return; }
+  if (!texto) { $('ch-dest-res').textContent = textoError('MENSAJE_VACIO'); return; }
+  if (CHD.marcados.ayuda) { $('ch-dest-res').textContent = 'Tú: ' + texto + '\n\n' + ayudaResponder(texto); $('ch-dest-texto').value = ''; return; }
+  const b = $('ch-dest-enviar'); b.disabled = true;
+  try {
+    const r = await api('chat_difundir', { destinos: sel, texto: texto });
+    if (!r || !r.ok) { $('ch-dest-res').textContent = 'No se envió: ' + textoError(r && r.error); return; }
+    $('ch-dest-res').textContent = '✔ Enviado a: ' + r.enviados.join(' · ') + (r.fallos ? '\n(' + r.fallos + ' destino(s) no se pudieron enviar.)' : '') + (r.rechazados ? '\n(' + r.rechazados + ' destino(s) no estaban autorizados y se omitieron.)' : '');
+    $('ch-dest-texto').value = ''; CHD.marcados = {}; chdPintar(); chCargarLista();
+  } finally { b.disabled = false; }
+}
+$('ch-nuevo-msg').onclick = () => conOcupado(chdAbrir);
+$('ch-dest-x').onclick = () => { $('ch-dest').classList.add('oculto'); CHD.marcados = {}; };
+$('ch-dest-enviar').onclick = chdEnviar;
+$('ch-dest-lista').onchange = e => {
+  const c = e.target.closest('[data-chd]'); if (!c) return; const id = c.dataset.chd, on = c.checked;
+  if (on && id === 'ayuda') CHD.marcados = { ayuda: true };
+  else { if (on) delete CHD.marcados.ayuda; if (on) CHD.marcados[id] = true; else delete CHD.marcados[id]; if (id === 'todas' && on) CHD.lista.forEach(d => { if (/^g:[A-Za-z]+:general$/.test(d.id)) delete CHD.marcados[d.id]; }); }
+  chdPintar();
+};
+
 $('ch-volver').onclick = chVolver; $('ch-mas').onclick = () => conOcupado(chMasAntiguos);
 $('ch-enviar').onclick = () => chEnviar(null);
 $('ch-texto').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chEnviar(null); } };
@@ -4723,7 +4762,7 @@ $('ch-hilo').onclick = e => { const p = e.target.closest('[data-ch-play]'), d = 
   if (p) chReproducir(p.dataset.chPlay, p); else if (d) chBorrar(d.dataset.chDel); else if (z) { $('chat-visor-img').src = z.src; $('chat-visor').classList.remove('oculto'); }
   else if (r) { const caja = r.closest('[data-ch-img]'); caja.textContent = '🖼 Cargando imagen…'; CH.cola.push(caja); chCargarImagenes(); } };
 $('chat-visor').onclick = () => $('chat-visor').classList.add('oculto');
-$('cp-x').onclick = $('cp-luego').onclick = chPopupCerrar; $('cp-ver').onclick = () => chAbrirPanel();
+$('cp-x').onclick = $('cp-luego').onclick = chPopupCerrar; $('cp-ver').onclick = () => chAbrirPanel(CH.popPrimero);
 $('cp-lista').onclick = e => { const b = e.target.closest('[data-cp-abrir]'); if (b) chAbrirPanel(b.dataset.cpAbrir); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') chEsc(e); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (CH.abierto) chSondear(); else if (CH.timerIns) chActualizarInsignia(false); } });
@@ -4748,7 +4787,7 @@ const INSTRUCTIVO = [
       ['✔ Confirmar mi participación', 'Avisa al equipo que usted sí participará en ese evento. Si tiene una participación pendiente, la app se la pide antes de dejarle ensayar.', 'Ejemplo: el jueves ve que lo programaron el sábado; toca el botón y su nombre pasa a «confirmado».'],
       ['Ver repertorio y voces del ensamble', 'Muestra los cantos del evento y a quién le toca cada voz o instrumento.', 'Ejemplo: antes del ensayo revisa quién lleva la segunda voz.'],
       ['🧭 Guía de preparación', 'Lo lleva paso a paso: confirmar, elegir lo que va a preparar, calentar y ensayar todos los temas.', 'Ejemplo: tres días antes del culto, ábrala y siga los pasos en orden.'],
-      ['🗓 Calendario de música', 'Está en Inicio, justo debajo del próximo evento y de los ensayos programados. Muestra eventos y ensayos. Con ‹ y › avanza o retrocede; «Hoy» vuelve a la fecha actual; «Semana» (la que se abre al entrar, por jornadas), «Día» y «15 días» cambian cuánto se ve; «🔄 Actualizar» trae lo último.', 'Ejemplo: toque «Semana» para ver todos los ensayos de esta semana.']
+      ['🗓 Calendario de música', 'Muestra eventos y ensayos. Con ‹ y › avanza o retrocede; «Hoy» vuelve a la fecha actual; «Día», «Semana» y «15 días» cambian cuánto se ve; «🔄 Actualizar» trae lo último.', 'Ejemplo: toque «Semana» para ver todos los ensayos de esta semana.']
     ] },
   { id: 'mas', t: 'Menú «Más»', i: '⋯', tab: 'mas', perm: null,
     q: 'Reúne todo lo demás. Cada persona ve solo las entradas que su perfil permite, organizadas en grupos que se abren y cierran tocando su título. Con el buscador puede encontrar una por su nombre.',
@@ -4763,6 +4802,7 @@ const INSTRUCTIVO = [
       ['🔄 Sincronizar catálogo · 🔎 Vista previa · 🩺 Diagnóstico', 'Mantienen el catálogo al día con Drive.', 'Ejemplo: sincronice tras subir muchos archivos.', 'sincronizar'],
       ['🖼️ Subir publicidad', 'Imágenes que se muestran en el inicio.', 'Ejemplo: suba el afiche del concierto.', 'publicidad'],
       ['✉️ Correo remitente · 🧭 Instructivo de la App', 'La cuenta que envía los correos, y el interruptor general del instructivo.', 'Ejemplo: apague el instructivo para todos cuando el equipo ya domine la app.', 'usuarios'],
+      ['💬 Avisos y confirmaciones', 'Los avisos y las preguntas de confirmación («¿Borrar esta tarea?») salen en una ventana propia de la app, con «Cancelar» y «Aceptar»; Esc cancela. Los mensajes técnicos (actualización del servidor, detalles de conexión) se ven completos solo si usted administra; los demás ven una frase corta. Algunas confirmaciones antiguas (calendario de especiales y borrado de anotaciones) siguen con el aviso del navegador.', 'Ejemplo: al borrar una tarea, toque «Aceptar» para confirmar o «Cancelar» para volver.'],
       ['❓ Ayuda · Instructivo en mi cuenta', 'Abre este instructivo o enciende y apaga el ❓ solo en su cuenta.', 'Ejemplo: apáguelo si ya no lo necesita.']
     ] },
   { id: 'guia', t: 'Guía de preparación', i: '🧭', vistas: ['vista-guia'], tab: 'ensayo', perm: null,
@@ -4799,8 +4839,8 @@ const INSTRUCTIVO = [
       ['🎙 Calentamiento y técnica', 'Abre los ejercicios para calentar la voz o el instrumento antes de ensayar.', 'Ejemplo: cinco minutos antes de salir de casa, haga el calentamiento del día.'],
       ['🎧 Estudio de repertorio', 'Abre los cantos del repertorio para escucharlos y estudiarlos con su parte.', 'Ejemplo: elija el canto del sábado y repítalo hasta aprender su voz.']
     ] },
-  { id: 'proyectos', t: 'Proyectos y tareas', i: '✅', vistas: ['vista-proy'], tab: 'mas', perm: 'programar',
-    q: 'Organiza el trabajo del departamento: cada proyecto tiene tareas con responsable, prioridad y fecha, y los cargos del departamento. Solo lo ven editores, programadores y administradores (también se comprueba en el servidor).',
+  { id: 'proyectos', t: 'Proyectos y tareas', i: '✅', vistas: ['vista-proy'], tab: 'mas', perm: null,
+    q: 'Organiza el trabajo del departamento: cada proyecto tiene tareas con responsable, prioridad y fecha, y los cargos del departamento.',
     items: [
       ['✅ Abrir un proyecto', 'Menú «Más → Proyectos y tareas». Toca «Abrir» en un proyecto para ver sus tareas y cargos. Un número rojo en el menú indica cuántas tareas pendientes son tuyas.', 'Ejemplo: abre «Plan 2027» y mira cuánto falta.'],
       ['👤 Mis tareas', 'Reúne en una sola lista todas tus tareas de todos los proyectos. Puedes cambiar su estado: Pendiente, En curso o Hecha.', 'Ejemplo: al terminar, cambia la tarea a «Hecha».'],
@@ -4811,20 +4851,21 @@ const INSTRUCTIVO = [
   { id: 'avisos', t: 'Avisos en el dispositivo (notificaciones)', i: '🔔', vistas: [], tab: 'mas', perm: null,
     q: 'La app puede avisarte en tu celular o computador cuando te escriban, te asignen una tarea o haya un aviso general, aunque la app esté cerrada. Tú decides si lo activas, y solo en ese dispositivo.',
     items: [
-      ['🔔 Autorizar notificaciones', 'La primera vez que entres, la app te preguntará si quieres los avisos: toca «Activar avisos» y luego «Permitir» en la ventana del navegador. Si lo dejaste para después, en «Más → Mensajes» está el botón «🔔 Autorizar notificaciones»; desaparece cuando ya están autorizadas.', 'Ejemplo: toca «Permitir» y listo, no tendrás que repetirlo.'],
+      ['🔔 Activarlos', 'La primera vez que entres, la app te preguntará si quieres los avisos. Toca «Activar avisos» y luego «Permitir» en la ventana del navegador. También puedes hacerlo en «Más → Avisos en este dispositivo».', 'Ejemplo: toca «Permitir» y listo, no tendrás que repetirlo.'],
       ['📱 iPhone y iPad', 'Solo funcionan con la app instalada: en Safari, Compartir → «Añadir a pantalla de inicio»; abre la app desde el ícono nuevo y activa los avisos desde allí.', 'Ejemplo: después de instalarla, inicia sesión de nuevo en la app instalada.'],
       ['🔒 Privacidad', 'Los avisos de conversaciones 1 a 1 solo dicen quién te escribió, nunca lo que dice. Los mensajes «⚠ Importante» sí muestran el texto.', 'Ejemplo: «Ana · Te envió un mensaje».'],
-      ['🔕 Desactivarlos y estado', 'En «Más → Diagnóstico y herramientas técnicas → Estado de los avisos» toca «Desactivar». Al cerrar sesión, ese dispositivo deja de recibir tus avisos.', 'Ejemplo: cierras sesión en un computador prestado y ya no recibe nada tuyo.'],
+      ['🔕 Desactivarlos', 'En «Más → Avisos en este dispositivo» toca «Desactivar». Al cerrar sesión, ese dispositivo deja de recibir tus avisos.', 'Ejemplo: cierras sesión en un computador prestado y ya no recibe nada tuyo.'],
       ['🧪 Probar', 'Toca «Enviar prueba» para comprobar que te llegan.', 'Ejemplo: si no llega, mira «No me llegan los avisos» en el mismo panel.']
     ] },
   { id: 'mensajes', t: 'Mensajes (chat del equipo)', i: '💬', vistas: [], tab: 'mas', perm: null,
     q: 'Un chat flotante, parecido al chat de Google: la burbuja 💬 queda sobre la app en cualquier pantalla y se abre sin salir de donde estás.',
     items: [
       ['💬 La burbuja', 'Toca la burbuja 💬 (o «Más → Mensajes») para abrir el chat. El número rojo indica los mensajes sin leer. Para cerrarlo, toca ✕.', 'Ejemplo: abre el chat mientras programas un evento y vuelve a donde estabas.'],
-      ['Chat de cada módulo', 'Cada módulo tiene su propio chat y se identifica arriba («Mensajes · Worship»). «General» es de todos los integrantes de ese módulo; además hay Cantantes, Instrumentistas y Administración, y chats 1 a 1 solo entre integrantes del módulo. Para ver el chat de otro módulo, cambie de módulo.', 'Ejemplo: en «Worship» escriba en Instrumentistas para avisar a la banda; el Coro tiene el suyo aparte.'],
       ['🔔 Aviso al entrar', 'Si tienes mensajes sin leer, al abrir la app aparece una ventana emergente con quién escribió. Los marcados «⚠ Importante» (de administradores o programadores) se ven en rojo y esperan hasta que los cierres.', 'Ejemplo: «Ensayo extra mañana» aparece al iniciar sesión, antes que cualquier otra cosa.'],
       ['👥 Canales y personas', '«General» es de todo el equipo; «Administración», «Cantantes» e «Instrumentistas» solo aparecen si perteneces. «➕ Nuevo chat» muestra a las personas de la app para escribirles 1 a 1.', 'Ejemplo: «Nuevo chat», escribe «ana» y elige a Ana.'],
-      ['✉ Nuevo mensaje y destinatarios', 'En el chat, «✉ Nuevo mensaje» muestra los destinatarios fijos que te corresponden: Todas las agrupaciones, Worship (cantantes), Coro, Coro Jóvenes, Coro Niños, Banda, Worship y Banda y Administradores. Puedes elegir uno o varios; el servidor comprueba tu pertenencia al enviar y reparte el mensaje al chat correspondiente de cada módulo. «🤖 AYUDA» es el asistente virtual: responde con este instructivo y no escribe a nadie.', 'Ejemplo: elige «Coro» y «Coro Jóvenes», escribe «Ensayo extra el jueves» y toca Enviar.'],
+      ['✉ Nuevo mensaje y destinatarios', 'En el chat, «✉ Nuevo mensaje» abre la lista de destinatarios: AYUDA (asistente virtual), las agrupaciones a las que perteneces (Worship, Coro, Coro Jóvenes, Coro Niños, Banda, Worship y Banda), «Todas las agrupaciones» si perteneces a más de una, y Administradores solo si eres parte de ellos. Puedes marcar varios; antes de enviar ves a quiénes llegará.', 'Ejemplo: marca Worship y Banda y escribe el aviso del ensayo.'],
+      ['🤖 AYUDA', 'Escribe tu pregunta y responde con pasos tomados del instructivo de tu perfil. No ejecuta acciones ni inventa funciones: si no la encuentra, te lo dice.', 'Ejemplo: «¿cómo ensayo una partitura?».'],
+      ['🔔 La burbuja aparece sola', 'La burbuja 💬 solo se muestra cuando hay mensajes sin leer: indica la comunidad y cuántos. Al tocarla se abre directamente el chat. Para escribir sin mensajes pendientes: Más → Mensajes.', 'Ejemplo: aparece «General · 2» y al tocarla ves esos mensajes.'],
       ['🔒 Conversaciones 1 a 1', 'Solo las ven las dos personas: ni el administrador puede leerlas.', 'Ejemplo: pregúntale en privado a un compañero por su tonalidad.'],
       ['🖼 Imágenes', 'Toca 🖼 o pega una imagen (Ctrl+V). Se reduce sola para que pese poco y los colores se conserven. Toca la imagen para verla en grande.', 'Ejemplo: envía la paleta Pantone para decidir los colores de la presentación.'],
       ['🎙 Audio', 'Toca 🎙, habla (máximo 90 s) y toca ⏹ para enviar. Para oírlo, toca «▶ Audio».', 'Ejemplo: manda cómo suena tu voz en el coro.'],
@@ -4837,15 +4878,14 @@ const INSTRUCTIVO = [
       ['🔎 Buscar primero', 'Cuando una lista es larga, escribe en el buscador de arriba: acepta palabras sueltas, en cualquier orden y sin signos ni tildes.', 'Ejemplo: «senor habla» encuentra «Habla, Señor».'],
       ['▶ Botones de cada fila', 'Cada fila lleva su botón de acción al lado (Ensayar, Quitar, Abrir). Los botones principales son grandes y de colores; los secundarios, claros.', 'Ejemplo: «▶ Ensayar» abre el canto con su audio y su letra.']
     ] },
-  { id: 'himnario', t: 'Himnos (dentro del repertorio y de los eventos)', i: '📖', vistas: ['vista-himnario'], tab: 'mas', perm: null,
-    q: 'Los 612 himnos son otra fuente de materiales del MISMO sistema: se buscan, se programan en eventos y sets, se estudian y se leen con las mismas pantallas que el repertorio. No hay un módulo aparte.',
+  { id: 'himnario', t: 'Himnario (himnos con MP3, letra y partitura)', i: '📖', vistas: ['vista-himnario'], tab: 'mas', perm: null,
+    q: 'Los 612 himnos del Himnario Adventista se usan igual que el repertorio: se buscan, se programan en un set y se ensayan con su audio, su letra y su partitura. Uso interno de la congregación.',
     items: [
-      ['🎧 Cantado e instrumental', 'Cada himno puede tener dos MP3. El título dice la versión según la carpeta de donde salen: «nombre del archivo - CANTADO» o «nombre del archivo - INSTRUMENTAL». El cantado queda elegido y el instrumental se escoge en la lista; suenan en el mismo reproductor que cualquier audio.', 'Ejemplo: «Santo por siempre - INSTRUMENTAL» para acompañar sin voces.'],
-      ['📄 Partitura completa y letra', 'En «Partitura o letra» hay como máximo dos documentos por himno: «N - Nombre - PARTITURA COMPLETA» (el primer PDF de la carpeta de partituras) y «N - Nombre - LETRA». Se leen, se anotan y se guardan las anotaciones con el mismo lector que las partituras del repertorio. Quien toca un instrumento abre primero la partitura; quien canta, la letra.', 'Ejemplo: abra «108 - … - PARTITURA COMPLETA» y subraye el compás que va a tocar.'],
-      ['🗓 En eventos, ensayos y sets', 'Los himnos se agregan a un set o a un evento igual que un canto («Repertorio · Himnos · Todo» en «Agregar cantos») y aparecen en «Eventos y ensayos» de Partituras y en «Mi set», donde se estudian uno a uno o se ejecuta el set completo.', 'Ejemplo: agregue el himno 108 al set del sábado y ábralo desde Partituras → Eventos y ensayos.'],
+      ['Pestañas Repertorio · Himnos · Todo', 'En «Agregar cantos al set» y en «Estudio de repertorio»: «Repertorio» muestra los cantos con arreglos, «Himnos» los 612 del himnario en orden de número (se recorre la lista para reconocer los temas) y «Todo» ambos mezclados por nombre.', 'Ejemplo: toque «Himnos» y recorra la lista hasta encontrar el que busca.'],
       ['🔎 Buscar', 'Escriba una o varias palabras del título, en cualquier orden, sin tildes ni signos; también sirve el número del himno.', 'Ejemplo: «habla senor» encuentra «Habla, Señor, a mi alma»; «108» trae el himno 108.'],
-      ['🎹 Sonoro con himnos', 'Sonoro lee solo partituras en PDF vectorial (exportadas desde un programa de notación). Las partituras del himnario son imágenes escaneadas: se pueden leer y anotar, pero Sonoro todavía no puede tocarlas; la app lo avisa en lugar de fingir.', 'Ejemplo: abra el himno, pulse Sonoro y lea el aviso.'],
-      ['📋 Fuente y reporte (administración)', 'Menú «Más → Diagnóstico y herramientas técnicas → Himnos: fuente y reporte». Sincroniza con la carpeta HIMNARIO NUEVO y muestra el reporte de himnos con archivos repetidos o clasificados por el nombre (himno, archivos, ubicación y qué se mostró). Nunca borra ni cambia nada en Drive: los repetidos solo se ocultan de la consulta.', 'Ejemplo: el reporte dice que el himno 45 tiene dos PDF de partitura; se muestra el primero y el otro queda por revisar.', 'sincronizar']
+      ['▶ Ensayar', 'Abre el himno como cualquier canto: en «Audio (MP3)» está su audio (si ya se cargó) y en «Partitura o letra» está la «Letra del himno» y, si ya se cargó, su «Partitura completa» (el listado marca 🎼 los himnos que la tienen). Quien toca un instrumento la recibe abierta primero. Se puede leer, anotar y descargar igual que cualquier partitura.', 'Ejemplo: elija «Himno 001 · Partitura completa», pulse «Abrir documento» y léala.'],
+      ['🔎 Ver la letra en grande', 'Dentro de la letra abierta: la muestra a pantalla completa. Con A− y A＋ cambia el tamaño.', 'Ejemplo: apoye el celular en el atril y cante.'],
+      ['⚙ Administrar himnario y MP3', 'Menú «Más → Himnario». Importa enlaces de MP3 (número y enlace), guarda una plantilla de dirección, copia los MP3 a Drive por lotes, hace un respaldo y restaura desde la copia interna.', 'Ejemplo: pegue «108 https://…/108.mp3» y toque «Importar enlaces».', 'sincronizar']
     ] },
   { id: 'calentar', t: 'Calentamientos', i: '🎙', vistas: ['vista-calent-lib'], tab: 'calentar', perm: null,
     q: 'Ejercicios de calentamiento en audio o video, organizados por grupo.',
@@ -4979,7 +5019,6 @@ const INSTRUCTIVO = [
     q: 'Gestión de integrantes, cargos y permisos.',
     items: [
       ['🛠️ Integrantes', 'Lista de personas: estado, cargos y permisos. Toque una para modificarla.', 'Ejemplo: asigne el cargo de programador a quien arma los cultos.'],
-      ['📄 Acceso a partituras', 'Dentro de «Integrantes» (solo administradores): habilitar a todos los instrumentistas, a todos los usuarios o a una persona por su correo para leer, anotar y estudiar partituras. Ya no está en la pantalla de Partituras.', 'Ejemplo: escriba el correo de un cantante nuevo y toque «Habilitar».'],
       ['Agregar a este módulo', 'Suma a una persona de otro módulo a este.', 'Ejemplo: agregue a un cantante que ya está en otro grupo.'],
       ['📊 Tablero del equipo', 'Resumen del equipo.', 'Ejemplo: revise cuántos están activos.'],
       ['📈 Actividad de uso', 'Cuánto y cuándo usa cada persona la app.', 'Ejemplo: vea quién no ha entrado en un mes.'],
@@ -4995,16 +5034,28 @@ const INSTRUCTIVO = [
   { id: 'rendimiento', t: 'Rendimiento', i: '⏱', vistas: ['vista-rendimiento'], tab: 'mas', perm: 'gestionar',
     q: 'Informe técnico de esta sesión.',
     items: [
-      ['Carga de la página', 'Muestra, con ✔ o ⚠ frente a la meta, cuánto tardó en mostrar algo (FCP), en mostrar lo principal (LCP), cuánto se movió el diseño al cargar (CLS), cuánto tarda en responder a un toque (INP) y cuánto pesó. Son datos de este dispositivo y no se envían a ningún sitio.', 'Ejemplo: si LCP dice ⚠, la app tardó más de 2,5 s en mostrar lo principal en su conexión.'],
-      ['Tabla de consultas', 'Cada fila es un tipo de consulta al servidor con cuántas veces se hizo y cuánto tardó (p50 = lo normal, p95 = los días lentos). Desde la v7.21.0 las consultas de arranque viajan juntas en una sola llamada llamada «lote».', 'Ejemplo: si «lote» tarda más de 3 s de forma repetida, avise a la persona que mantiene la app.'],
       ['Copiar informe', 'Copia el informe para enviarlo a quien lo pida.', 'Ejemplo: la app va lenta; copie el informe y envíelo.'],
       ['Cerrar', 'Cierra el informe.', 'Ejemplo: ciérrelo al terminar.']
     ] },
-  { id: 'sesion', t: 'Sesión y datos personales', i: '🔐', tab: 'mas', perm: null,
-    q: 'Entras una vez con Google y la app recuerda tu sesión en este dispositivo: F5, salir un momento y volver, o cambiar de módulo no piden Google de nuevo.',
+  { id: 'himpartitura', t: 'Himnario: audios y partitura', i: '🎼', tab: 'mas', perm: null,
+    q: 'Cada himno ofrece, con su número y nombre: «001 - Nombre del himno - CANTADO», «… - INSTRUMENTAL», «… - PARTITURA COMPLETA» y «… - LETRA», como máximo uno de cada uno. Se usan igual que un canto del repertorio.',
     items: [
-      ['🔐 Cuándo se pide Google', 'Solo al cerrar sesión con «Salir», si el administrador la revoca o si pasan muchos días sin usar la app (la sesión se renueva en cada uso). Si se pide, la pantalla de ingreso indica el motivo de la última vez.', 'Ejemplo: sales un rato del celular y al volver sigues dentro.'],
-      ['🎂 Fecha de nacimiento', 'La app la pide una sola vez (día, mes y año). Es privada: no aparece en listados ni la ve otra persona. «Más tarde» la aplaza un día. Para corregirla, pide ayuda a un administrador.', 'Ejemplo: 15 / 06 / 2012.']
+      ['Escuchar y ensayar un himno', 'Elija el himno; en Audio escoja la versión Cantado o Instrumental y use la repetición y la secuencia como siempre. La partitura se abre en el visor con anotaciones y Sonoro.', 'Ejemplo: abra el himno 25, escuche el instrumental y anote la entrada.'],
+      ['✂ Separar las partituras del himnario (Himnario → Administrar)', 'Corta el PDF único del himnario en un PDF por himno. Se hace una vez, desde un computador; si se interrumpe, al repetirlo solo hace los que faltan.', 'Ejemplo: tras subir un HIMNARIO.pdf nuevo a la carpeta, vuelva a pulsarlo.', 'sincronizar'],
+      ['Nombres de los MP3', 'La variante se toma de la carpeta real: lo que está en «cantados» se muestra CANTADO y lo que está en «instrumentales», INSTRUMENTAL. El archivo original no se toca.', 'Ejemplo: «025 - Nombre - INSTRUMENTAL».', 'sincronizar'],
+      ['📋 Inventario y reporte de archivos (Más → Archivos de los himnos)', 'Revisa las carpetas sin modificar nada y baja dos tablas: todos los archivos con su clasificación y los himnos con varios candidatos (partitura o letra) para que revise cuál conservar. Los archivos sin clasificar solo los ve el administrador, marcados «⚠ SIN CLASIFICAR».', 'Ejemplo: tras subir audios nuevos, pulse Inventario y revise los casos señalados.', 'sincronizar']
+    ] },
+  { id: 'privacidad', t: 'Fecha de nacimiento y privacidad', i: '🔒', tab: 'mas', perm: null,
+    q: 'La app le pide su fecha de nacimiento una sola vez. Es un dato privado: nadie más la ve y solo sirve para aplicar protecciones especiales a menores.',
+    items: [
+      ['Escribir la fecha', 'Escriba día, mes (números) y año (4 cifras). Si no existe o es futura, la app se lo dice. Puede pulsar «Más tarde» y se le pedirá en otra sesión.', 'Ejemplo: 15 / 06 / 2012.'],
+      ['Cambiarla después', 'Una vez guardada solo un administrador puede cambiarla; cada cambio queda registrado sin mostrar el valor.', 'Ejemplo: si se equivocó, pídaselo a un administrador.']
+    ] },
+  { id: 'sesion', t: 'Sesión y notificaciones', i: '🔐', tab: 'mas', perm: null,
+    q: 'Su sesión se conserva al actualizar la página (F5), al minimizar el navegador o al cambiar de pantalla en el celular. Se cierra solo si usted pulsa «Salir», si vence o si el administrador la revoca.',
+    items: [
+      ['Si le pide entrar otra vez', 'Pulse el botón de Google. Si ve «Reintentar conexión», es una falla momentánea de internet: su sesión sigue guardada.', 'Ejemplo: tras un corte de señal, pulse Reintentar.'],
+      ['Avisos', 'La app le pregunta una sola vez si desea recibir avisos; toque «Activar avisos» y luego «Permitir».', 'Ejemplo: acepte para enterarse de los mensajes nuevos.']
     ] },
   { id: 'calsemana', t: 'Inicio y calendario semanal', i: '🗓', tab: 'inicio', perm: null,
     q: 'Inicio muestra, en este orden: el banner de Palermo Music, los eventos y ensayos programados y el calendario de la semana.',
@@ -5017,9 +5068,7 @@ const INSTRUCTIVO = [
   { id: 'diseno', t: 'Diseño y navegación', i: '🎨', tab: 'mas', perm: null,
     q: 'La app tiene un diseño moderno en azul sobre fondo oscuro. Cambia solo el aspecto: las funciones y permisos son los mismos.',
     items: [
-      ['Cabezote y módulo', 'Arriba, en una franja negra, están el logo, el título y la leyenda, y debajo la tarjeta de sesión (sin lupa, campana ni iniciales): allí dice quién entró, en qué módulo (Worship, Coro, Coro adolescentes, Coro de niños) y están «Cambiar de módulo» y «Salir».', 'Ejemplo: para pasar de Worship al Coro, use «Cambiar de módulo» en la tarjeta de sesión.'],
-      ['🔎 Buscador de Inicio', 'La caja «Buscar una función, canción o persona» (o Ctrl + K en computador) abre el buscador universal: funciones, cantos y partituras, y personas si su perfil gestiona usuarios.', 'Ejemplo: escriba «lista» para ir a Pasar lista, o el nombre de un canto para abrirlo en Práctica.'],
-      ['💬 Burbuja de mensajes', 'Flota sobre la app. Si hay mensajes nuevos muestra un número y un aviso; al tocarla abre directo la conversación con el mensaje (la importante o privada primero). Sin mensajes nuevos abre la lista.', 'Ejemplo: aparece «Ensayo extra mañana»; toque la burbuja y lo lee de una vez.'],
+      ['Barra superior (🔎 · ✉ · sus iniciales)', 'La lupa abre el buscador universal (funciones, cantos y partituras, y personas si su perfil gestiona usuarios); el sobre abre los mensajes y avisa si hay nuevos; sus iniciales llevan a la ayuda.', 'Ejemplo: toque la lupa y escriba «lista» para ir a Pasar lista, o el nombre de un canto para abrirlo en Práctica.'],
       ['Grupos plegables del menú «Más»', 'Toque el título de un grupo para abrirlo o cerrarlo. Los de gestión (Programar, Asistencia, Repertorio, Administración) empiezan cerrados; la app recuerda lo que usted deje abierto. Al buscar, se abren solos.', 'Ejemplo: abra «Programar» para crear un ensayo y ciérrelo al terminar.'],
       ['Etiqueta «Su perfil»', 'Al inicio del menú «Más» dice si usted entra como Administrador, Programador, Editor o Integrante. Cada perfil ve solo sus funciones: un Integrante ve Para ti, Proyectos, Mensajes, Himnario y Ayuda; el Editor suma Programar; el Programador suma asistencia, montaje, sincronización y reportes; el Administrador ve todo.', 'Ejemplo: si no ve «Administración», su perfil no la incluye; pídala al administrador.'],
       ['Pestañas inferiores', 'Inicio, Eventos, Partituras, Práctica, Calentar y Más. La activa se resalta en azul. En computador aparecen en una columna a la izquierda.', 'Ejemplo: en el portátil use la columna lateral para saltar entre secciones.'],
@@ -5096,7 +5145,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   }
   $('btn-guia-toggle').onclick = () => conOcupado(async () => {
     const nuevo = !GUIA_ACTIVA;
-    if (!confirm(nuevo ? '¿Encender el Instructivo de la App para todos?' : '¿Apagar el Instructivo de la App para TODOS?\n\nDesaparecen el botón ❓ y la Guía de preparación; cada persona deja de verlos al volver a abrir la app. Puede encenderlo de nuevo desde este mismo botón.')) return;
+    if (!await confirmar(nuevo ? '¿Encender el Instructivo de la App para todos?' : '¿Apagar el Instructivo de la App para TODOS?\n\nDesaparecen el botón ❓ y la Guía de preparación; cada persona deja de verlos al volver a abrir la app. Puede encenderlo de nuevo desde este mismo botón.')) return;
     const r = await api('guia_activar', { on: nuevo });
     if (r && r.ok) { GUIA_ACTIVA = r.guiaActiva; pintarToggleGuia(); log(r.mensaje); try { await cargarInicio(); } catch (e) { } alert(r.mensaje); }
     else alert('No se pudo cambiar: ' + textoError(r && r.error));
@@ -5123,16 +5172,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     if (!r || !r.ok) { alert('No se pudo cargar el seguimiento: ' + textoError(r && r.error)); return; }
     SEG = r; $('seg-desde').value = r.desde; $('seg-hasta').value = r.hasta; seguimientoPintar();
   }
-  /* v7.21.0 · Presupuestos de rendimiento (ESTANDAR_PALERMO_MUSIC.md §14): LCP ≤ 2500 ms, CLS ≤ 0.1, INP ≤ 200 ms, tiempo bloqueado ≤ 300 ms. */
-  function vitalsLineas() {
-    const v = window.__pmV || {}, n = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
-    const fila = (t, val, u, lim) => t + ': ' + (val || val === 0 ? val + u : 'n/d') + (lim && val ? (val <= lim ? ' ✔' : ' ⚠ (meta ≤ ' + lim + u + ')') : '');
-    let kb = 0; try { kb = Math.round(performance.getEntriesByType('resource').reduce((a, r) => a + (r.transferSize || 0), 0) / 1024 + (n.transferSize || 0) / 1024); } catch (e) { }
-    return [fila('Primer contenido (FCP)', v.fcp, ' ms', 1800), fila('Contenido principal (LCP)', v.lcp, ' ms', 2500), fila('Saltos de diseño (CLS)', v.cls, '', 0.1), fila('Respuesta a toques (INP)', v.inp, ' ms', 200),
-      fila('Tiempo bloqueado (TBT)', v.tbt, ' ms', 300), fila('Página lista (load)', Math.round(n.loadEventEnd || 0), ' ms', 0), 'Elementos en pantalla: ' + document.getElementsByTagName('*').length, 'Transferido en esta carga: ' + (kb || 'n/d') + (kb ? ' KB' : '')];
-  }
   function rendimientoPintar() {
-    $('rend-vitals').innerHTML = '<b>Carga de la página en este dispositivo</b><br>' + vitalsLineas().map(esc).join('<br>');
     const f = resumenMedidas();
     $('rend-tabla').innerHTML = f.length ? '<table><thead><tr><th>Acción</th><th>Veces</th><th>p50 ms</th><th>p95 ms</th><th>Máx ms</th><th>Fallos</th></tr></thead><tbody>' +
       f.map(x => '<tr><td>' + esc(x.accion) + '</td><td>' + x.n + '</td><td>' + x.p50 + '</td><td>' + x.p95 + '</td><td>' + x.max + '</td><td>' + x.fallos + '</td></tr>').join('') + '</tbody></table>' : '<p>Aún no hay mediciones.</p>';
@@ -5141,7 +5181,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const nav = navigator.connection ? (navigator.connection.effectiveType || '') : '';
     return 'Rendimiento Palermo Music ' + VERSION_SERVIDOR_ESPERADA + ' · conexión: ' + (nav || 'n/d') + ' · ' + new Date().toISOString() + '\n' +
       'ultima_perdida_sesion: ' + (function () { const d = ultimaPerdidaSesion(); return d ? d.t + ' · ' + d.error + ' · ' + d.accion + ' · modulo ' + d.modulo : 'ninguna'; })() + '\n' +
-      vitalsLineas().join(' | ') + '\n' +
       'accion\tveces\tp50ms\tp95ms\tmaxms\tfallos\n' + resumenMedidas().map(x => [x.accion, x.n, x.p50, x.p95, x.max, x.fallos].join('\t')).join('\n');
   }
   $('btn-rendimiento').onclick = () => { mostrarVista('vista-rendimiento'); rendimientoPintar(); };
@@ -5663,7 +5702,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     else $('qr-msg').textContent = '✖ ' + textoError(r && r.error);
   }
   async function quitarQR() {
-    if (!confirm('¿Retirar el QR actual? Los integrantes dejarán de verlo.')) return;
+    if (!await confirmar('¿Retirar el QR actual? Los integrantes dejarán de verlo.')) return;
     const r = await api('qr_red_quitar');
     if (r && r.ok) { await cargarQR(); $('qr-msg').textContent = '✅ ' + r.mensaje; } else $('qr-msg').textContent = '✖ ' + textoError(r && r.error);
   }
@@ -5949,7 +5988,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     descargarBlob(blob, 'Frecuencia_de_cantos_' + hoyLocal() + '.csv'); log('Informe de frecuencia descargado (se abre con Excel).');
   };
   async function eliminarEventoUI(id, nombre, fecha) {
-    if (!confirm('¿Eliminar definitivamente «' + nombre + '» (' + fecha + ')?\n\n• Se borran el evento, sus sets y su lista de cantos.\n• Los cantos programados QUEDAN en el historial y seguirán contando en el informe de frecuencia.\n• La asistencia registrada se conserva.\n\nEsta acción no se puede deshacer.')) return;
+    if (!await confirmar('¿Eliminar definitivamente «' + nombre + '» (' + fecha + ')?\n\n• Se borran el evento, sus sets y su lista de cantos.\n• Los cantos programados QUEDAN en el historial y seguirán contando en el informe de frecuencia.\n• La asistencia registrada se conserva.\n\nEsta acción no se puede deshacer.')) return;
     const r = await api('evento_eliminar', { idEvento: id });
     if (r && r.ok) { log(r.mensaje); if (!$('vista-gestor-act').classList.contains('oculto')) await pintarGestorAct(); else await cargarEventos(); } else log('No se pudo eliminar: ' + textoError(r && r.error));
   }
@@ -6026,7 +6065,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     log(r && r.ok ? r.mensaje : 'No se pudo completar: ' + textoError(r && r.error)); await cargarRegistro();
   }
   $('btn-activar-todos').onclick = () => conOcupado(async () => {
-    if (!confirm('¿Activar TODAS las solicitudes pendientes? Quedarán como usuarios sin cargo (solo ver y ensayar).')) return;
+    if (!await confirmar('¿Activar TODAS las solicitudes pendientes? Quedarán como usuarios sin cargo (solo ver y ensayar).')) return;
     await resolverUsuarios('activar_usuarios', [], true);
   });
 
@@ -6066,14 +6105,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const u = (guDatos.usuarios || []).find(x => x.correo === correo); if (!u) return;
     const nuevo = prompt('Cambiar el correo de ' + (u.nombre || correo) + '\nCorreo actual: ' + correo + '\n\nEscriba el NUEVO correo (debe ser una cuenta de Google con la que la persona iniciará sesión):', ''); if (nuevo === null) return;
     const n = String(nuevo).trim().toLowerCase(); if (!n) return;
-    if (!confirm('¿Cambiar el correo?\n\n' + correo + '  →  ' + n + '\n\nSe conservan la cuenta, los permisos y el historial. El correo anterior dejará de tener acceso y la persona debe iniciar sesión con el nuevo.')) return;
+    if (!await confirmar('¿Cambiar el correo?\n\n' + correo + '  →  ' + n + '\n\nSe conservan la cuenta, los permisos y el historial. El correo anterior dejará de tener acceso y la persona debe iniciar sesión con el nuevo.')) return;
     const r = await api('usuarios_cambiar_correo', { correo: correo, nuevoCorreo: n, confirmar: n });
     if (r && r.ok) { log(r.mensaje || 'Correo cambiado.'); alert(r.mensaje || 'Correo cambiado.'); await cargarGestion(); }
     else { const m = ERRORES[r && r.error] || textoError(r && r.error); log('No se cambió el correo: ' + m); alert('No se cambió el correo: ' + m); }
   }
   async function eliminarUsuarioUI(correo) {
     const u = (guDatos.usuarios || []).find(x => x.correo === correo); if (!u) return;
-    if (!confirm('¿ELIMINAR a ' + (u.nombre || u.correo) + ' (' + u.correo + ')?\n\nSe borra su cuenta y sus permisos de descarga/estudio. Su historial (asistencias, participación) se conserva.\nNo se puede deshacer; para solo suspenderla use el estado «Inactivo».')) return;
+    if (!await confirmar('¿ELIMINAR a ' + (u.nombre || u.correo) + ' (' + u.correo + ')?\n\nSe borra su cuenta y sus permisos de descarga/estudio. Su historial (asistencias, participación) se conserva.\nNo se puede deshacer; para solo suspenderla use el estado «Inactivo».')) return;
     const c = prompt('Para confirmar, escriba el correo de la persona:\n' + u.correo, ''); if (c === null) return;
     const r = await api('usuarios_eliminar', { correo: correo, confirmar: String(c).trim() });
     if (r && r.ok) { log(r.mensaje || 'Usuario eliminado.'); await cargarGestion(); }
@@ -6120,6 +6159,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     }
     if (permisos.usuarios) { const dl = await api('descarga_lista'); guDescarga = dl && dl.ok ? dl.autorizados : []; }
     guDatos = r; pintarGestion(); mostrarVista('vista-gestion');
+    $('est-admin').classList.toggle('oculto', !permisos.usuarios); if (permisos.usuarios) estAdminCargar();   // v7.21.0 · C-18: «Acceso a partituras» vive en Usuarios
   }
   async function guardarUsuario(correo, cont) {
     const u = guDatos.usuarios.find(x => x.correo === correo); if (!u) return;
@@ -6132,7 +6172,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     else ['admin', 'programador', 'editor'].forEach(k => { const c = g(k); if (c && !c.disabled && c.checked !== !!u[k]) cambios[k] = c.checked; });
     if (!Object.keys(cambios).length) { log('No hay cambios que guardar.'); return; }
     const txt = Object.entries(cambios).map(([k, v]) => k + ': ' + (typeof v === 'boolean' ? (v ? 'Sí' : 'No') : v)).join(', ');
-    if (!confirm('¿Guardar estos cambios para ' + (u.nombre || u.correo) + '?\n' + txt)) return;
+    if (!await confirmar('¿Guardar estos cambios para ' + (u.nombre || u.correo) + '?\n' + txt)) return;
     const r = await api('usuarios_modificar', { correo: correo, cambios: cambios });
     if (r && r.ok) { log(r.mensaje || 'Usuario actualizado.'); await cargarGestion(); }
     else { const m = ERRORES[r && r.error] || String((r && r.error) || 'Sin respuesta del servidor.'); log('No se guardó: ' + m); alert('No se guardó: ' + m); }
@@ -6145,13 +6185,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   $('gu-modulos').addEventListener('click', ev => {
     const ms = ev.target.closest('[data-mod-masivo]');
     if (ms) { conOcupado(async () => {
-      if (!confirm('¿Dar acceso a ' + ms.dataset.modMasivo + ' a TODAS las personas con estado Activo?\nNo se quita a nadie. Después puede quitar el acceso a quien no corresponda en su fila.')) return;
+      if (!await confirmar('¿Dar acceso a ' + ms.dataset.modMasivo + ' a TODAS las personas con estado Activo?\nNo se quita a nadie. Después puede quitar el acceso a quien no corresponda en su fila.')) return;
       const r = await api('modulo_acceso_masivo', { grupo: ms.dataset.modMasivo });
       log(r && r.ok ? r.mensaje : 'No se pudo: ' + (ERRORES[r && r.error] || textoError(r && r.error))); if (r && r.ok) alert(r.mensaje); await cargarGestion(); }); return; }
     const sw = ev.target.closest('[data-mod-sw]');
     if (sw) { conOcupado(async () => {
       const on = sw.dataset.on === '1';
-      if (!confirm(on ? '¿Encender ' + sw.dataset.modSw + '? Solo lo verán las personas habilitadas.' : '¿Apagar ' + sw.dataset.modSw + '? Nadie lo verá; sus datos se conservan.')) return;
+      if (!await confirmar(on ? '¿Encender ' + sw.dataset.modSw + '? Solo lo verán las personas habilitadas.' : '¿Apagar ' + sw.dataset.modSw + '? Nadie lo verá; sus datos se conservan.')) return;
       const r = await api(on ? 'modulo_encender' : 'modulo_apagar', { grupo: sw.dataset.modSw });
       log(r && r.ok ? r.mensaje : 'No se pudo: ' + (ERRORES[r && r.error] || textoError(r && r.error))); await cargarGestion(); }); return; }
   });
@@ -6159,7 +6199,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const ac = ev.target.closest('[data-gu-acceso]');
     if (ac) { ev.preventDefault(); conOcupado(async () => {
       const on = ac.dataset.on === '1', rapido = !!ac.dataset.rapido;
-      if (!on && rapido && !confirm('¿Quitar el acceso a ' + ac.dataset.grupo + ' a ' + ac.dataset.guAcceso + '?\nSu cuenta y sus otros accesos no se tocan.')) return;
+      if (!on && rapido && !await confirmar('¿Quitar el acceso a ' + ac.dataset.grupo + ' a ' + ac.dataset.guAcceso + '?\nSu cuenta y sus otros accesos no se tocan.')) return;
       const parte = on && !rapido ? (prompt('Categoría o función en ' + ac.dataset.grupo + ' (opcional; ej. Soprano, Tenor, Pianista):', '') || '') : '';
       const r = await api('modulo_acceso', { grupo: ac.dataset.grupo, correo: ac.dataset.guAcceso, pertenece: on, parte: parte });
       log(r && r.ok ? (r.mensaje || 'Listo.') : 'No se pudo: ' + (ERRORES[r && r.error] || String((r && r.mensaje) || (r && r.error) || ''))); await cargarGestion(); }); return; }
@@ -6175,7 +6215,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     conOcupado(() => guardarUsuario(b.dataset.guGuardar, b.closest('.gu-edit')));
   });
   async function cambiarMembresia(correo, pertenece, extra) {
-    if (!pertenece && !confirm('¿Quitar a ' + correo + ' del módulo ' + MODULO + '?\nSu cuenta y su otro módulo no se tocan.')) return;
+    if (!pertenece && !await confirmar('¿Quitar a ' + correo + ' del módulo ' + MODULO + '?\nSu cuenta y su otro módulo no se tocan.')) return;
     const r = await api('usuarios_modulo', Object.assign({ correo: correo, pertenece: pertenece }, extra || {}));
     if (r && r.ok) { log(r.mensaje || 'Listo.'); if ($('gu-n-correo')) $('gu-n-correo').value = ''; await cargarGestion(); }
     else { const m = ERRORES[r && r.error] || String((r && r.mensaje) || (r && r.error) || 'Sin respuesta del servidor.'); log('No se pudo: ' + m); alert('No se pudo: ' + m); }
@@ -6530,7 +6570,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
       if (r && r.ok) { $('esp-res').innerHTML = '✔ Invitación enviada desde ' + esc(r.remitente) + '. ' + esc(r.aviso) + (r.wa ? ' <a class="btn-secondary btn-small" href="' + esc(r.wa) + '" target="_blank" rel="noopener" style="display:inline-block;">Avisar también por WhatsApp</a>' : ''); await espCargar(); }
       else $('esp-res').textContent = '✖ No se envió: ' + textoError(r && r.error) + (r && r.detalle ? ' · ' + r.detalle : ''); });
     if (fu) conOcupado(async () => { const k = fu.dataset.fus, m = document.querySelector('input[name="dg' + k + '"]:checked'); if (!m) return; const ids = fu.dataset.ids.split(',').filter(x => x !== m.value);
-      if (!confirm('Se conservará el registro elegido y ' + ids.length + ' se marcará(n) como duplicado(s). ¿Continuar?')) return; const r = await api('esp_fusionar', { mantener: m.value, otros: ids });
+      if (!await confirmar('Se conservará el registro elegido y ' + ids.length + ' se marcará(n) como duplicado(s). ¿Continuar?')) return; const r = await api('esp_fusionar', { mantener: m.value, otros: ids });
       if (r && r.ok) { fu.closest('[data-dg]').remove(); $('esp-aviso').textContent = '✔ Fusionado.'; await espCargar(); } else alert('No se pudo: ' + textoError(r && r.error)); });
   });
   /* ---------- v7.5.0 · Programación de sábados: estructura por fecha, programación manual de cantantes y solicitud de piezas ---------- */
@@ -6789,7 +6829,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
       if (!r || !r.ok) { alert('No se pudo dar la estructura: ' + textoError(r && r.error)); return; }
       let msg = '✔ Estructura dada a ' + r.aplicados + ' fecha(s).';
       if (r.omitidos.length) {
-        if (confirm(r.omitidos.length + ' fecha(s) ya tienen estructura. ¿Reemplazarlas con esta?\n\nSe perderán las asignaciones que tengan.')) {
+        if (await confirmar(r.omitidos.length + ' fecha(s) ya tienen estructura. ¿Reemplazarlas con esta?\n\nSe perderán las asignaciones que tengan.')) {
           const r2 = await api('esp_sab_aplicar', { fechas: r.omitidos, plantillaId: pid, reemplazar: true });
           if (r2 && r2.ok) msg += ' Reemplazadas: ' + r2.aplicados + '.'; else alert('No se pudo reemplazar: ' + textoError(r2 && r2.error));
         } else msg += ' Se conservaron ' + r.omitidos.length + ' que ya tenían estructura.';
@@ -6867,7 +6907,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const qs = q('[data-sbq]'); if (qs) { sbLeer(); ESPB.edit.segs.splice(+qs.dataset.sbq, 1); sbPanelPintar(); return; }
     const so = q('[data-sbsol]'); if (so) { sbLeer(); const e2 = ESPB.edit, s = e2.segs[+so.dataset.sbsol]; if (!s || !s.id) return;
       conOcupado(async () => { let r = await api('esp_sab_solicitar', { fecha: e2.fecha, segId: s.id });
-        if (r && r.error === 'YA_SOLICITADO') { if (!confirm('Ya se le pidió esta información el ' + r.desde + (r.respondida ? ' y ya respondió' : ' y todavía no responde') + '.\n\n¿Quieres enviársela de nuevo?')) return; r = await api('esp_sab_solicitar', { fecha: e2.fecha, segId: s.id, forzar: true }); }
+        if (r && r.error === 'YA_SOLICITADO') { if (!await confirmar('Ya se le pidió esta información el ' + r.desde + (r.respondida ? ' y ya respondió' : ' y todavía no responde') + '.\n\n¿Quieres enviársela de nuevo?')) return; r = await api('esp_sab_solicitar', { fecha: e2.fecha, segId: s.id, forzar: true }); }
         if (r && r.ok) { s.solicitadaEn = new Date().toLocaleString('es-CO'); s.res = '<div class="aviso">' + (r.correoEnviado ? '✔ Correo enviado.' : '⚠ El correo no se envió' + (r.correoError ? ' (' + esc(r.correoError) + ')' : ' (la persona no tiene correo válido)') + '.') + (r.wa ? ' <a href="' + esc(r.wa) + '" target="_blank" rel="noopener">📲 Avisar por WhatsApp</a>' : ' Sin teléfono para WhatsApp.') + '<br><small>Enlace del formulario: ' + esc(r.url) + '</small></div>'; sbPanelPintar(); await espSabCargar(); espPintar(); }
         else alert('No se pudo solicitar: ' + textoError(r && r.error) + (r && r.detalle ? ' · ' + r.detalle : '')); }); return; }
     if (q('#sb-cambiar')) { sbLeer(); const v = $('sb-cambpla').value; let segs, id = '', nom = 'Personalizada';
@@ -7012,7 +7052,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     $('sel-audio').innerHTML = opciones('MP3');
     $('sel-pdf').innerHTML = opciones('PDF');
     { const pdfs = recursos.filter(x => x.tipo === 'PDF'), pref = pdfs.find(x => x.idArchivo === r.preferido) || (esHim || pdfs.length === 1 ? pdfs[0] : null); if (pref) $('sel-pdf').value = pref.idArchivo; }   // v7.12.4: un solo documento (o la letra del himno) queda elegido; «Abrir» y «Estudiar» funcionan sin tocar la lista
-    { const mp3s = recursos.filter(x => x.tipo === 'MP3'), can = mp3s.filter(x => /cantado/i.test(x.parte || ''))[0]; if (esHim && mp3s.length) $('sel-audio').value = (can || mp3s[0]).idArchivo; }          // v7.19.0: «N Cantado» queda elegido; «N Instrumental» se escoge en la lista
+    { const mp3s = recursos.filter(x => x.tipo === 'MP3'); if (esHim && mp3s.length === 1) $('sel-audio').value = mp3s[0].idArchivo; }
     refrescarListas();
     const hayA = recursos.some(x => x.tipo === 'MP3'), hayP = recursos.some(x => x.tipo === 'PDF');
     $('bloque-audio').classList.toggle('oculto', !hayA && !esHim);          // v7.12.4: el himno siempre muestra la sección de audio (primero el MP3, luego la letra)
@@ -8052,8 +8092,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
 
   /* ---------- Eventos de la pantalla ---------- */
   $('est-rep').onchange = estElegirRep; $('est-buscar').addEventListener('input', estFiltrarCat); $('uno-buscar').addEventListener('input', estUnoFiltrar);
-  $('est-admin').addEventListener('toggle', () => { if ($('est-admin').open && permisos && permisos.usuarios) estAdminCargar(); });
-  $('est-admin').addEventListener('click', e => { if (e.target.closest('[data-est]')) estClick(e); });
   $('est-global').onchange = () => conOcupado(async () => { const r = await api('me_global_set', { on: $('est-global').checked }); if (!r || !r.ok) log('No se pudo cambiar: ' + textoError(r && r.error)); estAdminCargar(); });
   $('est-instr').onchange = () => conOcupado(async () => { const r = await api('me_global_set', { on: $('est-instr').checked, alcance: 'instrumentistas' }); if (!r || !r.ok) log('No se pudo cambiar: ' + textoError(r && r.error)); estAdminCargar(); });
   $('est-pag').onchange = () => estIrPagina(parseInt($('est-pag').value, 10) || EST.page);
@@ -8130,7 +8168,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
       const l = await api('me_mis_repertorios'); if (l && l.ok) EST.reps = l.repertorios; estPintarReps(r.idRepertorio); log('Set guardado.');
     });
     else if (a === 'borrar') conOcupado(async () => {
-      if (!EST.rep.idRepertorio || !confirm('¿Eliminar este set personal? (No afecta al catálogo ni a los eventos.)')) return;
+      if (!EST.rep.idRepertorio || !await confirmar('¿Eliminar este set personal? (No afecta al catálogo ni a los eventos.)')) return;
       const r = await api('me_eliminar_repertorio', { idRepertorio: EST.rep.idRepertorio });
       if (!r || !r.ok) { log('No se pudo eliminar: ' + textoError(r && r.error)); return; }
       EST.reps = EST.reps.filter(x => x.idRepertorio !== EST.rep.idRepertorio); estPintarReps('');
@@ -8141,7 +8179,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
       estAdminCargar();
     });
   };
-  $('vista-estudio').addEventListener('click', estClick); $('est-lector').addEventListener('click', estClick);
+  $('est-admin').addEventListener('click', estClick); $('vista-estudio').addEventListener('click', estClick); $('est-lector').addEventListener('click', estClick);
   $('btn-estudiar').onclick = () => conOcupado(async () => {          // desde el panel de canción de Ensayo
     const doc = $('sel-pdf').value; if (!doc || !cancionAbierta) { log('Seleccione un documento.'); return; }
     await abrirEstudio(); estMostrarLector(true); EST.seq = [{ idCancion: cancionAbierta, doc: doc, titulo: estTit(MODULO, cancionAbierta), mod: MODULO, ctx: 'BIB' }]; EST.idx = 0;
@@ -8751,7 +8789,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     try {
       if (f.size > 8e6) throw new Error('El archivo es demasiado grande.');
       const d = JSON.parse(await f.text()); if (!d || d.formato !== 'palermo-anotaciones' || typeof d.pages !== 'object') throw new Error('No es un respaldo de anotaciones de Palermo Music.');
-      if (!confirm('Se reemplazarán las anotaciones actuales de este documento por las del respaldo. ¿Continuar?')) return;
+      if (!await confirmar('Se reemplazarán las anotaciones actuales de este documento por las del respaldo. ¿Continuar?')) return;
       EST.anot.pages = estValidarPaginas(d.pages); EST.undo = []; EST.redo = []; EST.sel = null; estMarcar(); estPintar(); log('Respaldo restaurado.');
     } catch (err) { log('No se pudo restaurar: ' + err.message); }
   };
@@ -8760,7 +8798,66 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
 
   // Arranque: si hay una sesión guardada y vigente, entra sin volver a pedir Google
   if (SESION) { $('estado-sesion').textContent = 'Restaurando su sesión…'; mostrarGoogle(false); quienRobusto(); }
-  else { const p = ultimaPerdidaSesion(); if (p) $('estado-sesion').textContent = 'Inicie sesión con su cuenta de Google. (Motivo de la última vez: ' + String(p.error || '').split(':')[0] + ', ' + String(p.t || '').slice(0, 16).replace('T', ' ') + ' UTC.)'; }
+</script>
+<style id="pm-nac-css">
+#nac-vel{position:fixed;inset:0;z-index:300;background:rgba(5,10,22,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#nac-vel[hidden]{display:none}
+#nac-caja{background:var(--card,#101a30);color:var(--tx,#fff);border:1px solid var(--bd,#26344D);border-radius:14px;max-width:420px;width:100%;padding:18px}
+#nac-caja h3{margin:0 0 6px}#nac-caja .nac-f{display:flex;gap:8px;margin:12px 0}
+#nac-caja input{min-height:44px;width:100%;font-size:16px;text-align:center}#nac-caja label{flex:1;font-size:13px}
+#nac-caja .botones{display:flex;gap:8px;flex-wrap:wrap}#nac-caja .botones button{min-height:44px;flex:1}
+#nac-msg{min-height:20px;color:#ffb4b4;font-size:14px}
+</style>
+<div id="nac-vel" hidden role="dialog" aria-modal="true" aria-labelledby="nac-t"><div id="nac-caja">
+  <h3 id="nac-t">Su fecha de nacimiento</h3>
+  <p class="aviso">Se pide una sola vez. Es un dato privado: solo se usa para saber si corresponde aplicar protecciones especiales y no se muestra a otras personas.</p>
+  <div class="nac-f"><label>Día<input id="nac-d" inputmode="numeric" maxlength="2" placeholder="15" autocomplete="bday-day"></label><label>Mes<input id="nac-m" inputmode="numeric" maxlength="2" placeholder="06" autocomplete="bday-month"></label><label>Año<input id="nac-a" inputmode="numeric" maxlength="4" placeholder="2012" autocomplete="bday-year"></label></div>
+  <div id="nac-msg" role="alert"></div>
+  <div class="botones"><button class="btn-primary" id="nac-ok" type="button">Guardar</button><button class="btn-secondary" id="nac-luego" type="button">Más tarde</button></div>
+</div></div>
+<script id="pm-nac-js">
+/* v7.22.0 · C-21: se pide la fecha de nacimiento solo si falta (el servidor valida la fecha real y guarda AAAA-MM-DD en una hoja privada). */
+(function () {
+  var pedida = false, v = function (i) { return document.getElementById(i); };
+  function cerrar() { v('nac-vel').hidden = true; }
+  async function revisar() {
+    if (pedida || typeof api !== 'function' || typeof SESION === 'undefined' || !SESION) return;
+    var m = v('menu'); if (!m || m.classList.contains('oculto')) return;
+    try { if (sessionStorage.getItem('pm_nac_luego')) return; } catch (e) {}
+    pedida = true; var r = await api('perfil_nacimiento_estado');
+    if (r && r.ok && !r.tiene) { v('nac-msg').textContent = ''; v('nac-vel').hidden = false; setTimeout(function () { v('nac-d').focus(); }, 50); }
+  }
+  v('nac-luego').onclick = function () { try { sessionStorage.setItem('pm_nac_luego', '1'); } catch (e) {} cerrar(); };
+  v('nac-ok').onclick = async function () {
+    var d = v('nac-d').value.trim(), mo = v('nac-m').value.trim(), a = v('nac-a').value.trim();
+    if (!/^\d{1,2}$/.test(d) || !/^\d{1,2}$/.test(mo) || !/^\d{4}$/.test(a)) { v('nac-msg').textContent = 'Escriba día y mes con números y el año con 4 cifras.'; return; }
+    v('nac-ok').disabled = true; var r = await api('perfil_nacimiento_guardar', { dia: +d, mes: +mo, anio: +a }); v('nac-ok').disabled = false;
+    if (r && r.ok) { cerrar(); if (typeof lecAviso === 'function') try { lecAviso('Fecha guardada'); } catch (e) {} }
+    else v('nac-msg').textContent = (r && r.error && (ERRORES[r.error] || r.error)) || 'No se pudo guardar. Intente de nuevo.';
+  };
+  var m = v('menu'); if (m) new MutationObserver(function () { setTimeout(revisar, 800); }).observe(m, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(revisar, 2500);
+})();
+</script>
+<script id="pm-sesion-guardia">
+/* v7.21.0 · C-19 — Guardia de sesión. No toca la seguridad: el servidor sigue validando cada petición; el cierre explícito, el vencimiento y la revocación siguen pidiendo Google. */
+(function () {
+  function guardada() { let v = null; try { v = localStorage.getItem('pm_sesion'); } catch (e) {} if (!v) { try { v = sessionStorage.getItem('ls_pm_sesion'); } catch (e) {} } return v; }
+  function menuVisible() { const m = document.getElementById('menu'); return !!m && !m.classList.contains('oculto'); }
+  function recuperar(motivo) {
+    try {
+      if (typeof quienRobusto !== 'function') return;
+      const g = guardada(); if (!g) return;
+      if (!SESION) SESION = g;                    // el navegador conservó la sesión pero la variable se perdió
+      if (!menuVisible() && !quienEnCurso) { document.documentElement.classList.add('pm-resto'); const e = document.getElementById('estado-sesion'); if (e) e.textContent = 'Restaurando su sesión…'; quienRobusto(); }
+    } catch (e) {}
+  }
+  [1500, 6000].forEach(ms => setTimeout(() => recuperar('arranque'), ms));   // si el arranque no llegó a restaurar, se reintenta
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) recuperar('visible'); });
+  window.addEventListener('pageshow', () => recuperar('pageshow'));
+  window.addEventListener('online', () => recuperar('online'));
+  window.addEventListener('focus', () => recuperar('focus'));
+})();
 </script>
 
 <script id="son-motor">
@@ -9308,7 +9405,21 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   var H=document.documentElement, LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}};
   if(LS('pm_tema')!=='clasico') H.classList.add('pm2');
   function $(id){return document.getElementById(id);}
+  var SVG={bus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
+           cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>'};
   function irMas(f){var t=document.querySelector('#tabbar .tab[data-tab="mas"]'); if(t) t.click(); setTimeout(f,60);}
+  function barra(){
+    var h=document.querySelector('.header-container'); if(!h||$('pm-barra')) return;
+    var b=document.createElement('div'); b.id='pm-barra';
+    b.innerHTML='<button type="button" id="pm-bus" aria-label="Buscar una función">'+SVG.bus+'</button>'+
+      '<button type="button" id="pm-not" aria-label="Mensajes y avisos">'+SVG.cam+'<span class="pm-n" id="pm-n"></span></button>'+
+      '<button type="button" id="pm-av" class="pm-av" aria-label="Mi perfil y ayuda">··</button>';
+    h.appendChild(b);
+    $('pm-bus').addEventListener('click',abrirBu);
+    $('pm-not').addEventListener('click',function(){var c=$('btn-chat'); if(c&&!c.classList.contains('oculto')) c.click(); else irMas(function(){var g=$('mn-chat'); if(g) g.scrollIntoView({behavior:'smooth'});});});
+    $('pm-av').addEventListener('click',function(){irMas(function(){var g=$('mn-ayuda'); if(g){g.classList.remove('mn-cerrado'); g.scrollIntoView({behavior:'smooth'});}});});
+  }
+
   /* ---- Buscador universal: funciones del menú (según perfil), cantos/partituras del catálogo y personas (solo quien gestiona usuarios) ---- */
   var PERS=null;
   function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
@@ -9354,6 +9465,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     if(p.programar) return 'Editor';
     return 'Integrante';
   }
+  function insignia(){
+    var s=$('ins-chat'), n=$('pm-n'); if(!n) return;
+    var v=s?(s.textContent||'').trim():''; n.textContent=v; n.style.display=(v&&v!=='0'&&s&&!s.classList.contains('oculto'))?'block':'none';
+  }
   var CERRADOS=['mn-prog','mn-seg','mn-cont','mn-admin'];
   function grupos(){
     var est={}; try{est=JSON.parse(LS('pm_grp')||'{}');}catch(e){}
@@ -9371,6 +9486,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     var bm=$('bloque-mas'); if(!bm) return;
     var e=$('pm-rol'); if(!e){e=document.createElement('div'); e.id='pm-rol'; bm.insertBefore(e,bm.firstChild);}
     e.textContent='Su perfil: '+rolTxt()+' · el menú muestra solo lo que ese perfil permite';
+    var a=$('pm-av'); if(a){var n=($('ini-avatar')||{}).textContent||''; a.textContent=n.trim()||'··';}
   }
   function conmutador(){
     var g=$('mn-ayuda'); if(!g||$('btn-tema')) return;
@@ -9381,10 +9497,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     pinta(); grid.appendChild(b);
   }
   function arrancar(){
-    grupos(); conmutador(); rol(); window.__pmBuscar=abrirBu;
+    barra(); grupos(); conmutador(); rol();
     var m=$('menu'); if(!m) return;
-    function estado(){document.body.classList.toggle('pm-sesion',!m.classList.contains('oculto')); rol();}
+    function estado(){document.body.classList.toggle('pm-sesion',!m.classList.contains('oculto')); rol(); insignia();}
     new MutationObserver(estado).observe(m,{attributes:true,attributeFilter:['class']});
+    var i=$('ins-chat'); if(i) new MutationObserver(insignia).observe(i,{childList:true,characterData:true,subtree:true,attributes:true});
     var nm=$('ini-nombre'); if(nm) new MutationObserver(rol).observe(nm,{childList:true,characterData:true,subtree:true});
     estado();
   }
@@ -9399,6 +9516,34 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   var H=document.documentElement, B=document.body;
   function $(i){return document.getElementById(i);}
   function on(){return H.classList.contains('pm2');}
+  function pintaPill(){
+    var p=$('pm-mod'), t=$('pm-mod-t'); if(!p||!t) return;
+    var n=''; try{ n=(typeof MODULO!=='undefined'&&MODULO&&typeof nombreMod==='function')?nombreMod(MODULO):''; }catch(e){}
+    t.textContent=n||'Worship';
+    var varios=(window.__mods||[]).length>1; p.classList.toggle('pm-un',!varios); p.disabled=!varios;
+    p.setAttribute('aria-label',varios?'Módulo activo: '+t.textContent+'. Tocar para cambiar de módulo':'Módulo activo: '+t.textContent);
+  }
+  function encabezado(){
+    var h=document.querySelector('.header-container'); if(!h) return;
+    if(!$('pm-mod')){
+      var b=document.createElement('button'); b.type='button'; b.id='pm-mod';
+      b.innerHTML='<span id="pm-mod-t"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      h.insertBefore(b,$('pm-barra')||null);
+      b.addEventListener('click',function(){ if((window.__mods||[]).length>1){ var m=$('btn-modulo'); if(m) m.click(); } });
+    }
+    var a=$('pm-av');
+    if(a&&!a.dataset.v3){            // el avatar abre la ventana de sesión (versión, cambiar de módulo, cerrar sesión) en vez de ocupar espacio en el inicio
+      var n=a.cloneNode(true); n.dataset.v3='1'; a.parentNode.replaceChild(n,a);
+      n.setAttribute('aria-label','Mi sesión: versión, cambiar de módulo y cerrar sesión');
+      n.addEventListener('click',function(e){ e.stopPropagation(); B.classList.toggle('pm-perfil'); });
+    }
+    document.addEventListener('click',function(e){
+      if(!B.classList.contains('pm-perfil')) return;
+      if(e.target.closest('#card-sesion button')||!e.target.closest('#card-sesion')&&!e.target.closest('#pm-av')) B.classList.remove('pm-perfil');
+    });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') B.classList.remove('pm-perfil'); });
+    pintaPill();
+  }
   /* semana a la vista (como la maqueta); tocar un día abre el calendario en ese día */
   var DIAS=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
   function pintaTira(){
@@ -9429,31 +9574,53 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     var q=$('mn-buscar'); if(!q||q.dataset.v3) return; q.dataset.v3='1';
     function ph(){ q.placeholder=B.classList.contains('pm-mas')?'🔎 Buscar una función…':'Buscar una función, canción o persona…'; }
     ph(); new MutationObserver(ph).observe(B,{attributes:true,attributeFilter:['class']});
-    q.addEventListener('focus',function(){ if(on()&&!B.classList.contains('pm-mas')){ q.blur(); if(window.__pmBuscar) window.__pmBuscar(); } });
-    document.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'&&on()&&B.classList.contains('pm-sesion')){ e.preventDefault(); if(window.__pmBuscar) window.__pmBuscar(); } });
+    q.addEventListener('focus',function(){ if(on()&&!B.classList.contains('pm-mas')){ q.blur(); var u=$('pm-bus'); if(u) u.click(); } });
+    document.addEventListener('keydown',function(e){ if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'&&on()&&B.classList.contains('pm-sesion')){ e.preventDefault(); var u=$('pm-bus'); if(u) u.click(); } });
   }
   /* los botones flotantes se apartan mientras se desplaza para no tapar lo que se lee */
   function flotantes(){
     var t=null; window.addEventListener('scroll',function(){ B.classList.add('pm-scroll'); clearTimeout(t); t=setTimeout(function(){ B.classList.remove('pm-scroll'); },450); },{passive:true});
   }
   function arrancar(){
-    pintaTira(); heroCal(); buscador(); flotantes();
+    encabezado(); pintaTira(); heroCal(); buscador(); flotantes();
     var t=$('pm-tira'); if(t) t.addEventListener('click',tiraClic);
-    var m=$('menu'); if(m) new MutationObserver(function(){ pintaTira(); }).observe(m,{attributes:true,attributeFilter:['class']});
+    var m=$('menu'); if(m) new MutationObserver(function(){ pintaTira(); pintaPill(); encabezado(); }).observe(m,{attributes:true,attributeFilter:['class']});
+    var e=$('estado-sesion'); if(e) new MutationObserver(pintaPill).observe(e,{childList:true,characterData:true,subtree:true});
     var ev=$('ini-ev-nombre'); if(ev) new MutationObserver(pintaTira).observe(ev,{childList:true,characterData:true,subtree:true});
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrancar); else arrancar();
 })();
 
 </script>
-<script id="pm-calendario-js">
-/* v7.20.2 · Inicio: el calendario semanal va después de «Eventos y ensayos» y se abre en la semana actual. Solo presentación (ids sin cambios). */
+<script id="pm-tema-v4-js">
+/* Palermo Music v7.20.0: orden de Inicio (banner · eventos y ensayos · calendario semanal) y burbuja de mensajes. Solo presentación. */
 (function(){
   function $(i){return document.getElementById(i);}
-  function orden(){ var c=$('cld'), ref=$('ini-ensayos')||$('ini-hero-ens')||$('ini-hero'); if(!c||!ref||ref.nextElementSibling===c) return; ref.parentNode.insertBefore(c,ref.nextSibling); }
+  function orden(){            // el calendario pasa a ser la sección que sigue a «Eventos y ensayos programados» (los ids no cambian)
+    var c=$('cld'), ref=$('ini-ensayos')||$('ini-hero-ens')||$('ini-hero'); if(!c||!ref||ref.nextElementSibling===c) return;
+    ref.parentNode.insertBefore(c,ref.nextSibling);
+  }
   var abierto=false;
-  function abrirSemana(){ if(abierto) return; var m=$('menu'); if(!m||m.classList.contains('oculto')) return; var cab=$('cld-cab'); if(!cab) return; abierto=true; if(typeof CAL!=='undefined'&&!CAL.abierto) cab.click(); }
-  function arrancar(){ orden(); var m=$('menu'); if(m) new MutationObserver(function(){ orden(); abrirSemana(); }).observe(m,{attributes:true,attributeFilter:['class']}); abrirSemana(); }
+  function abrirSemana(){      // al entrar se ve la semana actual (una sola consulta, solo de esa semana)
+    if(abierto) return; var m=$('menu'); if(!m||m.classList.contains('oculto')) return;
+    var cab=$('cld-cab'); if(!cab) return; abierto=true;
+    if(typeof CAL!=='undefined'&&!CAL.abierto) cab.click();
+  }
+  function burbuja(){
+    var f=$('chat-fab'), n=$('chat-fab-n'); if(!f||!n) return;
+    if(!$('chat-fab-c')){var c=document.createElement('span'); c.id='chat-fab-c'; f.appendChild(c);}
+    function act(){
+      var pend=!n.classList.contains('oculto')&&(n.textContent||'').trim()!==''; f.classList.toggle('pm-pend',pend);
+      var t=''; try{ if(pend&&typeof CH!=='undefined'&&CH.lista){ var u=CH.lista.filter(function(x){return x.noLeidos>0;}).sort(function(a,b){return (b.importante-a.importante)||(b.noLeidos-a.noLeidos);}); if(u.length) t=(u[0].importante?'⚠ ':'')+u[0].nombre+' · '+u[0].noLeidos+(u.length>1?' (+'+(u.length-1)+' más)':''); } }catch(e){}
+      $('chat-fab-c').textContent=t; f.setAttribute('aria-label',pend?('Mensajes sin leer: '+(t||n.textContent)):'Abrir mensajes');
+    }
+    new MutationObserver(act).observe(n,{attributes:true,childList:true,characterData:true,subtree:true}); act();
+  }
+  function arrancar(){
+    orden(); burbuja();
+    var m=$('menu'); if(m) new MutationObserver(function(){ orden(); abrirSemana(); }).observe(m,{attributes:true,attributeFilter:['class']});
+    abrirSemana();
+  }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arrancar); else arrancar();
 })();
 </script>
