@@ -771,7 +771,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
       <p id="ini-ev-detalle"></p>
       <div class="botones">
         <button class="btn-accent oculto" id="ini-confirmar" type="button">✔ Confirmar mi participación</button>
-        <button class="btn-secondary oculto" id="ini-ver" type="button">Ver repertorio y voces del ensamble</button>
+        <button class="btn-secondary oculto" id="ini-ver" type="button">Ver repertorio y voces de ensamble</button>
         <button class="btn-primary oculto" id="ini-guia" type="button">🧭 Guía de preparación</button>
       </div>
     </div>
@@ -802,7 +802,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
         <button class="btn-primary oculto" id="btn-proy" data-rol="programa" type="button"><span class="mn-i" aria-hidden="true">✅</span><span class="mn-t"><b>Proyectos y tareas <span id="ins-proy" class="insignia oculto" aria-live="polite"></span></b><small>Objetivos, tareas, responsables y cargos</small></span></button>
       </div></section>
     <div class="card cld" id="cld">
-      <button class="cld-cab" id="cld-cab" type="button" aria-expanded="false" aria-controls="cld-cuerpo"><span>🗓 Calendario de música</span><small id="cld-sub">Toque para ver</small><i aria-hidden="true">▾</i></button>
+      <button class="cld-cab" id="cld-cab" type="button" aria-expanded="false" aria-controls="cld-cuerpo"><span>🗓 Consultar calendario</span><small id="cld-sub">Programación general de los grupos</small><i aria-hidden="true">▾</i></button>
       <div id="cld-cuerpo" class="oculto">
         <div class="cld-barra">
           <button class="btn-secondary btn-small" id="cld-ant" type="button" aria-label="Anterior">‹</button>
@@ -1168,7 +1168,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
   <!-- v6.4.0: Guía de preparación -->
   <div class="card oculto ens-verde" id="vista-guia">
     <h3>🧭 Guía de preparación</h3>
-    <div class="aviso"><b>Sección temporal.</b> Esta guía es una ayuda mientras el equipo se acostumbra a usar la app; quien administra la apagará cuando ya no haga falta. Sigue los cuatro pasos en orden: 1 · confirma tu participación, 2 · elige para qué te preparas, 3 · calienta, 4 · ensaya todos los temas.</div>
+    <div class="aviso"><b>Sección temporal.</b> Esta guía es una ayuda mientras el equipo se acostumbra a usar la app; quien administra la apagará cuando ya no haga falta. Confirma tu participación y elige para qué te preparas; después sigue los cinco pasos en orden: 1 · calienta, 2 · elige tu voz o instrumento y el repertorio, 3 · repasa las canciones, 4 · consulta pistas, partituras y letras, 5 · revisa el material completo.</div>
     <div id="guia-p12"></div>
     <div id="guia-p34"></div>
   </div>
@@ -1203,6 +1203,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
   <!-- Repertorio de un evento -->
   <div class="card oculto" id="vista-repertorio">
     <h3 id="titulo-evento">Repertorio</h3>
+    <div id="rep-acceso" class="botones"></div>
     <div id="mensaje-evento" class="aviso"></div>
     <div id="rep-calent"></div>
     <h4 class="sec-ens" id="rep-h-estudio">Estudio de repertorio</h4>
@@ -1449,6 +1450,18 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 <!-- v6.5.0 · Look & feel «Obsidian & Sapphire Glass» (solo apariencia). Fuentes con carga no bloqueante; si no cargan, se usa la fuente del sistema. -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" media="print" onload="this.media='all'">
+<style id="pm-ensayo-acceso">
+/* v7.24.0 · el acceso de ensayo no muestra la administración del evento (sigue disponible desde Eventos → ver / editar) */
+#vista-repertorio.rep-ensayo #panel-ensayos-mios,#vista-repertorio.rep-ensayo #panel-participacion,#vista-repertorio.rep-ensayo #rep-calent-admin,#vista-repertorio.rep-ensayo #panel-sesiones,#vista-repertorio.rep-ensayo #acciones-evento{display:none!important}
+#rep-acceso:empty{display:none}#rep-acceso{margin:6px 0}
+.rs-caja{margin:8px 0 12px;padding:10px;border:1px solid var(--bd);border-radius:12px}
+.rs-lbl{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:-8px 2px -8px -8px;cursor:pointer;vertical-align:middle}
+.rs-chk{width:22px;height:22px;margin:0;cursor:pointer}
+.rs-sel{display:block;margin:8px 0;font-size:13px;font-weight:600}
+.rs-sel select{display:block;width:100%;min-height:44px;margin-top:4px}
+.rs-caja .botones button{min-height:44px}
+.rs-play{margin-top:8px}.rs-audio{width:100%}
+</style>
 <style id="pm-calendario">
   .cld { padding:0; overflow:hidden; min-width:0; max-width:100%; box-sizing:border-box; width:100%; }
   #cld-cuerpo { min-width:0; max-width:100%; }
@@ -2033,7 +2046,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   const API_URL = 'https://script.google.com/macros/s/AKfycbzfEfaTr2DZ0WW1AvVXoZ-rYohRCkEA1XLIeCq_-JbS2kTmD2__Dcww8FMS1ZI_v73vCQ/exec';
 
   const VERSION_SERVIDOR_ESPERADA = 'v7.22.1';
-  const BUILD_PAGINA = 'página 2026-12-31 · seguridad y fecha de nacimiento';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const BUILD_PAGINA = 'página 2026-12-31 · espacio de ensayo separado de la administración';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -2041,6 +2054,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   let PUEDE_DESCARGAR = false, PUEDE_ESTUDIO = false;
   const esGrupo = () => !!MODULO && MODULO !== 'Worship';          // «agrupación adicional» (Coro u otra): no usa Worship 1/2/3
   // contexto del ensayo que se está viendo: permite abrir el material de SUS cantos sin responder antes el próximo evento
+  const RS = { rec: new Map(), urls: new Map(), items: [], idx: -1, run: 0, gen: 0, caja: null };      // v7.24.0: espacio de ensayo (pistas y lectura en secuencia)
   const ctxEns = () => (esEnsVista() && vistaEv ? { ctxEvento: vistaEv.idEvento } : {});
   let ID_TOKEN = null;
   /* ---- Persistencia local (sesión propia y estado de trabajo) ---- */
@@ -2286,6 +2300,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   const VISTAS = ['vista-estudio', 'vista-proy', 'vista-biblioteca', 'vista-eventos', 'vista-repertorio', 'vista-formulario', 'vista-usuarios', 'vista-gestion', 'vista-tablero', 'vista-actividad', 'vista-publicidad', 'vista-especiales', 'vista-correo', 'vista-ensambles', 'vista-frecuencia', 'vista-calent', 'vista-stats', 'vista-asistencia', 'vista-asist-informe', 'vista-calent-lib', 'vista-reportes', 'vista-qr', 'vista-tabgrupo', 'vista-gestor-act', 'vista-clasif', 'vista-lista-asist', 'vista-elenco', 'vista-guia', 'vista-seguimiento', 'vista-rendimiento', 'vista-himnario'];
   function mostrarVista(id) {
+    if (id !== 'vista-repertorio' && id !== 'vista-guia') rsDetener();      // la secuencia de pistas no sigue sonando fuera del espacio de ensayo
     const estabaOculta = $(id).classList.contains('oculto');
     VISTAS.forEach(v =>
       $(v).classList.toggle('oculto', v !== id));
@@ -2442,7 +2457,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
         if (p.vista === 'vista-biblioteca') { if (await cargarCatalogo()) { mostrarVista('vista-biblioteca'); pintarBiblioteca(); await cargarEnsayoCalent(); } }
         else if (p.vista === 'vista-eventos') await cargarEventos();
         else if (p.vista === 'vista-guia') await abrirGuia('');
-        else if (p.vista === 'vista-repertorio' && p.evento) await verEvento(p.evento.id, p.evento.nombre);
+        else if (p.vista === 'vista-repertorio' && p.evento) await verEvento(p.evento.id, p.evento.nombre, p.evento.acceso);
         else if (p.vista === 'vista-estudio' && !$('btn-estudio').classList.contains('oculto')) await abrirEstudio();   // v6.1.2: Partituras también se restaura
         else if (p.vista === 'vista-usuarios' && permisos.usuarios) await cargarRegistro();
         else if (p.vista === 'vista-gestion' && permisos.gestionar) await cargarGestion();
@@ -2563,37 +2578,42 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     evExtras();
   }
 
-  async function verEvento(idEvento, nombre) {
+  async function verEvento(idEvento, nombre, acceso) {
+    acceso = acceso === 'ensayo' ? 'ensayo' : 'admin';      // v7.24.0: «ensayar» (desde los banners) no es «administrar» (desde Eventos)
+    const enEns = acceso === 'ensayo';
     log('Cargando repertorio de «' + nombre + '»…');
-    cerrarPanel();
+    rsDetener(); cerrarPanel();
     const r = await api('evento_activo', { idEvento: idEvento });
     if (!r || !r.ok) { log('No se pudo cargar el repertorio: ' + textoError(r && r.error)); return; }
-    $('titulo-evento').textContent = nombre;
-    const ev = r.evento; vistaEv = { idEvento: idEvento, nombre: nombre, r: r };
-    const esEns = !!(ev && ev.clase === 'Ensayo'); $('vista-repertorio').classList.toggle('ens-verde', esEns);
+    $('titulo-evento').textContent = (enEns ? '🎼 Ensayo: ' : '') + nombre;
+    const ev = r.evento; vistaEv = { idEvento: idEvento, nombre: nombre, r: r, acceso: acceso }; RS.rec.clear();
+    const esEns = !!(ev && ev.clase === 'Ensayo'); $('vista-repertorio').classList.toggle('ens-verde', esEns); $('vista-repertorio').classList.toggle('rep-ensayo', enEns);
+    $('rep-acceso').innerHTML = rsAccesoHtml(enEns, idEvento, nombre);
     $('mensaje-evento').textContent = ev ? ((esEns ? '🎼 Ensayo · ' + fmtFechaHora(ev.fecha, (ev.hora || '') + (ev.horaFin ? '–' + ev.horaFin : '')) + (ev.lugar ? ' · ' + ev.lugar : '') : (ev.fecha || '')) + (ev.alcance ? ' · ' + ev.alcance : '') + (ev.mensaje ? ' · ' + ev.mensaje : '')) : '';
     let html = '';
     const sets = (r.sets || []).filter(s => s.canciones.length);
-    sets.forEach(s => {
-      if (sets.length > 1) html += '<div class="set-titulo">' + esc(s.nombreSet || ('Set ' + s.numeroSet)) + '</div>';
+    sets.forEach((s, si) => {
+      if (enEns) html += '<div class="set-titulo">' + esc(s.nombreSet || ('Set ' + s.numeroSet)) + ' <button class="btn-secondary btn-small" type="button" data-rs-a="set" data-rs-set="' + si + '">☑ Marcar el set</button></div>';
+      else if (sets.length > 1) html += '<div class="set-titulo">' + esc(s.nombreSet || ('Set ' + s.numeroSet)) + '</div>';
       s.canciones.forEach((c, n) => {
-        html += '<div class="fila"><span class="nombre"><span class="pos-lista">' + (n + 1) + '.</span>' + esc(c.titulo) + (c.nota ? '<span class="nota-ev">' + esc(c.nota) + '</span>' : '') +
+        html += '<div class="fila"><span class="nombre">' + (enEns ? rsCasilla(c, s, si) : '') + '<span class="pos-lista">' + (n + 1) + '.</span>' + esc(c.titulo) + (c.nota ? '<span class="nota-ev">' + esc(c.nota) + '</span>' : '') +
           ((c.presentadores || []).length ? '<span class="pres-ev">🎤 Presentan: ' + c.presentadores.map(x => esc(x.nombre)).join(' y ') + '</span>' : '') + '</span>' +
           '<button class="btn-accent btn-small" data-ensayo="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '">▶ Ensayar</button></div>';
       });
     });
-    $('lista-repertorio').innerHTML = html || '<p class="aviso">Este ' + (esEns ? 'ensayo' : 'evento') + ' no tiene canciones con recursos disponibles.</p>';
-    if (programa() && r.ocultas > 0) {
+    $('lista-repertorio').innerHTML = (enEns && html ? rsBarraHtml(idEvento, nombre) : '') + (html || '<p class="aviso">Este ' + (esEns ? 'ensayo' : 'evento') + ' no tiene canciones con recursos disponibles.</p>');
+    if (!enEns && programa() && r.ocultas > 0) {
       $('lista-repertorio').innerHTML += '<p class="aviso">⚠ ' + r.ocultas + ' canción(es) del evento no tienen recursos y no se muestran.</p>';
     }
-    $('acciones-evento').innerHTML = programa()
+    $('acciones-evento').innerHTML = enEns ? '' : programa()
       ? (esEns ? '' : '<button class="btn-primary" id="btn-informe" style="margin-bottom:8px;">📄 Informe oficial (PDF / correo)</button>') + '<div class="botones">' + (permisos.reordenar && sets.length ? '<button class="btn-primary btn-small" id="btn-reordenar">↕ Cambiar el orden de los cantos</button>' : '') + '<button class="btn-accent btn-small" data-editar="' + esc(idEvento) + '">✏️ Editar orden y sets</button>' +
         '<button class="btn-danger btn-small" data-archivar="' + esc(idEvento) + '">🗂 Archivar ' + (esEns ? 'ensayo' : 'evento') + '</button>' +
         (permisos.reordenar && ev && ev.fecha < hoyLocal() ? '<button class="btn-danger btn-small" data-eliminar="' + esc(idEvento) + '" data-nombre="' + esc(nombre) + '" data-fecha="' + esc(ev.fecha) + '" type="button">🗑 Eliminar (conserva historial)</button>' : '') + '</div>' : '';
-    estadoGuardar({ evento: { id: idEvento, nombre: nombre } });
-    $('panel-participacion').innerHTML = '';
+    estadoGuardar({ evento: { id: idEvento, nombre: nombre, acceso: acceso } });
+    $('panel-participacion').innerHTML = ''; if (enEns) { $('panel-sesiones').innerHTML = ''; $('panel-ensayos-mios').innerHTML = ''; }
     mostrarVista('vista-repertorio');
-    cargarParticipacion(idEvento); cargarCalentEvento(idEvento); cargarSesiones(idEvento); cargarEnsayosMios(idEvento);
+    if (enEns) cargarCalentEvento(idEvento);      // el espacio de ensayo solo carga calentamiento y repertorio: nada de elenco, asignaciones ni sesiones
+    else { cargarParticipacion(idEvento); cargarCalentEvento(idEvento); cargarSesiones(idEvento); cargarEnsayosMios(idEvento); }
     log('Repertorio cargado.');
   }
 
@@ -4014,17 +4034,132 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const d = $('cld-detalle'); d.innerHTML = '<b>' + esc(x.titulo) + '</b>' + '<div class="meta">' + esc(etiquetaDia(x.fecha)) + ' · ' + esc(itemHora(x)) + (x.lugar ? ' · ' + esc(x.lugar) : '') + ' · ' + marcaItem(x) + '</div>' + (x.descripcion ? '<div class="cld-desc">' + esc(x.descripcion) + '</div>' : '') + '<button class="btn-secondary btn-small" type="button" id="cld-det-x">Cerrar</button>';
     d.classList.remove('oculto'); $('cld-det-x').onclick = () => d.classList.add('oculto');
   });
-  $('ini-ver').onclick = () => { if (iniEvento) conOcupado(() => verEvento(iniEvento.idEvento, iniEvento.nombre)); };
+  $('ini-ver').onclick = () => { if (iniEvento) conOcupado(() => verEvento(iniEvento.idEvento, iniEvento.nombre, 'ensayo')); };
   $('ini-confirmar').onclick = () => conOcupado(async () => {
     if (!iniEvento) return;
     const r = await api('participacion_confirmar', { idEvento: iniEvento.idEvento });
     if (r && r.ok) { log('Participación confirmada.'); await cargarInicio(); } else log('No se pudo confirmar: ' + textoError(r && (r.motivo || r.error)));
   });
 
+
+  /* ---------------- v7.24.0: espacio de ensayo del evento (acceso desde los banners de Inicio) ----------------
+     Ensayar ≠ administrar: este bloque solo reúne lo que ya existe (calentamiento, ▶ Ensayar, lector de partituras) y añade
+     escuchar/leer varias canciones seguidas. No llama a ninguna acción administrativa. */
+  const rsCasilla = (c, s, si) => '<label class="rs-lbl" title="Marcar para escuchar o leer en secuencia"><input type="checkbox" class="rs-chk" data-cid="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '" data-idset="' + esc(s.idSet || '') + '" data-si="' + si + '" aria-label="Marcar «' + esc(c.titulo) + '»"></label>';
+  function rsAccesoHtml(enEns, id, nombre) {
+    const d = ' data-ev="' + esc(id) + '" data-nombre="' + esc(nombre) + '" type="button"';
+    if (enEns) return programa() ? '<button class="btn-secondary btn-small" data-rs-a="admin"' + d + '>⚙ Administrar este evento (elenco, asignaciones, informes)</button>' : '';
+    return '<button class="btn-accent btn-small" data-rs-a="ensayo"' + d + '>🎼 Abrir espacio de ensayo</button>';
+  }
+  function rsBarraHtml(id, nombre) {
+    return '<div class="rs-caja" data-ev="' + esc(id) + '" data-nombre="' + esc(nombre) + '">' +
+      '<div class="aviso">Marque las canciones y elija: <b>escuchar sus pistas seguidas</b> o <b>leer sus partituras o letras en orden</b>. Para una sola canción use «▶ Ensayar».</div>' +
+      '<div class="botones"><button class="btn-secondary btn-small" type="button" data-rs-a="todas">☑ Todas</button><button class="btn-secondary btn-small" type="button" data-rs-a="ninguna">☐ Ninguna</button></div>' +
+      '<label class="rs-sel">Pista para escuchar<select class="rs-parte" aria-label="Pista para escuchar"><option value="">Automática (mi pista)</option></select></label>' +
+      '<div class="botones"><button class="btn-accent" type="button" data-rs-a="oir">▶ Escuchar seleccionadas en secuencia</button><button class="btn-primary" type="button" data-rs-a="leer">📖 Leer seleccionadas en secuencia</button></div>' +
+      '<div class="aviso rs-msg" aria-live="polite"></div>' +
+      '<div class="rs-play oculto"><audio class="rs-audio" controls controlsList="nodownload"></audio>' +
+      '<div class="botones"><button class="btn-secondary btn-small" type="button" data-rs-a="ant">⏮ Anterior</button><button class="btn-secondary btn-small" type="button" data-rs-a="stop">⏹ Detener</button><button class="btn-secondary btn-small" type="button" data-rs-a="sig">⏭ Siguiente</button></div></div></div>';
+  }
+  const rsRaiz = b => b.closest('#lista-repertorio,#guia-p34');
+  const rsCaja = raiz => raiz && raiz.querySelector('.rs-caja');
+  const rsMsg = (caja, t) => { const m = caja && caja.querySelector('.rs-msg'); if (m) m.textContent = t || ''; };
+  const rsSeleccion = raiz => Array.prototype.map.call(raiz.querySelectorAll('.rs-chk:checked'), x => ({ idCancion: x.dataset.cid, titulo: x.dataset.titulo, idSet: x.dataset.idset }));
+  function rsDetener(msg) {
+    RS.run++; RS.gen++; RS.idx = -1; RS.items = [];
+    document.querySelectorAll('.rs-audio').forEach(a => { try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) { } });
+    document.querySelectorAll('.rs-play').forEach(p => p.classList.add('oculto'));
+    RS.urls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) { } }); RS.urls.clear();
+    if (msg !== undefined && RS.caja) rsMsg(RS.caja, msg);
+  }
+  async function rsRecursos(id) {
+    if (RS.rec.has(id)) return RS.rec.get(id);
+    const r = await api('recursos_cancion', Object.assign({ idCancion: id }, ctxEns()));
+    if (r && r.ok) RS.rec.set(id, r);
+    return r;
+  }
+  async function rsUrl(it) {
+    const k = it.idCancion + '|' + it.idArchivo; if (RS.urls.has(k)) return RS.urls.get(k);
+    const gen = RS.gen, r = await api('mp3', Object.assign({ idCancion: it.idCancion, idArchivo: it.idArchivo }, ctxEns()));
+    if (!r || !r.ok) throw new Error(textoError(r && r.error));
+    const u = URL.createObjectURL(new Blob([aBytes(r.base64)], { type: r.tipo || 'audio/mpeg' }));
+    if (gen !== RS.gen) { URL.revokeObjectURL(u); throw new Error('cancelado'); }
+    RS.urls.set(k, u); return u;
+  }
+  async function rsReproducir(i) {
+    const caja = RS.caja, it = RS.items[i]; if (!caja || !it) return;
+    const token = ++RS.run, a = caja.querySelector('.rs-audio'), tot = RS.items.length; RS.idx = i;
+    rsMsg(caja, 'Cargando ' + (i + 1) + '/' + tot + ' · ' + it.titulo + '…');
+    let url;
+    try { url = await rsUrl(it); }
+    catch (e) { if (token === RS.run) rsMsg(caja, 'No se pudo cargar «' + it.titulo + '»: ' + e.message + '. Use ⏭ para pasar a la siguiente.'); return; }
+    if (token !== RS.run) return;
+    ['audio', 'cal-audio'].forEach(x => { try { $(x).pause(); } catch (e) { } });
+    a.src = url; rsMsg(caja, 'Reproduciendo ' + (i + 1) + '/' + tot + ' · ' + it.titulo + ' · ' + it.pista);
+    a.play().catch(() => rsMsg(caja, 'Pulse ▶ en el reproductor para continuar · ' + it.titulo));
+    if (i + 1 < tot) rsUrl(RS.items[i + 1]).catch(() => { });      // precarga la siguiente
+  }
+  async function rsEscuchar(raiz) {
+    const caja = rsCaja(raiz), sel = rsSeleccion(raiz); if (!caja) return;
+    if (!sel.length) { rsMsg(caja, 'Marque al menos una canción.'); return; }
+    RS.caja = caja; rsDetener(); rsMsg(caja, 'Buscando las pistas de ' + sel.length + ' canción(es)…');
+    const res = [];
+    for (let i = 0; i < sel.length; i += 4) res.push(...await Promise.all(sel.slice(i, i + 4).map(async c => ({ c: c, r: await rsRecursos(c.idCancion) }))));
+    const pistas = x => (x.r && x.r.ok ? (x.r.recursos || []).filter(t => t.tipo === 'MP3') : []), et = t => t.parte || t.nombre;
+    const psel = caja.querySelector('.rs-parte'); let pref = psel.value;
+    if (!pref && res.some(x => pistas(x).length > 1)) {          // varias pistas por canción: la persona elige cuál (no se adivina)
+      const labels = []; res.forEach(x => pistas(x).forEach(t => { if (labels.indexOf(et(t)) < 0) labels.push(et(t)); }));
+      psel.innerHTML = '<option value="">— Elija la pista —</option>' + labels.map(l => '<option value="' + esc(l) + '">' + esc(l) + '</option>').join('');
+      rsMsg(caja, 'Hay varias pistas por canción (voces, instrumentos o ensamble). Elija cuál quiere escuchar en «Pista para escuchar» y pulse «Escuchar» de nuevo.'); return;
+    }
+    const items = [], omit = [];
+    res.forEach(x => { const p = pistas(x); let t = p.length === 1 ? p[0] : (p.find(q => et(q) === pref) || null);
+      if (t) items.push({ idCancion: x.c.idCancion, titulo: x.c.titulo, idArchivo: t.idArchivo, pista: et(t) }); else omit.push(x.c.titulo); });
+    if (!items.length) { rsMsg(caja, 'Ninguna de las canciones marcadas tiene una pista de audio para usted' + (pref ? ' con «' + pref + '»' : '') + '.'); return; }
+    RS.items = items; caja.querySelector('.rs-play').classList.remove('oculto');
+    await rsReproducir(0);
+    if (omit.length) log('Sin esa pista de audio: ' + omit.join(', ') + '.');
+  }
+  async function rsLeer(raiz) {
+    const caja = rsCaja(raiz), sel = rsSeleccion(raiz); if (!caja) return;
+    if (!sel.length) { rsMsg(caja, 'Marque al menos una canción.'); return; }
+    rsMsg(caja, 'Buscando las partituras y letras…');
+    const r = await api('partituras_sugeridas', { idsCancion: sel.map(x => x.idCancion) });
+    if (!r || !r.ok) { rsMsg(caja, 'No se pudieron buscar las partituras: ' + textoError(r && r.error)); return; }
+    const items = [], omit = [];
+    sel.forEach(c => { const z = (r.sugeridas || {})[c.idCancion];
+      if (z && z.idArchivo) items.push({ idCancion: c.idCancion, doc: z.idArchivo, titulo: c.titulo, ctx: c.idSet || 'EV', ev: caja.dataset.ev, mod: MODULO }); else omit.push(c.titulo); });
+    if (!items.length) { rsMsg(caja, 'Ninguna de las canciones marcadas tiene partitura o letra para su parte. Use «▶ Ensayar» para ver las demás opciones.'); return; }
+    rsMsg(caja, omit.length ? 'Sin partitura o letra para su parte: ' + omit.join(', ') + '.' : '');
+    await estLeer(items, caja.dataset.nombre || 'Ensayo');
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-rs-a]'); if (!b) return;
+    const a = b.dataset.rsA, raiz = rsRaiz(b), caja = rsCaja(raiz), marcar = (f, v) => raiz.querySelectorAll('.rs-chk').forEach(x => { if (!f || f(x)) x.checked = v; });
+    if (a === 'admin') conOcupado(() => verEvento(b.dataset.ev, b.dataset.nombre, 'admin'));
+    else if (a === 'ensayo') conOcupado(() => verEvento(b.dataset.ev, b.dataset.nombre, 'ensayo'));
+    else if (!raiz) return;
+    else if (a === 'todas') marcar(null, true);
+    else if (a === 'ninguna') marcar(null, false);
+    else if (a === 'set') { const ch = Array.prototype.filter.call(raiz.querySelectorAll('.rs-chk'), x => x.dataset.si === b.dataset.rsSet); const todo = ch.every(x => x.checked); ch.forEach(x => { x.checked = !todo; }); }
+    else if (a === 'oir') conOcupado(() => rsEscuchar(raiz));
+    else if (a === 'leer') conOcupado(() => rsLeer(raiz));
+    else if (a === 'oirtodo') { marcar(null, true); if (caja) caja.scrollIntoView({ block: 'nearest' }); conOcupado(() => rsEscuchar(raiz)); }
+    else if (a === 'leertodo') { marcar(null, true); conOcupado(() => rsLeer(raiz)); }
+    else if (a === 'stop') rsDetener('Detenida.');
+    else if (a === 'sig') { if (RS.idx + 1 < RS.items.length) rsReproducir(RS.idx + 1); else rsMsg(RS.caja, 'Fin de la secuencia.'); }
+    else if (a === 'ant') { if (RS.idx > 0) rsReproducir(RS.idx - 1); }
+  });
+  document.addEventListener('ended', e => {
+    const a = e.target; if (!a || !a.classList || !a.classList.contains('rs-audio')) return;
+    if (RS.idx + 1 < RS.items.length) rsReproducir(RS.idx + 1); else { rsMsg(RS.caja, 'Secuencia terminada.'); RS.idx = -1; }
+  }, true);
+
   /* ---------------- v6.4.0: Guía de preparación (confirmar → elegir → calentar → ensayar todos los temas) ---------------- */
   const GUIA = { items: [], sel: '' };
   let GUIA_ACTIVA = true;     // v6.5.0: interruptor global (lo define el administrador desde el menú Administración)
   async function abrirGuia(idPre) {
+    rsDetener();
     if (!GUIA_ACTIVA) { log('La guía de preparación está apagada.'); return; }
     const hoy = hoyLocal();
     const [re, ren] = await Promise.all([api('listar_eventos'), api('mis_ensayos', {})]);
@@ -4061,9 +4196,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (!GUIA.items.length) { c.innerHTML = '<div class="aviso">No hay eventos ni ensayos próximos. Cuando se programe uno, aparecerá aquí.</div>'; $('guia-p34').innerHTML = ''; return; }
     const ico = it => it.clase === 'Ensayo' ? '🎼' : '📅';
     const cuando = it => fmtFechaHora(it.fecha, it.hora ? it.hora : '');
-    c.innerHTML = '<div class="guia-paso"><h4>1 · Confirma tu participación</h4><div class="aviso">Confirmar le dice a quien programa que cuenta contigo (el ensayo además tiene su propio registro de asistencia el día de la sesión). Confirma cada actividad en la que vas a estar.</div>' +
+    c.innerHTML = '<div class="guia-paso"><h4>Antes de empezar · Confirma tu participación</h4><div class="aviso">Confirmar le dice a quien programa que cuenta contigo (el ensayo además tiene su propio registro de asistencia el día de la sesión). Confirma cada actividad en la que vas a estar.</div>' +
       GUIA.items.map(it => '<div class="guia-fila"><span class="nombre" style="flex:1;min-width:150px;">' + ico(it) + ' ' + esc(it.nombre) + '<span class="meta" style="display:block;font-size:12px;color:var(--mu);">' + esc(cuando(it)) + (it.alcance && it.alcance !== 'Todos' ? ' · ' + esc(it.alcance) : '') + '</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' + guiaEstadoHtml(it) + '</span></div>').join('') + '</div>' +
-      '<div class="guia-paso"><h4>2 · Elige para qué te vas a preparar</h4><div class="seg" id="guia-sel">' +
+      '<div class="guia-paso"><h4>Antes de empezar · Elige para qué te vas a preparar</h4><div class="seg" id="guia-sel">' +
       GUIA.items.map(it => '<button type="button" data-guia-sel="' + esc(it.idEvento) + '" class="' + (it.idEvento === GUIA.sel ? 'on' : '') + '">' + ico(it) + ' ' + esc(it.nombre) + ' · ' + esc(fmtFechaHora(it.fecha)) + '</button>').join('') + '</div>' +
       '<div class="aviso">Sugerencia: prepárate primero para lo más próximo en el calendario.</div></div>';
   }
@@ -4077,7 +4212,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const aplica = !!(cal && cal.ok && cal.ambito && cal.ambito.aplica), g = aplica ? String(cal.ambito.grupoPropio || '') : '';
     const k = clv(g).replace(/s$/, '');
     const tip = Object.keys(GUIA_VOZ).filter(x => k.indexOf(x) === 0 || (x === 'contralto' && k === 'alto'))[0];
-    let h = '<div class="guia-paso"><h4>3 · Calienta antes de ensayar</h4>';
+    let h = '<div class="guia-paso"><h4>1 · Calienta antes de ensayar</h4>';
     if (aplica) {
       h += '<details open><summary>Rutina sugerida (10–12 min)' + (g ? ' · tu grupo: ' + esc(g) : '') + '</summary><ol>' +
         '<li><b>Cuerpo y respiración (2 min):</b> de pie, hombros sueltos; inhala 4 tiempos por la nariz y exhala 6–8 tiempos en «sss».</li>' +
@@ -4097,17 +4232,19 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const sets = ((r && r.ok && r.sets) || []).filter(s => s.canciones.length);
     const ens = it.clase === 'Ensayo';
     let n = 0, filas = '';
-    sets.forEach(s => {
-      if (sets.length > 1) filas += '<div class="set-titulo">' + esc(s.nombreSet || ('Set ' + s.numeroSet)) + '</div>';
+    sets.forEach((s, si) => {
+      filas += '<div class="set-titulo">' + esc(s.nombreSet || ('Set ' + s.numeroSet)) + ' <button class="btn-secondary btn-small" type="button" data-rs-a="set" data-rs-set="' + si + '">☑ Marcar el set</button></div>';
       s.canciones.forEach((c, i) => {
         n++;
-        filas += '<div class="guia-fila"><span style="flex:1;min-width:150px;">' + (i + 1) + '. ' + esc(c.titulo) + '</span>' +
+        filas += '<div class="guia-fila"><span style="flex:1;min-width:150px;">' + rsCasilla(c, s, si) + (i + 1) + '. ' + esc(c.titulo) + '</span>' +
           '<button class="btn-accent btn-small" data-ensayo="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '" type="button">▶ Ensayar</button></div>';
       });
     });
-    let h = '<div class="guia-paso"><h4>4 · Ensaya todos los temas</h4>';
+    let h = '<div class="guia-paso"><h4>2 · Elige tu voz o instrumento y el repertorio</h4>';
     if (!n) return h + '<div class="aviso">Esta actividad todavía no tiene canciones con recursos disponibles.</div></div>';
-    h += '<div class="aviso">Son <b>' + n + '</b> temas. Calcula entre ' + (n * 10) + ' y ' + (n * 15) + ' min en total (10–15 min por tema); es mejor repartirlo en varios días que hacerlo todo en una sola sesión.</div>' +
+    h += '<div class="aviso">Son <b>' + n + '</b> temas. Marque los que va a estudiar y, en «Pista para escuchar», elija su voz o instrumento cuando la app se lo pida.</div>' + rsBarraHtml(it.idEvento, it.nombre) + filas + '</div>' +
+      '<div class="guia-paso"><h4>3 · Repasa las canciones, una a una o en secuencia</h4>' +
+      '<div class="aviso">Calcula entre ' + (n * 10) + ' y ' + (n * 15) + ' min en total (10–15 min por tema); es mejor repartirlo en varios días que hacerlo todo en una sola sesión.</div>' +
       '<details open><summary>Método para cada tema</summary><ol>' +
       '<li><b>Escucha completa</b> una vez, sin cantar, siguiendo la letra o la partitura.</li>' +
       '<li><b>Escucha solo tu parte</b> (audio de tu voz o instrumento) y marca los pasajes difíciles.</li>' +
@@ -4115,8 +4252,12 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       '<li><b>Revisa con la partitura o letra:</b> respiraciones, entradas, finales y cambios.</li>' +
       '<li><b>Hazlo sin el audio de tu parte:</b> comprueba que entras y sales a tiempo.</li>' +
       '<li><b>Pasada completa</b> con el audio del ensamble; si sale bien, pasa al siguiente tema.</li></ol>' +
-      '<div class="aviso">Orden sugerido: empieza por los temas que menos dominas, mientras la voz está fresca tras el calentamiento, y termina con una pasada de todo ' + (n > 1 ? 'el repertorio' : 'el tema') + ' en el orden en que se cantará.</div></details>' +
-      filas +
+      '<div class="aviso">Orden sugerido: empieza por los temas que menos dominas, mientras la voz está fresca tras el calentamiento.</div></details>' +
+      '<div class="aviso">Un tema: «▶ Ensayar». Varios seguidos: márquelos arriba y pulse «▶ Escuchar seleccionadas en secuencia».</div></div>' +
+      '<div class="guia-paso"><h4>4 · Consulta pistas, partituras y letras</h4>' +
+      '<div class="aviso">«▶ Ensayar» abre las pistas y los documentos de un tema. «📖 Leer seleccionadas en secuencia» (arriba) pasa las partituras o letras marcadas, una tras otra.</div></div>' +
+      '<div class="guia-paso"><h4>5 · Revisa el material completo del programa</h4>' +
+      '<div class="botones"><button class="btn-accent" type="button" data-rs-a="oirtodo">🎧 Escuchar todo el programa</button><button class="btn-primary" type="button" data-rs-a="leertodo">📖 Leer todo el programa</button></div>' +
       '<div class="aviso">' + (ens ? 'Llega al ensayo con todos los temas repasados y tus dudas anotadas.' : 'Antes del evento, repasa el repertorio completo en el orden en que se canta.') + '</div></div>';
     return h;
   }
@@ -4785,9 +4926,9 @@ const INSTRUCTIVO = [
     items: [
       ['Próximo evento', 'Tarjeta con el siguiente evento: nombre, fecha, hora y lugar.', 'Ejemplo: «Culto de sábado · 9:20 a. m.» aparece apenas se programa.'],
       ['✔ Confirmar mi participación', 'Avisa al equipo que usted sí participará en ese evento. Si tiene una participación pendiente, la app se la pide antes de dejarle ensayar.', 'Ejemplo: el jueves ve que lo programaron el sábado; toca el botón y su nombre pasa a «confirmado».'],
-      ['Ver repertorio y voces del ensamble', 'Muestra los cantos del evento y a quién le toca cada voz o instrumento.', 'Ejemplo: antes del ensayo revisa quién lleva la segunda voz.'],
-      ['🧭 Guía de preparación', 'Lo lleva paso a paso: confirmar, elegir lo que va a preparar, calentar y ensayar todos los temas.', 'Ejemplo: tres días antes del culto, ábrala y siga los pasos en orden.'],
-      ['🗓 Calendario de música', 'Muestra eventos y ensayos. Con ‹ y › avanza o retrocede; «Hoy» vuelve a la fecha actual; «Día», «Semana» y «15 días» cambian cuánto se ve; «🔄 Actualizar» trae lo último.', 'Ejemplo: toque «Semana» para ver todos los ensayos de esta semana.']
+      ['Ver repertorio y voces de ensamble', 'Abre directamente el espacio de ensayo de ese evento: calentamiento, programa por sets, ▶ Ensayar cada canción, escuchar o leer varias canciones seguidas. No muestra la administración del evento.', 'Ejemplo: marque las tres primeras canciones del set 1 y pulse «Escuchar seleccionadas en secuencia».'],
+      ['🧭 Guía de preparación', 'Las mismas herramientas del espacio de ensayo, en orden: calentar, elegir voz y repertorio, repasar, consultar pistas y partituras, y revisar el programa completo.', 'Ejemplo: tres días antes del culto, ábrala y siga los pasos en orden.'],
+      ['🗓 Consultar calendario', 'Está debajo de todos los banners. Muestra la programación general de los grupos: eventos y ensayos. Con ‹ y › avanza o retrocede; «Hoy» vuelve a la fecha actual; «Día», «Semana» y «15 días» cambian cuánto se ve; «🔄 Actualizar» trae lo último.', 'Ejemplo: toque «Semana» para ver todos los ensayos de esta semana.']
     ] },
   { id: 'mas', t: 'Menú «Más»', i: '⋯', tab: 'mas', perm: null,
     q: 'Reúne todo lo demás. Cada persona ve solo las entradas que su perfil permite, organizadas en grupos que se abren y cierran tocando su título. Con el buscador puede encontrar una por su nombre.',
@@ -4806,7 +4947,7 @@ const INSTRUCTIVO = [
       ['❓ Ayuda · Instructivo en mi cuenta', 'Abre este instructivo o enciende y apaga el ❓ solo en su cuenta.', 'Ejemplo: apáguelo si ya no lo necesita.']
     ] },
   { id: 'guia', t: 'Guía de preparación', i: '🧭', vistas: ['vista-guia'], tab: 'ensayo', perm: null,
-    q: 'Un recorrido paso a paso para prepararse para un evento: confirmar, elegir, calentar y ensayar.',
+    q: 'Un recorrido paso a paso para prepararse para un evento: calentar, elegir repertorio y pista, repasar, consultar material y revisar el programa.',
     items: [
       ['Lista de eventos', 'Elija el evento para el que se está preparando.', 'Ejemplo: elija «Culto sábado 16 de enero».'],
       ['Pasos del recorrido', 'Siga los pasos en orden; cada uno lo lleva a la pantalla que necesita.', 'Ejemplo: primero confirme, luego caliente la voz, luego ensaye los cantos.']
@@ -4814,7 +4955,7 @@ const INSTRUCTIVO = [
   { id: 'eventos', t: 'Eventos', i: '📅', vistas: ['vista-eventos', 'vista-repertorio'], tab: 'eventos', perm: null,
     q: 'Aquí están los eventos y ensayos programados, con su repertorio.',
     items: [
-      ['📅 Eventos', 'Lista de cultos y actividades programadas. Toque uno para ver sus cantos en orden.', 'Ejemplo: toque «Culto sábado 9 de enero» para ver qué se canta y en qué orden.'],
+      ['📅 Eventos', 'Lista de cultos y actividades programadas. Toque uno para ver sus cantos en orden. Quien programa ve ahí también el elenco, las asignaciones y los informes; para solo ensayar use los banners de Inicio o «🎼 Abrir espacio de ensayo».', 'Ejemplo: toque «Culto sábado 9 de enero» para ver qué se canta y en qué orden.'],
       ['🎼 Ensayos', 'Lista de ensayos, separada de los eventos.', 'Ejemplo: busque el ensayo del jueves para saber a qué hora llegar.'],
       ['Mi agrupación', 'Si no gestiona, ve los eventos y ensayos de su agrupación (por ejemplo Worship 1) y los dirigidos a todos. Quien programa ve todos.', 'Ejemplo: una integrante de Worship 1 no ve el ensayo exclusivo de Worship 2.'],
       ['También perteneces a', 'Si usted está en más de una agrupación (por ejemplo Worship y un coro), aquí ve lo próximo de las otras. «Entrar a…» cambia de módulo.', 'Ejemplo: desde Worship vea cuándo ensaya el coro y toque «Entrar a Coro».'],
@@ -5375,7 +5516,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     if (!r || !r.ok || !r.ambito || !r.ambito.aplica) return;
     $('rep-h-estudio').textContent = '2 · Estudio de repertorio';
     montarCalent('rep-calent', r, idEvento, true);
-    if (programa()) pintarCalentAdmin();
+    if (programa() && !(vistaEv && vistaEv.acceso === 'ensayo')) pintarCalentAdmin();
   }
   async function cargarCalentBiblioteca(cont) {
     limpiarCalent();
@@ -5570,7 +5711,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     else if (t.closest('#btn-calent-lib')) conOcupado(async () => { const r = await cargarCalentBiblioteca('lib-calent'); if (!r || !r.ok) log('No se pudieron cargar los calentamientos: ' + textoError(r && r.error)); mostrarVista('vista-calent-lib'); });
     else if (t.closest('#rp-enviar')) conOcupado(enviarReporte);
     else if ((b = t.closest('button[data-rp-guardar]'))) conOcupado(() => guardarReporteAdmin(b.dataset.rpGuardar));
-    else if ((b = t.closest('button[data-ens-ver]'))) conOcupado(() => verEvento(b.dataset.ensVer, b.dataset.nombre));
+    else if ((b = t.closest('button[data-ens-ver]'))) conOcupado(() => verEvento(b.dataset.ensVer, b.dataset.nombre, 'ensayo'));
     else if ((b = t.closest('button[data-ens-conf]'))) conOcupado(async () => {
       const r = await api('participacion_confirmar', { idEvento: b.dataset.ensConf });
       if (r && r.ok) log('Asistencia confirmada.'); else { alert(textoError(r && (r.motivo || r.error))); }
@@ -5631,7 +5772,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   function filaEnsayo(e, hoy, conEvento) {
     if (!e.actividad) return filaEnsayoSesion(e, hoy, conEvento);
     const cuando = fmtFechaHora(e.fecha, e.hora + (e.horaFin ? '–' + e.horaFin : ''));
-    const ver = conEvento ? '<button class="btn-secondary btn-small" data-ens-ver="' + esc(e.idEvento) + '" data-nombre="' + esc(e.nombreEvento) + '" type="button">Ver ensayo y material</button>' : '';
+    const ver = conEvento ? '<button class="btn-secondary btn-small" data-ens-ver="' + esc(e.idEvento) + '" data-nombre="' + esc(e.nombreEvento) + '" type="button">Ver repertorio y voces de ensamble</button>' : '';
     return '<div class="fila fila-ens" style="display:block;"><span class="nombre" style="display:block;">🎼 ' + esc(e.nombreEvento) + ' · ' + esc(cuando) + (e.lugar ? '<span class="meta">' + esc(e.lugar) + '</span>' : '') +
       '<span class="meta">' + esc(textoRegistro(e)) + '</span></span><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' + accionesEnsayo(e) + ver + '</div></div>';
   }
@@ -5639,7 +5780,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     const h = $('ini-hero-ens'); if (!h) return; h.classList.toggle('oculto', !e); if (!e) return;
     $('ini-en-nombre').textContent = e.nombreEvento;
     $('ini-en-detalle').innerHTML = esc(fmtFechaHora(e.fecha, e.hora + (e.horaFin ? '–' + e.horaFin : '')) + (e.lugar ? ' · ' + e.lugar : '')) + '<br>' + esc(textoEstadoEnsayo(e)) + '<br><span style="font-size:12.5px;">' + esc(textoRegistro(e)) + '</span>';
-    $('ini-en-botones').innerHTML = '<button class="btn-secondary" data-ens-ver="' + esc(e.idEvento) + '" data-nombre="' + esc(e.nombreEvento) + '" type="button">📖 Ver ensayo y material</button>' + (GUIA_ACTIVA ? '<button class="btn-primary" data-guia-abrir="' + esc(e.idEvento) + '" type="button">🧭 Guía de preparación</button>' : '') + accionesEnsayo(e);
+    $('ini-en-botones').innerHTML = '<button class="btn-secondary" data-ens-ver="' + esc(e.idEvento) + '" data-nombre="' + esc(e.nombreEvento) + '" type="button">📖 Ver repertorio y voces de ensamble</button>' + (GUIA_ACTIVA ? '<button class="btn-primary" data-guia-abrir="' + esc(e.idEvento) + '" type="button">🧭 Guía de preparación</button>' : '') + accionesEnsayo(e);
   }
   async function refrescarListaEnsayos() { if (!$('vista-eventos').classList.contains('oculto') && claseVista === 'Ensayo') await cargarEventos('Ensayo'); }
   function filaEnsayoSesion(e, hoy, conEvento) {
@@ -7040,7 +7181,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   $('btn-cerrar-pdf').onclick = cerrarPdf;
 
   async function abrirEnsayo(idCancion, titulo) {
-    cerrarAudio(); cerrarPdf();
+    rsDetener(); cerrarAudio(); cerrarPdf();
     log('Buscando recursos de «' + titulo + '»…');
     const r = await api('recursos_cancion', Object.assign({ idCancion: idCancion }, ctxEns()));
     if (!r || !r.ok) { log('No se pudieron obtener los recursos: ' + textoError(r && r.error)); return; }
@@ -9564,6 +9705,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   }
   /* próximo evento: acceso directo al calendario */
   function heroCal(){
+    /* v7.24.0: «Consultar calendario» sale del banner; vive debajo de todos los banners (tarjeta #cld). */
+    var viejo=$('pm-hero-cal'); if(viejo) viejo.remove(); return;
     var bs=document.querySelector('#ini-hero .botones'); if(!bs||$('pm-hero-cal')) return;
     var b=document.createElement('button'); b.type='button'; b.id='pm-hero-cal'; b.className='btn-secondary'; b.textContent='🗓 Calendario ›';
     b.addEventListener('click',function(){ var c=$('cld'); if(!c) return; if(typeof CAL!=='undefined'&&!CAL.abierto){ var cab=$('cld-cab'); if(cab) cab.click(); } c.scrollIntoView({behavior:'smooth',block:'center'}); });
