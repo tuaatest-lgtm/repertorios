@@ -1868,6 +1868,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       <button class="btn-secondary btn-small" id="btn-cerrar-panel">✕ Cerrar</button>
     </div>
     <div id="sin-recursos" class="aviso oculto">Esta canción no tiene recursos disponibles para su parte.</div>
+    <div id="rec-diag-caja" class="oculto" style="margin:6px 0"><button type="button" class="btn-secondary btn-small" id="btn-rec-diag" aria-expanded="false">🔍 ¿Falta un audio o una partitura?</button><div id="rec-diag" class="aviso oculto" role="region" aria-live="polite"></div></div>
 
     <div class="grupo" id="bloque-audio">
       <label for="sel-audio">🎧 Audio (MP3)</label>
@@ -2088,10 +2089,10 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     return _pdfjsPromesa;
   }
 
-  const API_URL = 'https://script.google.com/macros/s/AKfycby47W-63USKahNuycsnSxfLfnSPzsjSpYazD7mfFXVx_iO37P83Fbiuji95WHx9-0KGcw/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzC9DZTavBi4P_PTlLcD0g6eifiVnrrp68RjkCIobqg7t_Kcg1b7DNa22fZD0r7ha8e4w/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.22.1';
-  const BUILD_PAGINA = 'página 2027-01-01 · v7.25.2 segmentos y controles compactos · Técnica vocal';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.22.2';
+  const BUILD_PAGINA = 'página 2027-01-01 · v7.25.3 audios «- Pista» y diagnóstico de recursos';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -2157,7 +2158,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     AUDIO_MUY_GRANDE: 'El audio es demasiado grande.', NO_SE_PUDO_GUARDAR_AUDIO: 'No se pudo guardar el audio. Intenta de nuevo.', NO_SE_PUDO_ENVIAR: 'No se pudo enviar el mensaje. Intenta de nuevo.',
     PERSONA_NO_DISPONIBLE: 'Esa persona no está disponible para chatear.', AUDIO_NO_ENCONTRADO: 'El audio ya no está disponible.', MENSAJE_NO_ENCONTRADO: 'El mensaje ya no existe.', NO_SE_PUDO_BORRAR: 'No se pudo borrar el mensaje.',
     HIMNO_NO_ENCONTRADO: 'Ese himno no existe en el himnario.', SIN_MP3: 'Este himno todavía no tiene MP3 cargado.', MP3_NO_DISPONIBLE: 'No se pudo obtener el MP3 de este himno en este momento. Intente de nuevo más tarde.',
-    MP3_NO_ACCESIBLE: 'El MP3 de este himno no está accesible.', ARCHIVO_MUY_GRANDE: 'El MP3 es demasiado grande para entregarlo (máximo 10 MB).', NADA_QUE_IMPORTAR: 'No hubo ninguna línea válida (formato: número, espacio y enlace https).',
+    MP3_NO_ACCESIBLE: 'El MP3 de este himno no está accesible.', AUDIO_MUY_GRANDE: 'Este audio pesa más de 24 MB y no se puede entregar. Conviértalo a MP3 comprimido (128–192 kbps) y vuelva a subirlo.', ARCHIVO_MUY_GRANDE: 'El MP3 es demasiado grande para entregarlo (máximo 10 MB).', NADA_QUE_IMPORTAR: 'No hubo ninguna línea válida (formato: número, espacio y enlace https).',
     FALTA_MARCADOR: 'La plantilla debe llevar {n} o {nnn} donde va el número.', URL_NO_VALIDA: 'La dirección debe ser https de un sitio web (no una IP).', LETRA_MUY_LARGA: 'La letra es demasiado larga.', LETRA_MUY_CORTA: 'La letra es demasiado corta.',
     FUNCION_INVALIDA: 'Esa voz o función no existe.', PERSONA_NO_EN_EVENTO: 'Esa persona no figura como participante de este evento.', ENSAYO_SIN_PERSONAS: 'Un ensayo no programa personas.',
     SOLO_ADMIN_GENERAL: 'Solo un administrador general puede hacer esto.',
@@ -5441,6 +5442,7 @@ const INSTRUCTIVO = [
     items: [
       ['Pestañas Repertorio · Himnos · Todo', 'En «Agregar cantos al set» y en «Estudio de repertorio»: «Repertorio» muestra los cantos con arreglos, «Himnos» los 612 del himnario en orden de número (se recorre la lista para reconocer los temas) y «Todo» ambos mezclados por nombre.', 'Ejemplo: toque «Himnos» y recorra la lista hasta encontrar el que busca.'],
       ['🔎 Buscar', 'Escriba una o varias palabras del título, en cualquier orden, sin tildes ni signos; también sirve el número del himno.', 'Ejemplo: «habla senor» encuentra «Habla, Señor, a mi alma»; «108» trae el himno 108.'],
+      ['🔍 ¿Falta un audio o una partitura?', 'Solo para quien programa. Dentro de «▶ Ensayar», este botón revisa las carpetas de Drive de la canción (y sus subcarpetas) y dice, archivo por archivo, si se muestra (✔) o no (✖) y por qué. Se aceptan audios MP3, M4A, WAV, AAC, OGG, FLAC u OPUS y documentos PDF; los nombres como «Canción - Pista» se muestran igual. Un audio de más de 24 MB no se puede entregar: conviértalo a MP3 comprimido. Lo recién subido puede tardar hasta 30 segundos.'],
       ['▶ Ensayar', 'Abre el himno como cualquier canto: en «Audio (MP3)» está su audio (si ya se cargó) y en «Partitura o letra» está la «Letra del himno» y, si ya se cargó, su «Partitura completa» (el listado marca 🎼 los himnos que la tienen). Quien toca un instrumento la recibe abierta primero. Se puede leer, anotar y descargar igual que cualquier partitura.', 'Ejemplo: elija «Himno 001 · Partitura completa», pulse «Abrir documento» y léala.'],
       ['🔎 Ver la letra en grande', 'Dentro de la letra abierta: la muestra a pantalla completa. Con A− y A＋ cambia el tamaño.', 'Ejemplo: apoye el celular en el atril y cante.'],
       ['⚙ Administrar himnario y MP3', 'Menú «Más → Himnario». Importa enlaces de MP3 (número y enlace), guarda una plantilla de dirección, copia los MP3 a Drive por lotes, hace un respaldo y restaura desde la copia interna.', 'Ejemplo: pegue «108 https://…/108.mp3» y toque «Importar enlaces».', 'sincronizar']
@@ -7594,6 +7596,23 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
   }
   function cerrarPanel() { cerrarAudio(); seqLimpiar(); cerrarPdf(); $('panel-ensayo').classList.add('oculto'); estadoGuardar({ cancion: null, audio: '', pdf: '', t: 0 }); }
   $('btn-cerrar-panel').onclick = cerrarPanel;
+  /* v7.25.3 · «¿Falta un audio?»: el servidor recorre las carpetas de Drive de la canción (y sus subcarpetas) y dice qué archivo se muestra y cuál no, con el motivo */
+  $('btn-rec-diag').onclick = () => conOcupado(async () => {
+    const caja = $('rec-diag'); if (!caja.classList.contains('oculto')) { caja.classList.add('oculto'); $('btn-rec-diag').setAttribute('aria-expanded', 'false'); return; }
+    caja.classList.remove('oculto'); $('btn-rec-diag').setAttribute('aria-expanded', 'true'); caja.textContent = 'Revisando las carpetas de Drive…';
+    const r = await api('recursos_diagnostico', { idCancion: cancionAbierta });
+    if (!r || !r.ok) { caja.textContent = 'No se pudo revisar: ' + textoError(r && r.error); return; }
+    const x = r.resumen || {}; let h = '<b>' + esc(r.titulo || '') + '</b><br>Se muestran <b>' + (x.audios || 0) + '</b> audio(s) y <b>' + (x.documentos || 0) + '</b> documento(s); <b>' + (x.ignorados || 0) + '</b> archivo(s) no se muestran.';
+    if (r.aviso) h += '<br>' + esc(r.aviso);
+    (r.carpetas || []).forEach(c => {
+      h += '<div style="margin-top:8px;padding-left:' + (c.nivel * 12) + 'px"><b>📁 ' + esc(c.nombre) + '</b> <span class="meta">(' + esc(c.rol) + ')</span>' + (c.error ? '<br>⚠ ' + esc(c.error) : '');
+      (c.archivos || []).forEach(a => { h += '<div class="meta" style="margin:2px 0">' + (a.estado === 'SI' ? '✔ ' : '✖ ') + esc(a.nombre) + ' — ' + esc(a.motivo) + '</div>'; });
+      if (!c.error && !(c.archivos || []).length) h += '<div class="meta">(vacía)</div>';
+      h += '</div>';
+    });
+    h += '<div class="meta" style="margin-top:8px">Si un archivo que debería verse aparece con ✖, cámbielo a MP3/PDF o muévalo a la carpeta de la canción. Si no aparece en ninguna carpeta, revise que la carpeta esté registrada para esta canción y compartida con la cuenta de la app. Los cambios pueden tardar hasta 30 segundos en verse.</div>';
+    caja.innerHTML = h;
+  });
   $('btn-cerrar-audio').onclick = cerrarAudio;
   $('btn-cerrar-pdf').onclick = cerrarPdf;
 
@@ -7617,6 +7636,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     if (esHim && !hayA) $('sel-audio').innerHTML = '<option value="">— Este himno aún no tiene MP3 cargado —</option>';
     $('bloque-pdf').classList.toggle('oculto', !hayP);
     $('sin-recursos').classList.toggle('oculto', hayA || hayP || esHim);
+    $('rec-diag-caja').classList.toggle('oculto', !(permisos.programar && !esHim)); $('rec-diag').classList.add('oculto'); $('rec-diag').innerHTML = ''; $('btn-rec-diag').setAttribute('aria-expanded', 'false');          // v7.25.3: solo quien programa
     seqCambiarCancion(idCancion);
     estadoGuardar({ cancion: { id: idCancion, titulo: titulo }, audio: '', pdf: '', t: 0 });
     $('panel-ensayo').classList.remove('oculto'); Object.values(listas).forEach(l => l.ajustar());
