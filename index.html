@@ -2091,8 +2091,8 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbzC9DZTavBi4P_PTlLcD0g6eifiVnrrp68RjkCIobqg7t_Kcg1b7DNa22fZD0r7ha8e4w/exec';
 
-  const VERSION_SERVIDOR_ESPERADA = 'v7.22.4';
-  const BUILD_PAGINA = 'página 2027-01-01 · v7.25.5 «Pista» siempre es un audio';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const VERSION_SERVIDOR_ESPERADA = 'v7.22.5';
+  const BUILD_PAGINA = 'página 2027-01-02 · v7.25.6 ver ≠ modificar evento · publicar';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -2614,7 +2614,9 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     $('lista-eventos').innerHTML = r.eventos.length
       ? r.eventos.map(e => '<div class="fila' + (ens ? ' fila-ens' : '') + '"><span class="nombre"><b>' + (ens ? '🎼 ' : '') + esc(e.nombre) + '</b>' +
           '<span class="meta">' + esc(ens ? fmtFechaHora(e.fecha, (e.hora || '') + (e.horaFin ? '–' + e.horaFin : '')) + (e.lugar ? ' · ' + e.lugar : '') : e.fecha) + (e.alcance && e.alcance !== 'Todos' ? ' · ' + esc(e.alcance) : '') + (programa() && e.estado ? ' · ' + esc(e.estado) : '') + '</span></span>' +
-          '<button class="btn-accent btn-small" data-evento="' + esc(e.idEvento) + '" data-nombre="' + esc(e.nombre) + '">' + (ens ? 'Ver ensayo' : 'Ver evento') + '</button>' +
+          (programa()
+            ? '<button class="btn-accent btn-small" data-ev-ver="' + esc(e.idEvento) + '" data-nombre="' + esc(e.nombre) + '" type="button">👁 ' + (ens ? 'Ver ensayo' : 'Ver evento') + '</button><button class="btn-secondary btn-small" data-evento="' + esc(e.idEvento) + '" data-nombre="' + esc(e.nombre) + '" type="button">✏️ Modificar</button>'
+            : '<button class="btn-accent btn-small" data-evento="' + esc(e.idEvento) + '" data-nombre="' + esc(e.nombre) + '">' + (ens ? 'Ver ensayo' : 'Ver evento') + '</button>') +
           (ens && mapaEns[e.idEvento] ? '<div class="acc-ens"><span class="meta">' + esc(textoEstadoEnsayo(mapaEns[e.idEvento])) + ' · ' + esc(textoRegistro(mapaEns[e.idEvento])) + '</span>' + accionesEnsayo(mapaEns[e.idEvento]) + '</div>' :
             '<button class="btn-secondary btn-small" data-ev-conf="' + esc(e.idEvento) + '" type="button">✔ Confirmar asistencia</button>' +
             (e.hora ? '<button class="btn-secondary btn-small" data-ev-marcar="' + esc(e.idEvento) + '" type="button">🕘 Registrar asistencia</button>' : '')) +
@@ -2631,7 +2633,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     rsDetener(); cerrarPanel();
     const r = await api('evento_activo', { idEvento: idEvento });
     if (!r || !r.ok) { log('No se pudo cargar el repertorio: ' + textoError(r && r.error)); return; }
-    $('titulo-evento').textContent = (enEns ? '🎼 Ensayo: ' : '') + nombre;
+    $('titulo-evento').textContent = (enEns ? '👁 Consulta y estudio: ' : (programa() ? '✏️ Modificar: ' : '')) + nombre;
     const ev = r.evento; vistaEv = { idEvento: idEvento, nombre: nombre, r: r, acceso: acceso }; RS.rec.clear();
     const esEns = !!(ev && ev.clase === 'Ensayo'); $('vista-repertorio').classList.toggle('ens-verde', esEns); $('vista-repertorio').classList.toggle('rep-ensayo', enEns);
     $('rep-acceso').innerHTML = rsAccesoHtml(enEns, idEvento, nombre);
@@ -2652,7 +2654,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       $('lista-repertorio').innerHTML += '<p class="aviso">⚠ ' + r.ocultas + ' canción(es) del evento no tienen recursos y no se muestran.</p>';
     }
     $('acciones-evento').innerHTML = enEns ? '' : programa()
-      ? (esEns ? '' : '<button class="btn-primary" id="btn-informe" style="margin-bottom:8px;">📄 Informe oficial (PDF / correo)</button>') + '<div class="botones">' + (permisos.reordenar && sets.length ? '<button class="btn-primary btn-small" id="btn-reordenar">↕ Cambiar el orden de los cantos</button>' : '') + '<button class="btn-accent btn-small" data-editar="' + esc(idEvento) + '">✏️ Editar orden y sets</button>' +
+      ? estadoEventoHtml(ev) + (esEns ? '' : '<button class="btn-primary" id="btn-informe" style="margin-bottom:8px;">📄 Informe oficial (PDF / correo)</button>') + '<div class="botones">' + (permisos.reordenar && sets.length ? '<button class="btn-primary btn-small" id="btn-reordenar">↕ Cambiar el orden de los cantos</button>' : '') + '<button class="btn-accent btn-small" data-editar="' + esc(idEvento) + '">✏️ Editar orden y sets</button>' +
         '<button class="btn-danger btn-small" data-archivar="' + esc(idEvento) + '">🗂 Archivar ' + (esEns ? 'ensayo' : 'evento') + '</button>' +
         (permisos.reordenar && ev && ev.fecha < hoyLocal() ? '<button class="btn-danger btn-small" data-eliminar="' + esc(idEvento) + '" data-nombre="' + esc(nombre) + '" data-fecha="' + esc(ev.fecha) + '" type="button">🗑 Eliminar (conserva historial)</button>' : '') + '</div>' : '';
     estadoGuardar({ evento: { id: idEvento, nombre: nombre, acceso: acceso } });
@@ -2662,6 +2664,21 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (enEns) cargarCalentEvento(idEvento);      // el espacio de ensayo solo carga calentamiento y repertorio: nada de elenco, asignaciones ni sesiones
     else { cargarParticipacion(idEvento); cargarCalentEvento(idEvento); cargarSesiones(idEvento); cargarEnsayosMios(idEvento); }
     log('Repertorio cargado.');
+  }
+
+  /* v7.25.6 · publicar: el evento en «Borrador» no lo ven los participantes ni se puede compartir como validado */
+  function estadoEventoHtml(ev) {
+    const est = String((ev && ev.estado) || '').trim(), pub = ['publicado', 'programado'].indexOf(est.toLowerCase()) >= 0;
+    return '<div class="es-caja" id="ev-estado-caja" style="margin-bottom:8px;"><div><b>Estado:</b> ' + esc(est || 'Sin estado') + ' · ' + (pub ? '✅ visible para los participantes; ya se puede compartir.' : '⏳ todavía NO es visible para los participantes ni compartible como validado.') + '</div>' +
+      (pub ? '' : '<div class="botones"><button class="btn-primary" type="button" data-ev-estado="Publicado">✅ Publicar evento</button></div>') +
+      '<div class="aviso">Para compartir: «📄 Informe oficial» (PDF, imagen o correo) o, en «👁 Ver como consulta y estudio», «📤 Compartir programa».</div></div>';
+  }
+  async function cambiarEstadoEvento(estado) {
+    const v = vistaEv; if (!v) return;
+    if (estado === 'Publicado' && !await confirmar('¿Publicar «' + v.nombre + '»? Los participantes podrán verlo y confirmar su participación.')) return;
+    const r = await api('evento_estado', { idEvento: v.idEvento, estado: estado });
+    if (r && r.ok) { log(r.mensaje || 'Estado actualizado.'); await verEvento(v.idEvento, v.nombre, 'admin'); }
+    else { log('No se cambió el estado: ' + textoError(r && r.error)); alert('No se pudo cambiar el estado: ' + textoError(r && r.error)); }
   }
 
   async function archivarEvento(id) {
@@ -2934,9 +2951,11 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       if (r && r.ok && r.ensamble) log(r.ensamble.ok ? 'Ensamble «' + r.ensamble.nombre + '» guardado para reutilizar (renómbrelo en «Ensambles» si lo desea).' : 'El evento se guardó, pero no se pudo guardar el ensamble: ' + textoError(r.ensamble.error));
     }
     if (r && r.ok) {
+      const idGuardado = (eventoEditando && eventoEditando.idEvento) || r.idEvento || '';
       claveEvento = ''; eventoEditando = null;
       log(eventoEditando === null && r.repetido ? 'El evento ya estaba guardado (reintento detectado): ' + r.idEvento : (r.mensaje || 'Evento guardado.') + ' ' + r.idEvento);
-      alert(esE ? 'Ensayo guardado.' : 'Evento guardado.'); await cargarEventos(claseForm);
+      alert(esE ? 'Ensayo guardado.' : 'Evento guardado.');
+      if (idGuardado && programa()) await verEvento(idGuardado, nombre, 'admin'); else await cargarEventos(claseForm);      // v7.25.6: quien programa continúa en «Modificar» (elenco, presentadores, publicar, informe)
     } else { log('No se guardó el evento: ' + textoError(r && r.error)); alert('No se pudo guardar: ' + textoError(r && r.error)); }
   });
 
@@ -4094,9 +4113,13 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
      escuchar/leer varias canciones seguidas. No llama a ninguna acción administrativa. */
   const rsCasilla = (c, s, si) => '<label class="rs-lbl" title="Marcar para escuchar o leer en secuencia"><input type="checkbox" class="rs-chk" data-cid="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '" data-idset="' + esc(s.idSet || '') + '" data-si="' + si + '" aria-label="Marcar «' + esc(c.titulo) + '»"></label>';
   function rsAccesoHtml(enEns, id, nombre) {
-    const d = ' data-ev="' + esc(id) + '" data-nombre="' + esc(nombre) + '" type="button"';
-    if (enEns) return programa() ? '<button class="btn-secondary btn-small" data-rs-a="admin"' + d + '>⚙ Administrar este evento (elenco, asignaciones, informes)</button>' : '';
-    return '<button class="btn-accent btn-small" data-rs-a="ensayo"' + d + '>🎼 Abrir espacio de ensayo</button>';
+    const d = ' data-ev="' + esc(id) + '" data-nombre="' + esc(nombre) + '" type="button"', franja = t => '<div class="aviso" style="flex:1 1 100%;margin:0 0 4px;">' + t + '</div>';
+    if (enEns) return programa()
+      ? franja('👁 <b>Modo consulta y estudio</b>: aquí se ve el programa y se estudia; no se modifica nada.') + '<button class="btn-accent btn-small" data-rs-a="admin"' + d + '>✏️ Modificar este evento (cantantes, instrumentistas, presentadores, publicar)</button>'
+      : '';
+    return programa()
+      ? franja('✏️ <b>Modo modificación</b>: aquí se administra el evento (elenco, asignaciones, presentadores, orden, publicar e informes).') + '<button class="btn-secondary btn-small" data-rs-a="ensayo"' + d + '>👁 Ver como consulta y estudio</button>'
+      : '<button class="btn-accent btn-small" data-rs-a="ensayo"' + d + '>🎼 Abrir espacio de ensayo</button>';
   }
   function rsBarraHtml(id, nombre) {
     return '<div class="rs-caja" data-ev="' + esc(id) + '" data-nombre="' + esc(nombre) + '">' +
@@ -5373,7 +5396,7 @@ const INSTRUCTIVO = [
   { id: 'eventos', t: 'Eventos', i: '📅', vistas: ['vista-eventos', 'vista-repertorio'], tab: 'eventos', perm: null,
     q: 'Aquí están los eventos y ensayos programados, con su repertorio.',
     items: [
-      ['📅 Eventos', 'Lista de cultos y actividades programadas. Toque uno para ver sus cantos en orden. Quien programa ve ahí también el elenco, las asignaciones y los informes; para solo ensayar use los banners de Inicio o «🎼 Abrir espacio de ensayo».', 'Ejemplo: toque «Culto sábado 9 de enero» para ver qué se canta y en qué orden.'],
+      ['📅 Eventos', 'Lista de cultos y actividades programadas. Quien programa ve dos botones: «👁 Ver evento» (consulta y estudio, sin modificar nada) y «✏️ Modificar» (cantantes, instrumentistas, presentadores, orden, estado «Publicar» e informe PDF/imagen/correo). Al guardar un cambio el programa queda en «Modificar». Los demás usuarios tocan «Ver evento» para ver los cantos en orden.', 'Ejemplo: toque «Culto sábado 9 de enero» para ver qué se canta y en qué orden.'],
       ['🎼 Ensayos', 'Lista de ensayos, separada de los eventos.', 'Ejemplo: busque el ensayo del jueves para saber a qué hora llegar.'],
       ['Mi agrupación', 'Si no gestiona, ve los eventos y ensayos de su agrupación (por ejemplo Worship 1) y los dirigidos a todos. Quien programa ve todos.', 'Ejemplo: una integrante de Worship 1 no ve el ensayo exclusivo de Worship 2.'],
       ['También perteneces a', 'Si usted está en más de una agrupación (por ejemplo Worship y un coro), aquí ve lo próximo de las otras. «Entrar a…» cambia de módulo.', 'Ejemplo: desde Worship vea cuándo ensaya el coro y toque «Entrar a Coro».'],
@@ -7995,7 +8018,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('instr-p
     }
     if (d.frQuitar !== undefined) { funcReq.splice(Number(d.frQuitar), 1); pintarFuncReq(); return; }
     if (d.volverGestion) { conOcupado(cargarGestion); return; }
-    if (d.ensayo) conOcupado(() => abrirEnsayo(d.ensayo, d.titulo));
+    if (d.evVer) conOcupado(() => verEvento(d.evVer, d.nombre, 'ensayo'));
+    else if (d.evEstado) conOcupado(() => cambiarEstadoEvento(d.evEstado));
+    else if (d.ensayo) conOcupado(() => abrirEnsayo(d.ensayo, d.titulo));
     else if (d.evento) conOcupado(() => verEvento(d.evento, d.nombre));
     else if (d.archivar) conOcupado(() => archivarEvento(d.archivar));
     else if (d.editar) conOcupado(() => editarEvento(d.editar));
