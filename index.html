@@ -1463,34 +1463,49 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 .rs-play{margin-top:8px}.rs-audio{width:100%}
 </style>
 <style id="pm-estudio-evento">
-/* v7.25.0 · espacio de consulta y estudio del evento */
-.es-caja{margin:10px 0;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--s)}
-.es-caja h3{margin:0 0 8px;font-size:16px}
-.es-dl{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:4px 12px;margin:0}.es-dl dt{color:var(--mu);font-size:13px}.es-dl dd{margin:0;min-width:0;overflow-wrap:anywhere}
+/* v7.25.2 · consulta y estudio del evento: filas compactas, iconos, línea de segmentos */
+.es-caja{margin:10px 0;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--s)}
+.es-caja h3{margin:0 0 6px;font-size:16px}
+.es-dl{display:grid;grid-template-columns:minmax(80px,auto) 1fr;gap:3px 12px;margin:0}.es-dl dt{color:var(--mu);font-size:13px}.es-dl dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .es-nd{color:var(--mu);font-style:italic}
-.es-chip{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--bd)}
-.es-chip.ok{border-color:var(--ok);color:var(--ok)}.es-chip.no{border-color:var(--warn);color:var(--warn)}
-.es-chip-him{border-color:#e8b02d;color:#e8b02d}
-.es-fila{padding:8px 0;border-top:1px solid var(--bd)}.es-fila.es-him{border-left:3px solid #e8b02d;padding-left:8px}
-.es-f1{display:flex;align-items:flex-start;gap:4px}.es-f1 .nombre{flex:1;min-width:0}
-.es-f2{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:6px}
-.es-lblsel{display:block;font-size:13px;font-weight:600;flex:1 1 180px;min-width:0}
-.es-lblsel select,.es-parte{display:block;width:100%;min-height:44px;margin-top:4px;box-sizing:border-box}
-.es-f2 button,.es-tb button,.es-it3 button{min-height:44px}
-.es-tb{margin:6px 0}
+.es-chip{display:inline-block;margin:2px 4px 2px 0;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--bd)}
+.es-chip.ok{border-color:var(--ok);color:var(--ok)}.es-chip.no{border-color:var(--warn);color:var(--warn)}.es-chip-him{border-color:#e8b02d;color:#e8b02d}
+.es-fila{padding:6px 0;border-top:1px solid var(--bd)}.es-fila.es-him{border-left:3px solid #e8b02d;padding-left:8px}
+.es-f1{display:flex;align-items:flex-start;gap:2px}.es-f1 .nombre{flex:1;min-width:0}.es-disp{display:block}
+.es-ics{display:flex;gap:2px;flex:none}
+.es-ic{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;margin:0;border-radius:12px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto}
+.es-ic:hover{border-color:var(--a)}.es-ic:disabled{opacity:.4;cursor:default}.es-ic[aria-pressed=true]{background:var(--p);color:var(--onp);border-color:var(--p)}.es-ic-x{color:var(--err)}
+.es-b{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-size:13.5px;font-weight:600;cursor:pointer;flex:0 0 auto;width:auto}
+.es-b-p{background:var(--p);color:var(--onp);border-color:var(--p)}
+.es-tb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.es-sels{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:4px 0}
+.es-lblsel{display:block;font-size:12px;font-weight:600;color:var(--mu);min-width:0}
+.es-lblsel select,#es-seg-add,.es-vel select{display:block;width:100%;min-height:44px;margin-top:3px;box-sizing:border-box;font-size:14px;color:var(--tx)}
 .es-bq{margin:6px 0}.es-bq ul{margin:4px 0 0 18px;padding:0}
-.es-opts{display:flex;flex-wrap:wrap;gap:8px}
 .es-cola{list-style:none;margin:8px 0;padding:0}
-.es-item{border:1px solid var(--bd);border-radius:10px;padding:8px;margin:6px 0}
-.es-item.es-act{border-color:var(--a);background:var(--s2)}
-.es-it2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.es-it2 .es-parte{width:auto;min-width:150px;flex:1}
-.es-it3{display:flex;gap:6px}.es-it3 button{min-width:44px}
-.es-actual{font-size:15px;margin:8px 0}
-.es-audio,#es-audio{width:100%}
+.es-item{border:1px solid var(--bd);border-radius:10px;padding:8px;margin:6px 0}.es-item.es-act{border-color:var(--a);background:var(--s2)}
+.es-it3{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.es-actual{font-size:15px;margin:4px 0}
+.es-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.es-vel{margin-left:auto;display:flex;align-items:center;gap:6px}.es-vel select{width:auto;margin:0}
+#es-audio{width:100%}
+.es-seqc{margin:10px 0;padding:8px;border:1px dashed var(--bd);border-radius:10px}.es-seqh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.es-add{display:flex;gap:6px;align-items:flex-end;margin:6px 0}.es-add select{flex:1;margin:0}
+.es-line{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;padding:0}
+.es-seg{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 6px;border-radius:999px;border:1px solid var(--bd);background:var(--s2);color:var(--tx);font-size:14px;cursor:pointer}
+.es-seg i{font-style:normal;font-size:11px;min-width:22px;height:22px;border-radius:50%;background:var(--s3);display:inline-flex;align-items:center;justify-content:center;color:var(--mu)}
+.es-seg.sel{border-color:var(--a);box-shadow:0 0 0 2px rgba(34,211,238,.35)}.es-seg.on{background:var(--p);color:var(--onp);border-color:var(--p)}.es-seg.on i{background:rgba(255,255,255,.25);color:#fff}
+.es-segtb .meta{flex:1 1 100%}
+.es-cola-w{margin:8px 0}.es-cola-w summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.es-vh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:8px}.es-vt{margin:6px 0}
 .es-visor{min-height:80px;border:1px solid var(--bd);border-radius:10px;padding:6px;background:#fff;color:#111}.es-visor .aviso{color:#444}.es-visor canvas{display:block;width:100%;height:auto;margin:0 0 6px}
-.es-vt{margin:12px 0 6px}
-.es-ctl button{min-height:44px;min-width:48px}.es-vel{flex:0 1 110px}.es-vh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}.es-cola-w{margin:8px 0}.es-cola-w summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 #vista-repertorio.rep-ensayo #lista-repertorio .fila{display:none}
+#vista-repertorio.rep-ensayo #lista-repertorio{max-height:none!important;overflow:visible!important;padding:0!important;border:0!important;background:none!important}
+.es-fila .nota-ev{display:inline;background:none;border:0;padding:0;margin:0 0 0 6px;color:var(--mu);font-size:12px}
+.es-disp .es-chip{font-size:11px;padding:0 7px;margin:2px 4px 0 0}
+/* el panel «Todas las opciones» (una sola canción): controles compactos en vez de botones de ancho completo */
+#panel-ensayo .botones{display:flex;flex-wrap:wrap;gap:8px}
+#panel-ensayo .botones>button,#panel-ensayo button.btn-primary,#panel-ensayo button.btn-secondary,#panel-ensayo button.btn-accent{width:auto;flex:0 0 auto;min-height:44px;padding:0 16px}
 </style>
 <style id="pm-calendario">
   .cld { padding:0; overflow:hidden; min-width:0; max-width:100%; box-sizing:border-box; width:100%; }
@@ -2076,7 +2091,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   const API_URL = 'https://script.google.com/macros/s/AKfycby47W-63USKahNuycsnSxfLfnSPzsjSpYazD7mfFXVx_iO37P83Fbiuji95WHx9-0KGcw/exec';
 
   const VERSION_SERVIDOR_ESPERADA = 'v7.22.1';
-  const BUILD_PAGINA = 'página 2027-01-01 · v7.25.1 audio y documento por canción · Técnica vocal';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
+  const BUILD_PAGINA = 'página 2027-01-01 · v7.25.2 segmentos y controles compactos · Técnica vocal';      // se muestra al iniciar sesión: sirve para comprobar qué versión carga cada dispositivo
   let PRECARGA_OK = false, SONORO_OK = false;        // el servidor entiende «precarga» y «actividad_apertura» (v6.10+)
   let MODULO = '';                 // módulo activo: '' (aún sin elegir) | 'Worship' | 'Coro'
   let ICONOS_MOD = { Worship: '🎸' }, NOMBRES_MOD = { Worship: 'Worship' };
@@ -4191,7 +4206,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
      Consulta ≠ estudio ≠ administración. Este bloque SOLO LEE: evento_activo, participacion_evento, recursos_cancion, mp3 y pdf. No llama a ninguna acción que escriba.
      Regla central: CADA canción o himno tiene dos elecciones propias e independientes —un audio (MP3) entre todos los disponibles y un documento (PDF) entre todos los disponibles—.
      La app no las adivina: solo recuerda, en este dispositivo, la última elección de la persona para esa canción como punto de partida. */
-  const ES = { raiz: null, ev: null, r: null, sets: [], rec: new Map(), cargando: new Map(), selMp3: {}, selPdf: {}, vel: 1, q: [], i: -1, v: -1, modo: 'audio', rep: 'no', urls: new Map(), gen: 0, ugen: 0, run: 0, pdf: null, pdfTok: 0, part: null };
+  const ES = { raiz: null, ev: null, r: null, sets: [], rec: new Map(), cargando: new Map(), selMp3: {}, selPdf: {}, seg: {}, segSel: -1, segRep: false, cur: '', s: 0, solo: false, docKey: '', vel: 1, q: [], i: -1, v: -1, modo: 'audio', rep: 'no', urls: new Map(), gen: 0, ugen: 0, run: 0, pdf: null, pdfTok: 0, part: null };
   const ES_OK = ['publicado', 'programado'];
   const esValidado = ev => !!ev && ES_OK.indexOf(String(ev.estado || '').trim().toLowerCase()) >= 0;
   const esEtq = t => String((t && (t.parte || t.nombre || t.nombreArchivo)) || '').trim();
@@ -4201,18 +4216,20 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   const esNomSet = s => (s.nombreSet || ('Set ' + s.numeroSet));
   const esMsg = t => { const m = esQ('#es-estado'); if (m) m.textContent = t || ''; };
   function esPrefs() { try { return JSON.parse(localStorage.getItem('pm_es_pref') || '{}') || {}; } catch (e) { return {}; } }
-  function esGuardarPref(id) { try { const p = esPrefs(); p[id] = { m: ES.selMp3[id] || '', p: ES.selPdf[id] || '' }; localStorage.setItem('pm_es_pref', JSON.stringify(p)); } catch (e) { } }
+  function esGuardarPref(id) { try { const p = esPrefs(); p[id] = { m: ES.selMp3[id] || '', p: ES.selPdf[id] || '', s: ES.seg[id] || [] }; localStorage.setItem('pm_es_pref', JSON.stringify(p)); } catch (e) { } }
   function esDatos(id) {
     const r = ES.rec.get(id); if (!r) return null; if (!r.ok) return { error: textoError(r.error) };
     const rec = r.recursos || [];
     return { him: r.origen === 'himnario', mp3: rec.filter(x => x.tipo === 'MP3'), pdf: rec.filter(x => x.tipo === 'PDF'), letra: r.letra || '', aviso: r.avisoFuente || '' };
   }
+  const esSeg = id => (ES.seg[id] || (ES.seg[id] = []));
   const esAudio = (d, id) => (!d || d.error ? null : (d.mp3.find(x => x.idArchivo === ES.selMp3[id]) || null));
   function esDoc(d, id) {
     if (!d || d.error) return null;
     if (ES.selPdf[id] === 'LETRA' && d.letra) return { letra: true };
     const t = d.pdf.find(x => x.idArchivo === ES.selPdf[id]); return t ? { t: t } : null;
   }
+  function esPistas(d, id) { if (!d || d.error) return []; const s = esSeg(id); if (s.length) return s.map(a => d.mp3.find(x => x.idArchivo === a)).filter(Boolean); const u = esAudio(d, id); return u ? [u] : []; }
   const esNom = (lista, x, n) => { const b = esEtq(x) || ('Archivo ' + (n + 1)); return lista.filter(y => esEtq(y) === b).length > 1 ? b + ' (' + (n + 1) + ')' : b; };
   const esOpciones = (lista, sel, vacio, extra) => '<option value="">' + vacio + '</option>' + (extra || '') + lista.map((x, n) => '<option value="' + esc(x.idArchivo) + '"' + (x.idArchivo === sel ? ' selected' : '') + '>' + esc(esNom(lista, x, n)) + '</option>').join('');
   const esOptMp3 = (d, id) => esOpciones(d.mp3, ES.selMp3[id], d.mp3.length ? '— Elija el audio —' : 'Sin audios');
@@ -4227,6 +4244,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     const d = esDatos(id); if (!d || d.error) return;
     const pf = esPrefs()[id] || {};
     if (ES.selMp3[id] === undefined) ES.selMp3[id] = d.mp3.some(x => x.idArchivo === pf.m) ? pf.m : '';
+    if (ES.seg[id] === undefined) ES.seg[id] = Array.isArray(pf.s) ? pf.s.filter(a => d.mp3.some(x => x.idArchivo === a)).slice(0, 60) : [];
     if (ES.selPdf[id] === undefined) ES.selPdf[id] = (pf.p === 'LETRA' && d.letra) || d.pdf.some(x => x.idArchivo === pf.p) ? pf.p : '';
   }
   function esPintarFila(id) {
@@ -4236,19 +4254,18 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     fila.classList.toggle('es-him', d.him);
     sm.innerHTML = esOptMp3(d, id); sp.innerHTML = esOptPdf(d, id); sm.disabled = !d.mp3.length; sp.disabled = !(d.pdf.length || d.letra);
     est.innerHTML = (d.him ? '<span class="es-chip es-chip-him">📖 Himnario</span>' : '') + '<span class="es-chip ' + (d.mp3.length ? 'ok' : 'no') + '">🎧 ' + d.mp3.length + ' audio(s)</span><span class="es-chip ' + (d.pdf.length || d.letra ? 'ok' : 'no') + '">📄 ' + (d.pdf.length + (d.letra ? 1 : 0)) + ' documento(s)</span>';
-    if (solo) solo.disabled = !(ES.selMp3[id] || ES.selPdf[id]);
+    if (solo) solo.disabled = !(ES.selMp3[id] || ES.selPdf[id] || esSeg(id).length);
   }
   /* ---- consulta ---- */
   function esFilaHtml(c, s, n) {
+    const ic = (a, txt, lbl, extra) => '<button class="es-ic" type="button" data-es-a="' + a + '" data-cid="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '" aria-label="' + lbl + ' · ' + esc(c.titulo) + '" title="' + lbl + '"' + (extra || '') + '>' + txt + '</button>';
     return '<div class="es-fila" data-cid="' + esc(c.idCancion) + '" data-set="' + esc(s.idSet) + '">' +
       '<div class="es-f1"><label class="rs-lbl" title="Marcar esta canción"><input type="checkbox" class="rs-chk es-chk" data-cid="' + esc(c.idCancion) + '" aria-label="Marcar «' + esc(c.titulo) + '»"></label>' +
       '<span class="nombre"><span class="pos-lista">' + (n + 1) + '.</span>' + esc(c.titulo) + (c.tonalidad ? '<span class="nota-ev">Tono: ' + esc(c.tonalidad) + '</span>' : '') + (c.nota ? '<span class="nota-ev">' + esc(c.nota) + '</span>' : '') +
-      ((c.presentadores || []).length ? '<span class="pres-ev">🎤 Presentan: ' + c.presentadores.map(x => esc(x.nombre)).join(' y ') + '</span>' : '') + '</span></div>' +
-      '<div class="es-disp meta">Cargando recursos…</div>' +
-      '<div class="es-f2"><label class="es-lblsel">🎧 Audio (MP3)<select class="es-m" data-cid="' + esc(c.idCancion) + '" disabled><option value="">Cargando…</option></select></label>' +
-      '<label class="es-lblsel">📄 Documento (PDF)<select class="es-p" data-cid="' + esc(c.idCancion) + '" disabled><option value="">Cargando…</option></select></label></div>' +
-      '<div class="es-f2"><button class="btn-accent btn-small" type="button" data-es-a="solo" data-cid="' + esc(c.idCancion) + '" disabled>▶ Estudiar esta canción</button>' +
-      '<button class="btn-secondary btn-small" type="button" data-es-a="mas" data-cid="' + esc(c.idCancion) + '" data-titulo="' + esc(c.titulo) + '" title="Abre el panel completo de esta canción (repetir tramos, anotar)">🎚 Más opciones</button></div></div>';
+      ((c.presentadores || []).length ? '<span class="pres-ev">🎤 Presentan: ' + c.presentadores.map(x => esc(x.nombre)).join(' y ') + '</span>' : '') + '<span class="es-disp meta">Cargando recursos…</span></span>' +
+      '<span class="es-ics">' + ic('solo', '▶', 'Estudiar esta canción', ' disabled') + ic('seg', '🎼', 'Armar la secuencia de segmentos') + ic('mas', '🎚', 'Más opciones (repetir tramos, anotar)') + '</span></div>' +
+      '<div class="es-sels"><label class="es-lblsel">🎧 Audio<select class="es-m" data-cid="' + esc(c.idCancion) + '" disabled><option value="">Cargando…</option></select></label>' +
+      '<label class="es-lblsel">📄 Documento<select class="es-p" data-cid="' + esc(c.idCancion) + '" disabled><option value="">Cargando…</option></select></label></div></div>';
   }
   function esInfoHtml(ev, r, sets) {
     const vis = sets.filter(s => s.canciones.length), tot = vis.reduce((a, s) => a + s.canciones.length, 0), val = esValidado(ev), nd = '<span class="es-nd">No definido</span>';
@@ -4307,24 +4324,37 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       '<div class="aviso es-msgc" aria-live="polite"></div></div>';
   }
   function esEstudioHtml() {
+    const ic = (a, txt, lbl, id, extra) => '<button class="es-ic" type="button" data-es-a="' + a + '"' + (id ? ' id="' + id + '"' : '') + ' aria-label="' + lbl + '" title="' + lbl + '"' + (extra || '') + '>' + txt + '</button>';
     return '<section class="es-caja es-estudio" id="es-estudio" aria-label="Estudio: reproductor y documento"><h3>🎧 Estudio</h3>' +
-      '<div class="es-player"><div class="es-actual" id="es-actual" aria-live="polite">Elija canciones y pulse «Estudiar».</div>' +
-      '<div class="es-opts"><label class="es-lblsel">🎧 Audio (MP3) de esta canción<select id="es-sel-mp3" disabled><option value="">—</option></select></label>' +
-      '<label class="es-lblsel">📄 Documento (PDF) de esta canción<select id="es-sel-pdf" disabled><option value="">—</option></select></label></div>' +
+      '<div class="es-player"><div class="es-actual" id="es-actual" aria-live="polite">Elija una canción: ▶ para estudiarla o 🎼 para armar su secuencia.</div>' +
+      '<div class="es-sels"><label class="es-lblsel">🎧 Audio<select id="es-sel-mp3" disabled><option value="">—</option></select></label>' +
+      '<label class="es-lblsel">📄 Documento<select id="es-sel-pdf" disabled><option value="">—</option></select></label></div>' +
       '<audio id="es-audio" controls controlsList="nodownload" class="rs-audio"></audio>' +
-      '<div class="botones es-ctl"><button class="btn-secondary" type="button" data-es-a="ant" aria-label="Canción anterior">⏮</button><button class="btn-primary" type="button" data-es-a="pausa" aria-label="Pausar o seguir">⏯</button><button class="btn-secondary" type="button" data-es-a="sig" aria-label="Canción siguiente">⏭</button>' +
-      '<button class="btn-secondary" type="button" data-es-a="loop" id="es-loop" aria-pressed="false" aria-label="Repetir este audio en bucle">🔁 Repetir este audio</button><button class="btn-secondary" type="button" data-es-a="stop" aria-label="Detener">⏹</button>' +
-      '<label class="es-lblsel es-vel">Velocidad<select id="es-vel"><option value="0.75">0,75×</option><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.1">1,1×</option></select></label></div>' +
+      '<div class="es-ctl">' + ic('ant', '⏮', 'Canción anterior') + ic('pausa', '⏯', 'Pausar o seguir') + ic('sig', '⏭', 'Canción siguiente') + ic('stop', '⏹', 'Detener') + ic('loop', '🔂', 'Repetir este audio en bucle', 'es-loop', ' aria-pressed="false"') +
+      '<label class="es-vel"><span class="meta">Velocidad</span><select id="es-vel" aria-label="Velocidad"><option value="0.75">0,75×</option><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.1">1,1×</option></select></label></div>' +
       '<div class="aviso" id="es-estado" aria-live="polite"></div></div>' +
-      '<details class="es-cola-w" id="es-cola-w" open><summary><b>Lista de estudio</b> <span class="meta" id="es-cuenta"></span></summary>' +
-      '<div class="aviso">Aquí están los audios y los documentos elegidos, en el mismo orden. Puede quitar, reordenar y cambiar el audio o el documento de cada canción antes de empezar o mientras suena.</div>' +
-      '<div class="es-opts"><label class="es-lblsel">Qué estudiar<select id="es-modo"><option value="audio">Audio y documento a la vez</option><option value="lectura">Solo documentos (paso a paso)</option></select></label>' +
+      '<div class="es-seqc" id="es-seqc"><div class="es-seqh"><b>🎼 Secuencia de la canción</b><span class="meta" id="es-seqn"></span></div><div id="es-seq"><div class="aviso">Elija una canción con 🎼 para ordenar sus segmentos (Voz I, Coro, Puente…).</div></div></div>' +
+      '<details class="es-cola-w" id="es-cola-w" open><summary><b>Lista de canciones</b> <span class="meta" id="es-cuenta"></span></summary>' +
+      '<div class="es-sels"><label class="es-lblsel">Qué estudiar<select id="es-modo"><option value="audio">Audio y documento</option><option value="lectura">Solo documentos</option></select></label>' +
       '<label class="es-lblsel">Al terminar un audio<select id="es-rep"><option value="no">Pasar al siguiente</option><option value="uno">Repetir el mismo</option><option value="todo">Repetir toda la lista</option></select></label></div>' +
       '<ol class="es-cola" id="es-cola" aria-label="Canciones de la lista de estudio"></ol>' +
-      '<div class="botones"><button class="btn-primary" type="button" data-es-a="iniciar" id="es-ini">▶ Reproducir la lista</button><button class="btn-secondary btn-small" type="button" data-es-a="vaciar">🗑 Vaciar lista</button></div></details>' +
-      '<div class="es-vh"><h4 class="es-vt" id="es-vt">Documento</h4><div class="botones"><button class="btn-secondary btn-small" type="button" data-es-a="dant">◀ Documento anterior</button><button class="btn-secondary btn-small" type="button" data-es-a="dsig">Documento siguiente ▶</button>' +
-      '<button class="btn-secondary btn-small" type="button" data-es-a="pag" data-k="-1">⬆ Página</button><button class="btn-secondary btn-small" type="button" data-es-a="pag" data-k="1">⬇ Página</button><button class="btn-accent btn-small" type="button" data-es-a="vact">🎧 Ir al que suena</button></div></div>' +
-      '<div id="es-visor" class="es-visor" aria-label="Documento de la canción"><div class="aviso">El documento elegido para la canción que suena aparecerá aquí. El reproductor no se queda fijo: al bajar a leer sale de pantalla.</div></div></section>';
+      '<div class="es-tb"><button class="es-b es-b-p" type="button" data-es-a="iniciar" id="es-ini">▶ Reproducir la lista</button><button class="es-b" type="button" data-es-a="vaciar">🗑 Vaciar</button></div></details>' +
+      '<div class="es-vh"><h4 class="es-vt" id="es-vt">Documento</h4><div class="es-ctl">' + ic('dant', '◀', 'Documento anterior') + ic('dsig', '▶', 'Documento siguiente') + ic('pag', '⬆', 'Página anterior', '', ' data-k="-1"') + ic('pag', '⬇', 'Página siguiente', '', ' data-k="1"') + ic('vact', '🎧', 'Ir al documento de lo que suena') + '</div></div>' +
+      '<div id="es-visor" class="es-visor" aria-label="Documento de la canción"><div class="aviso">El documento elegido aparecerá aquí. El reproductor no se queda fijo: al bajar a leer sale de pantalla.</div></div></section>';
+  }
+  function esPintarSeq() {            // secuencia interna de UNA canción: línea de ejecución con segmentos compactos
+    const box = esQ('#es-seq'); if (!box) return;
+    const id = ES.cur, d = id ? esDatos(id) : null, cn = document.getElementById('es-seqn');
+    if (!id || !d || d.error) { box.innerHTML = '<div class="aviso">Elija una canción con 🎼 para ordenar sus segmentos (Voz I, Coro, Puente…).</div>'; if (cn) cn.textContent = ''; return; }
+    const s = esSeg(id), c = esCancion(id) || { titulo: id }, suena = ES.i >= 0 && ES.q[ES.i] === id;
+    if (cn) cn.textContent = '· ' + c.titulo + ' · ' + s.length + ' segmento(s)';
+    const ic = (a, txt, lbl, extra) => '<button class="es-ic" type="button" data-es-a="' + a + '" aria-label="' + lbl + '" title="' + lbl + '"' + (extra || '') + '>' + txt + '</button>';
+    const nom = a => { const n = d.mp3.findIndex(x => x.idArchivo === a); return n < 0 ? '?' : esNom(d.mp3, d.mp3[n], n); };
+    let h = '<div class="es-add"><select id="es-seg-add" aria-label="Agregar un segmento a la secuencia"' + (d.mp3.length ? '' : ' disabled') + '><option value="">＋ Agregar segmento…</option>' + d.mp3.map((x, n) => '<option value="' + esc(x.idArchivo) + '">' + esc(esNom(d.mp3, x, n)) + '</option>').join('') + '</select>' +
+      ic('segplay', '▶', 'Reproducir la secuencia completa', s.length ? '' : ' disabled') + ic('segrep', '🔁', 'Repetir toda la secuencia', ' aria-pressed="' + ES.segRep + '"') + ic('segclear', '🗑', 'Vaciar la secuencia', s.length ? '' : ' disabled') + '</div>';
+    h += s.length ? '<ol class="es-line">' + s.map((a, k) => '<li><button type="button" class="es-seg' + (k === ES.segSel ? ' sel' : '') + (suena && ES.s === k ? ' on' : '') + '" data-es-a="segsel" data-k="' + k + '" aria-pressed="' + (k === ES.segSel) + '"><i>' + ('0' + (k + 1)).slice(-2) + '</i>' + esc(nom(a)) + '</button></li>').join('') + '</ol>' : '<div class="aviso">Sin segmentos: la canción suena con el audio elegido arriba. Agregue segmentos para ejecutarla en su orden (se pueden repetir).</div>';
+    if (ES.segSel >= 0 && ES.segSel < s.length) h += '<div class="es-ctl es-segtb"><span class="meta">Segmento ' + (ES.segSel + 1) + ': ' + esc(nom(s[ES.segSel])) + '</span>' + ic('segsolo', '🎧', 'Escuchar solo este segmento', ' data-k="' + ES.segSel + '"') + ic('segmv', '‹', 'Mover antes', ' data-k="-1"' + (ES.segSel === 0 ? ' disabled' : '')) + ic('segmv', '›', 'Mover después', ' data-k="1"' + (ES.segSel === s.length - 1 ? ' disabled' : '')) + ic('segdup', '⧉', 'Repetir este segmento (copiarlo al final)') + ic('segdel', '✕', 'Quitar este segmento') + '</div>';
+    box.innerHTML = h;
   }
   function esPintarCola() {
     const ol = esQ('#es-cola'); if (!ol) return;
@@ -4333,10 +4363,11 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     ol.innerHTML = ES.q.map((id, k) => {
       const c = esCancion(id) || { titulo: id }, d = esDatos(id), s = esSetDe(id), act = k === ES.i, ok = d && !d.error;
       return '<li class="es-item' + (act ? ' es-act' : '') + '"' + (act ? ' aria-current="true"' : '') + '><div class="es-it1"><b>' + (k + 1) + '.</b> ' + esc(c.titulo) + (s ? ' <span class="meta">· ' + esc(esNomSet(s)) + '</span>' : '') + (ok && d.him ? ' <span class="es-chip es-chip-him">📖</span>' : '') + '</div>' +
-        '<div class="es-opts"><label class="es-lblsel">🎧 Audio<select class="es-m" data-cid="' + esc(id) + '"' + (ok && d.mp3.length ? '' : ' disabled') + '>' + (ok ? esOptMp3(d, id) : '<option value="">Cargando…</option>') + '</select></label>' +
+        '<div class="es-sels"><label class="es-lblsel">🎧 Audio<select class="es-m" data-cid="' + esc(id) + '"' + (ok && d.mp3.length ? '' : ' disabled') + '>' + (ok ? esOptMp3(d, id) : '<option value="">Cargando…</option>') + '</select></label>' +
         '<label class="es-lblsel">📄 Documento<select class="es-p" data-cid="' + esc(id) + '"' + (ok && (d.pdf.length || d.letra) ? '' : ' disabled') + '>' + (ok ? esOptPdf(d, id) : '<option value="">Cargando…</option>') + '</select></label></div>' +
-        '<div class="es-it3"><button type="button" class="btn-secondary btn-small" data-es-a="ir" data-k="' + k + '" aria-label="Reproducir ahora ' + esc(c.titulo) + '">▶</button><button type="button" class="btn-secondary btn-small" data-es-a="ver" data-k="' + k + '" aria-label="Ver el documento de ' + esc(c.titulo) + '">📄</button><button type="button" class="btn-secondary btn-small" data-es-a="sube" data-k="' + k + '" aria-label="Subir"' + (k === 0 ? ' disabled' : '') + '>↑</button><button type="button" class="btn-secondary btn-small" data-es-a="baja" data-k="' + k + '" aria-label="Bajar"' + (k === ES.q.length - 1 ? ' disabled' : '') + '>↓</button><button type="button" class="btn-danger btn-small" data-es-a="quita" data-k="' + k + '" aria-label="Quitar de la lista">✕</button></div></li>';
+        '<div class="es-it3"><button type="button" class="es-ic" data-es-a="ir" data-k="' + k + '" aria-label="Reproducir ahora ' + esc(c.titulo) + '" title="Reproducir">▶</button><button type="button" class="es-ic" data-es-a="ver" data-k="' + k + '" aria-label="Ver el documento de ' + esc(c.titulo) + '" title="Ver documento">📄</button><button type="button" class="es-ic" data-es-a="seg" data-cid="' + esc(id) + '" aria-label="Secuencia de ' + esc(c.titulo) + '" title="Secuencia de segmentos">🎼</button><button type="button" class="es-ic" data-es-a="sube" data-k="' + k + '" aria-label="Subir" title="Subir"' + (k === 0 ? ' disabled' : '') + '>↑</button><button type="button" class="es-ic" data-es-a="baja" data-k="' + k + '" aria-label="Bajar" title="Bajar"' + (k === ES.q.length - 1 ? ' disabled' : '') + '>↓</button><button type="button" class="es-ic es-ic-x" data-es-a="quita" data-k="' + k + '" aria-label="Quitar de la lista" title="Quitar">✕</button></div></li>';
     }).join('');
+    esPintarSeq();
   }
   async function esCargarRecs() {
     const ids = [], gen = ES.gen; ES.sets.forEach(s => s.canciones.forEach(c => ids.push(c.idCancion)));
@@ -4349,7 +4380,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     if (gen !== ES.gen || !box) return; ES.part = p; box.innerHTML = esPartHtml(p);
   }
   function esIniciar(idEvento, r, ev, raiz) {       // se llama al mostrar el espacio
-    esDetener(); ES.gen++; ES.raiz = raiz; ES.ev = ev; ES.r = r; ES.rec.clear(); ES.cargando.clear(); ES.selMp3 = {}; ES.selPdf = {}; ES.q = []; ES.i = -1; ES.v = -1; ES.part = null; ES.pdfTok++;
+    esDetener(); ES.gen++; ES.raiz = raiz; ES.ev = ev; ES.r = r; ES.rec.clear(); ES.cargando.clear(); ES.selMp3 = {}; ES.selPdf = {}; ES.seg = {}; ES.segSel = -1; ES.cur = ''; ES.s = 0; ES.solo = false; ES.docKey = ''; ES.q = []; ES.i = -1; ES.v = -1; ES.part = null; ES.pdfTok++;
     ES.modo = 'audio'; ES.rep = 'no';
     ES.sets = (r.sets || []).filter(s => s.canciones.length);
     esPintarCola(); esCargarRecs(); esCargarPart(idEvento);
@@ -4359,11 +4390,11 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     let prog = '';
     if (!vis.length) prog = '<p class="aviso">Este ' + (ev && ev.clase === 'Ensayo' ? 'ensayo' : 'evento') + ' no tiene canciones con recursos disponibles.</p>';
     else {
-      prog = '<div class="botones es-tb"><button class="btn-secondary btn-small" type="button" data-es-a="todas">☑ Marcar todas</button><button class="btn-secondary btn-small" type="button" data-es-a="ninguna">☐ Quitar marcas</button>' +
-        '<button class="btn-secondary btn-small" type="button" data-es-a="anadir">➕ Añadir lo marcado a la lista</button><button class="btn-accent btn-small" type="button" data-es-a="marcadas">▶ Estudiar lo marcado</button><button class="btn-primary btn-small" type="button" data-es-a="todo">▶ Estudiar todo el programa</button></div>';
+      prog = '<div class="es-tb"><button class="es-b" type="button" data-es-a="todas">☑ Todas</button><button class="es-b" type="button" data-es-a="ninguna">☐ Ninguna</button>' +
+        '<button class="es-b" type="button" data-es-a="anadir">➕ Añadir a la lista</button><button class="es-b es-b-p" type="button" data-es-a="marcadas">▶ Marcadas</button><button class="es-b es-b-p" type="button" data-es-a="todo">▶ Todo el programa</button></div>';
       vis.forEach(s => {
         prog += '<div class="set-titulo es-set">' + esc(esNomSet(s)) + ' · ' + s.canciones.length + ' ' + (s.canciones.length === 1 ? 'canción' : 'canciones') +
-          '</div><div class="botones es-tb"><button class="btn-secondary btn-small" type="button" data-es-a="marcaset" data-set="' + esc(s.idSet) + '">☑ Marcar el set</button><button class="btn-accent btn-small" type="button" data-es-a="estset" data-set="' + esc(s.idSet) + '">▶ Estudiar este set</button></div>';
+          '</div><div class="es-tb"><button class="es-b" type="button" data-es-a="marcaset" data-set="' + esc(s.idSet) + '">☑ Marcar el set</button><button class="es-b es-b-p" type="button" data-es-a="estset" data-set="' + esc(s.idSet) + '">▶ Estudiar el set</button></div>';
         s.canciones.forEach((c, n) => { prog += esFilaHtml(c, s, n); });
       });
     }
@@ -4389,7 +4420,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   async function esMostrarDoc(id) {         // muestra el documento elegido para ESA canción (no tiene que ser el de la canción que suena)
     const cont = esQ('#es-visor'), tit = esQ('#es-vt'), c = esCancion(id) || { titulo: id }, tok = ++ES.pdfTok; if (!cont) return;
     if (ES.pdf) { try { ES.pdf.destroy(); } catch (e) { } ES.pdf = null; }
-    const pos = ES.q.indexOf(id), suena = ES.i >= 0 && ES.q[ES.i] !== id ? ' · suena: ' + ((esCancion(ES.q[ES.i]) || {}).titulo || '') : '';
+    ES.docKey = id + '|' + (ES.selPdf[id] || ''); const pos = ES.q.indexOf(id), suena = ES.i >= 0 && ES.q[ES.i] !== id ? ' · suena: ' + ((esCancion(ES.q[ES.i]) || {}).titulo || '') : '';
     tit.textContent = 'Documento' + (pos >= 0 ? ' ' + (pos + 1) + '/' + ES.q.length : '') + ' · ' + c.titulo + suena;
     const d = esDatos(id), doc = esDoc(d, id);
     if (!d || d.error) { cont.innerHTML = '<div class="aviso">⚠ No se pudieron cargar los recursos de esta canción.</div>'; return; }
@@ -4418,30 +4449,31 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   }
   function esActual(i, id) {
     const d = esDatos(id), c = esCancion(id) || { titulo: id }; if (!d || d.error) return;
-    const au = esAudio(d, id), doc = esDoc(d, id), q = ES.q;
-    esQ('#es-actual').innerHTML = '<b>' + (i + 1) + '/' + q.length + ' · ' + esc(c.titulo) + '</b>' + (d.him ? ' · 📖 Himnario' : '') + '<br><span class="meta">🎧 ' + (au ? esc(esEtq(au)) : 'sin audio') + ' · 📄 ' + (doc ? (doc.letra ? 'Letra' : esc(esEtq(doc.t))) : 'sin documento') + '</span>';
+    const ps = esPistas(d, id), au = ps[Math.min(ES.s, Math.max(ps.length - 1, 0))] || null, doc = esDoc(d, id), q = ES.q;
+    esQ('#es-actual').innerHTML = '<b>' + (i + 1) + '/' + q.length + ' · ' + esc(c.titulo) + '</b>' + (d.him ? ' · 📖 Himnario' : '') + (ps.length > 1 ? ' · segmento ' + (ES.s + 1) + '/' + ps.length : '') + '<br><span class="meta">🎧 ' + (au ? esc(esEtq(au)) : 'sin audio') + ' · 📄 ' + (doc ? (doc.letra ? 'Letra' : esc(esEtq(doc.t))) : 'sin documento') + '</span>';
   }
-  async function esIr(i, dir) {      // dir: 1 = avanzar saltando lo que no tiene audio elegido · -1 = retroceder · 0 = ir exactamente a esa canción
+  async function esIr(i, dir, segIdx, solo) {      // dir: 1 = avanzar saltando lo que no tiene audio elegido · -1 = retroceder · 0 = ir exactamente a esa canción
     const q = ES.q; if (!q.length) { esMsg('La lista está vacía. Marque canciones y añádalas.'); return; }
-    const tok = ++ES.run, omit = [];
+    const tok = ++ES.run, omit = []; ES.solo = !!solo;
     for (let n = 0; n < q.length + 2; n++) {
       if (i < 0 || i >= q.length) { if (ES.rep === 'todo' && dir > 0 && i >= q.length && n < q.length) { i = 0; continue; } esFin(omit); return; }
       const id = q[i]; ES.i = i; esPintarCola();
       esMsg('Cargando ' + (i + 1) + '/' + q.length + '…'); await esAsegurarRec(id); if (tok !== ES.run) return;
       const d = esDatos(id), c = esCancion(id) || { titulo: id };
       if (d && d.error) { omit.push(c.titulo + ' (' + d.error + ')'); if (dir === 0) { esMsg('No se pudieron cargar los recursos de «' + c.titulo + '»: ' + d.error); return; } i += dir || 1; continue; }
-      const au = esAudio(d, id), doc = esDoc(d, id), audioModo = ES.modo === 'audio', a = esQ('#es-audio');
+      const ps = esPistas(d, id), sIdx = Math.min(Math.max(segIdx || 0, 0), Math.max(ps.length - 1, 0)), au = ps[sIdx] || null, doc = esDoc(d, id), audioModo = ES.modo === 'audio', a = esQ('#es-audio');
       if (audioModo && !au && dir !== 0) { omit.push(c.titulo + ' (sin audio elegido)'); i += dir; continue; }      // sin audio elegido: se sigue con las demás
       ['audio', 'cal-audio'].forEach(x => { try { $(x).pause(); } catch (e) { } });
-      ES.v = i; esActual(i, id);
-      esPintarSel(id, d); esMostrarDoc(id);
+      ES.s = sIdx; ES.cur = id; const dk = id + '|' + (ES.selPdf[id] || ''), cambia = ES.docKey !== dk || ES.v !== i; ES.v = i; esActual(i, id);
+      esPintarSel(id, d); if (cambia) esMostrarDoc(id); esPintarSeq();
       if (!audioModo) { try { a.pause(); } catch (e) { } esMsg('Lectura: ' + (i + 1) + '/' + q.length + '. Use ⏮ ⏭ para cambiar de canción.'); return; }
       if (!au) { try { a.pause(); } catch (e) { } esMsg('«' + c.titulo + '» no tiene audio elegido. Elija uno en «Audio (MP3)» o lea el documento.'); return; }
       let url; try { url = await esUrl(id, au); } catch (e) { if (tok !== ES.run) return; esMsg('No se pudo cargar el audio de «' + c.titulo + '»: ' + e.message + '. Use ⏭ para seguir.'); return; }
       if (tok !== ES.run) return;
       a.src = url; a.playbackRate = ES.vel; a.play().then(() => { }, () => esMsg('Pulse ▶ en el reproductor para empezar · ' + c.titulo));
-      esMsg('Reproduciendo ' + (i + 1) + '/' + q.length + ' · ' + c.titulo + (omit.length ? ' · Sin audio elegido, omitidas: ' + omit.join(', ') + '.' : ''));
-      const sig = q[i + 1], dn = sig && esDatos(sig), au2 = dn && !dn.error ? esAudio(dn, sig) : null; if (au2) esUrl(sig, au2).catch(() => { });      // precarga el siguiente
+      esMsg('Reproduciendo ' + (i + 1) + '/' + q.length + ' · ' + c.titulo + (ps.length > 1 ? ' · segmento ' + (sIdx + 1) + '/' + ps.length : '') + (omit.length ? ' · Sin audio elegido, omitidas: ' + omit.join(', ') + '.' : ''));
+      if (ps[sIdx + 1]) esUrl(id, ps[sIdx + 1]).catch(() => { });
+      const sig = q[i + 1], dn = sig && esDatos(sig), au2 = dn && !dn.error ? (esPistas(dn, sig)[0] || null) : null; if (au2) esUrl(sig, au2).catch(() => { });      // precarga el siguiente
       return;
     }
     esFin(omit);
@@ -4449,7 +4481,18 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
   function esFin(omit) { const a = esQ('#es-audio'); try { if (a) a.pause(); } catch (e) { } ES.i = -1; esPintarCola(); esMsg('Fin de la lista.' + (omit && omit.length ? ' Omitidas: ' + omit.join(', ') + '.' : '')); }
   function esAlTerminar() {
     if (ES.rep === 'uno') { const a = esQ('#es-audio'); try { a.currentTime = 0; a.play().catch(() => { }); } catch (e) { } return; }
-    esIr(ES.i + 1, 1);
+    const id = ES.q[ES.i], d = esDatos(id), ps = esPistas(d, id);
+    if (ES.solo) { esMsg('Fin del segmento. Puede escucharlo otra vez o elegir otro.'); return; }
+    if (ES.s + 1 < ps.length) { esIr(ES.i, 0, ES.s + 1); return; }                 // siguiente segmento de la MISMA canción
+    if (ES.segRep && ps.length > 1) { esIr(ES.i, 0, 0); return; }                  // repetir la secuencia de la canción
+    esIr(ES.i + 1, 1, 0);
+  }
+  function esSegCambio(id) { esGuardarPref(id); esPintarFila(id); esPintarSeq(); }
+  function esPrepararCancion(id) {     // deja la canción como «actual» en el estudio (sin reproducir) para armar su secuencia
+    if (ES.q.indexOf(id) < 0) esAnadir([id], false);
+    ES.cur = id; ES.segSel = -1;
+    esAsegurarRec(id).then(() => { const d = esDatos(id); if (d && !d.error) esPintarSel(id, d); esPintarSeq(); esPintarCola(); });
+    const z = esQ('#es-seqc'); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function esAnadir(ids, reemplazar) {
     if (reemplazar) { esDetener(); ES.q = []; }
@@ -4485,6 +4528,14 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     else if (a === 'todo') { const ids = []; ES.sets.forEach(s => s.canciones.forEach(c => ids.push(c.idCancion))); conOcupado(() => esIrEstudio(ids, true)); }
     else if (a === 'estset') conOcupado(() => esIrEstudio(esIdsSet(b.dataset.set), true));
     else if (a === 'solo') conOcupado(() => esIrEstudio([id], true));
+    else if (a === 'seg') esPrepararCancion(id);
+    else if (a === 'segsel') { ES.segSel = ES.segSel === k ? -1 : k; esPintarSeq(); }
+    else if (a === 'segsolo' || a === 'segplay') { const cid = ES.cur; if (!cid) return; if (ES.q.indexOf(cid) < 0) esAnadir([cid], false); const ix = ES.q.indexOf(cid); conOcupado(() => esIr(ix, 0, a === 'segsolo' ? k : 0, a === 'segsolo')); }
+    else if (a === 'segmv') { const s = esSeg(ES.cur), x = ES.segSel, y = x + k; if (x >= 0 && y >= 0 && y < s.length) { const tmp = s[x]; s[x] = s[y]; s[y] = tmp; ES.segSel = y; esSegCambio(ES.cur); } }
+    else if (a === 'segdup') { const s = esSeg(ES.cur); if (ES.segSel >= 0 && s.length < 60) { s.push(s[ES.segSel]); ES.segSel = s.length - 1; esSegCambio(ES.cur); } }
+    else if (a === 'segdel') { const s = esSeg(ES.cur); if (ES.segSel >= 0) { s.splice(ES.segSel, 1); ES.segSel = -1; esSegCambio(ES.cur); } }
+    else if (a === 'segclear') { ES.seg[ES.cur] = []; ES.segSel = -1; esSegCambio(ES.cur); }
+    else if (a === 'segrep') { ES.segRep = !ES.segRep; esPintarSeq(); esMsg(ES.segRep ? 'Se repetirá la secuencia de la canción.' : 'Repetición de la secuencia desactivada.'); }
     else if (a === 'mas') conOcupado(() => abrirEnsayo(id, b.dataset.titulo));
     else if (a === 'iniciar') conOcupado(() => (ES.i >= 0 ? esIr(ES.i, 0) : esIr(0, 1)));
     else if (a === 'vaciar') { esDetener(); ES.q = []; ES.v = -1; esPintarCola(); esQ('#es-actual').textContent = 'Elija canciones y pulse «Estudiar».'; esMsg('Lista vaciada.'); }
@@ -4499,13 +4550,14 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
     else if (a === 'vact') { if (ES.i < 0) esMsg('No hay nada sonando.'); else { ES.v = ES.i; esMostrarDoc(ES.q[ES.i]); } }
     else if (a === 'pausa') { const au = esQ('#es-audio'); if (!au || !au.src) esMsg('No hay audio cargado: reproduzca la lista.'); else if (au.paused) au.play().catch(() => { }); else au.pause(); }
     else if (a === 'stop') { esDetener('Detenida. Puede reproducir de nuevo cuando quiera.'); }
-    else if (a === 'loop') { ES.rep = ES.rep === 'uno' ? 'no' : 'uno'; const r = esQ('#es-rep'); if (r) r.value = ES.rep; b.setAttribute('aria-pressed', ES.rep === 'uno'); b.classList.toggle('btn-primary', ES.rep === 'uno'); b.classList.toggle('btn-secondary', ES.rep !== 'uno'); esMsg(ES.rep === 'uno' ? 'Este audio se repite hasta que lo detenga o pase al siguiente.' : 'Repetición desactivada.'); }
+    else if (a === 'loop') { ES.rep = ES.rep === 'uno' ? 'no' : 'uno'; const r = esQ('#es-rep'); if (r) r.value = ES.rep; b.setAttribute('aria-pressed', ES.rep === 'uno'); esMsg(ES.rep === 'uno' ? 'Este audio se repite hasta que lo detenga o pase al siguiente.' : 'Repetición desactivada.'); }
     else if (a === 'pag') { const cv = Array.prototype.slice.call(ES.raiz.querySelectorAll('#es-visor canvas')); if (!cv.length) { esMsg('No hay documento con páginas abierto.'); return; } let act = 0; cv.forEach((c, n) => { if (c.getBoundingClientRect().top <= 80) act = n; }); const dst = Math.max(0, Math.min(cv.length - 1, act + k)); cv[dst].scrollIntoView({ behavior: 'smooth', block: 'start' }); esMsg('Página ' + (dst + 1) + ' de ' + cv.length + '.'); }
     else if (a === 'compartir') esCompartir(false);
     else if (a === 'copiar') esCompartir(true);
   });
   document.addEventListener('change', e => {
     const t = e.target; if (!ES.raiz || !ES.raiz.contains(t)) return;
+    if (t.id === 'es-seg-add') { const s = esSeg(ES.cur); if (t.value && ES.cur && s.length < 60) { s.push(t.value); ES.segSel = s.length - 1; esSegCambio(ES.cur); } t.value = ''; return; }
     const esM = t.classList.contains('es-m') || t.id === 'es-sel-mp3', esP = t.classList.contains('es-p') || t.id === 'es-sel-pdf';
     if (esM || esP) {        // la elección pertenece a ESA canción; el audio y el documento se eligen por separado
       const id = t.dataset.cid || ES.q[ES.i]; if (!id) return;
@@ -4515,7 +4567,7 @@ table.la td.c.cambio{background:var(--accent-soft)} .el-m.on{background:var(--ac
       if (esM && suena) conOcupado(() => esIr(ES.i, 0));
       else if (esP && (suena || ES.q[ES.v] === id)) esMostrarDoc(id);
     } else if (t.id === 'es-modo') { ES.modo = t.value; if (ES.i >= 0) conOcupado(() => esIr(ES.i, 0)); }
-    else if (t.id === 'es-rep') { ES.rep = t.value; const l = esQ('#es-loop'); if (l) { l.setAttribute('aria-pressed', ES.rep === 'uno'); l.classList.toggle('btn-primary', ES.rep === 'uno'); l.classList.toggle('btn-secondary', ES.rep !== 'uno'); } }
+    else if (t.id === 'es-rep') { ES.rep = t.value; const l = esQ('#es-loop'); if (l) { l.setAttribute('aria-pressed', ES.rep === 'uno'); } }
     else if (t.id === 'es-vel') { ES.vel = Number(t.value) || 1; const a = esQ('#es-audio'); if (a) a.playbackRate = ES.vel; }
   });
   document.addEventListener('ended', e => { if (e.target && e.target.id === 'es-audio' && ES.i >= 0) esAlTerminar(); }, true);
@@ -5291,7 +5343,7 @@ const INSTRUCTIVO = [
     items: [
       ['Próximo evento', 'Tarjeta con el siguiente evento: nombre, fecha, hora y lugar.', 'Ejemplo: «Culto de sábado · 9:20 a. m.» aparece apenas se programa.'],
       ['✔ Confirmar mi participación', 'Avisa al equipo que usted sí participará en ese evento. Si tiene una participación pendiente, la app se la pide antes de dejarle ensayar.', 'Ejemplo: el jueves ve que lo programaron el sábado; toca el botón y su nombre pasa a «confirmado».'],
-      ['Ver repertorio y voces de ensamble', 'Abre el espacio de consulta y estudio del evento: información general, participantes por voz e instrumento y programa por sets en orden. En cada canción o himno elige dos cosas, por separado: el audio (MP3) entre todos los disponibles y el documento (PDF) entre todos los disponibles; la app no las adivina y recuerda su última elección en este dispositivo. Puede estudiar una canción (escucha el MP3 mientras ve el PDF), o armar una lista con las marcadas, un set o todo el programa: los audios suenan en orden y el documento cambia solo con cada canción. Hay repetir un audio, saltar, repetir toda la lista, velocidad, y «Documento anterior/siguiente» para leer sin cambiar el audio. El reproductor sale de pantalla al bajar a leer. Se comparte el programa cuando está validado. No muestra la administración: eso sigue en Eventos.', 'Ejemplo: en «Santo» elija «Tenor 1» como audio y «Partitura coro» como documento, pulse «▶ Estudiar esta canción»; o marque tres canciones y pulse «▶ Estudiar lo marcado».'],
+      ['Ver repertorio y voces de ensamble', 'Abre el espacio de consulta y estudio del evento: información general, participantes por voz e instrumento y programa por sets en orden. En cada canción o himno elige dos cosas, por separado: el audio (MP3) entre todos los disponibles y el documento (PDF) entre todos los disponibles; la app no las adivina y recuerda su última elección en este dispositivo. Puede estudiar una canción (escucha el MP3 mientras ve el PDF), o armar una lista con las marcadas, un set o todo el programa: los audios suenan en orden y el documento cambia solo con cada canción. Si una canción tiene varios MP3 (Voz I, Coro, Puente, Salida…), toca 🎼 y arma su secuencia: agrega el mismo segmento las veces que haga falta (Voz I → Coro → Voz II → Coro…), muévelo con ‹ ›, duplícalo con ⧉ o quítalo con ✕; ▶ la reproduce seguida y 🔁 la repite. También puedes escuchar un solo segmento (🎧) mientras lees la partitura, y repetirlo con 🔂. La secuencia de la canción es independiente de la lista del repertorio. Hay repetir un audio, saltar, repetir toda la lista, velocidad, y «Documento anterior/siguiente» para leer sin cambiar el audio. El reproductor sale de pantalla al bajar a leer. Se comparte el programa cuando está validado. No muestra la administración: eso sigue en Eventos.', 'Ejemplo: en «Santo» elija «Tenor 1» como audio y «Partitura coro» como documento, pulse «▶ Estudiar esta canción»; o marque tres canciones y pulse «▶ Estudiar lo marcado».'],
       ['🧭 Guía de preparación', 'Las mismas herramientas del espacio de ensayo, en orden: técnica vocal, elegir voz y repertorio, repasar, consultar pistas y partituras, y revisar el programa completo.', 'Ejemplo: tres días antes del culto, ábrala y siga los pasos en orden.'],
       ['🗓 Consultar calendario', 'Está debajo de todos los banners. Muestra la programación general de los grupos: eventos y ensayos. Con ‹ y › avanza o retrocede; «Hoy» vuelve a la fecha actual; «Día», «Semana» y «15 días» cambian cuánto se ve; «🔄 Actualizar» trae lo último.', 'Ejemplo: toque «Semana» para ver todos los ensayos de esta semana.']
     ] },
